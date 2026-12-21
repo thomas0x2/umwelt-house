@@ -127,3 +127,33 @@ nav .rule-link::after, footer .rule-link::after { bottom: 9px }
 @media (max-width: 360px) {
   .city-tools:not([hidden]) { gap: 0; font-size: 13px }
 }
+
+/* The logo stays in view. Past the top of the page it shrinks a little and sits on a grey disc. */
+html { scroll-padding-top: 24px }
+.brand-space { width: 54px; height: 66px }
+.brand {
+  position: fixed;
+  z-index: 10;
+  top: 34px;
+  left: max(clamp(20px, 4vw, 56px), calc((100% - 1480px) / 2));
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  transition: transform .25s ease-out;
+}
+.brand img { position: relative; display: block; width: 100%; height: 100% }
+.brand::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+  background: #222523;
+  box-shadow: 0 0 0 5px #0c0c0c, 0 4px 22px 8px #0c0c0c;
+  opacity: 0;
+  transition: opacity .25s;
+}
+.scrolled .brand { transform: translateY(-20px) scale(.86) }
+.scrolled .brand::before { opacity: 1 }
+@media (prefers-reduced-motion: reduce) {
+  .brand, .brand::before { transition: none }
+}

@@ -303,3 +303,10 @@ function pickWeek(picked) {
   byId('team-list').innerHTML = WEEKS[picked].teams.map(teamCard).join('');
 }
 weekButtons.forEach((button, i) => button.addEventListener('click', () => pickWeek(i)));
+
+// The floating logo gets its background once the page has moved
+function markScrolled() {
+  document.documentElement.classList.toggle('scrolled', window.scrollY > 24);
+}
+window.addEventListener('scroll', markScrolled, { passive: true });
+markScrolled();
