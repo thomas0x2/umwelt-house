@@ -2,9 +2,7 @@
 (() => {
   const city = document.getElementById('zurich');
   const canvas = city.querySelector('canvas');
-  const hint = city.querySelector('#city-help');
   const poster = city.querySelector('img');
-  const toolbar = city.querySelector('.city-tools');
   const radius = 1180;
   const grid = 257;
 
@@ -162,9 +160,6 @@
   function controls(draw) {
     const start = {yaw: .42, tilt: .53, zoom: 1};
     const view = {...start};
-    const minus = city.querySelector('[data-action=out]');
-    const plus = city.querySelector('[data-action=in]');
-    const toggle = city.querySelector('[data-action=rotate]');
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const speed = 2 * Math.PI / 120000; // One turn in two minutes.
     let drag, frame, resumeTimer;
@@ -198,9 +193,6 @@
       rotating = on;
       clearTimeout(resumeTimer);
       resumeTimer = null;
-      toggle.title = on ? 'Pause rotation' : 'Start rotation';
-      toggle.setAttribute('aria-label', toggle.title);
-      toggle.querySelector('path').setAttribute('d', on ? 'M8 5v14M16 5v14' : 'M7 5l12 7-12 7z');
       restartClock();
     }
     function pauseAfterInput() {
@@ -222,8 +214,6 @@
     function update() {
       view.tilt = Math.min(1.48, Math.max(.13, view.tilt));
       view.zoom = Math.min(5, Math.max(.8, view.zoom));
-      minus.disabled = view.zoom <= .8;
-      plus.disabled = view.zoom >= 5;
       if (!drag) pauseAfterInput();
       schedule();
     }
@@ -238,8 +228,6 @@
       if (name === 'out') view.zoom /= 1.35;
       update();
     }
-    city.querySelectorAll('button').forEach(button =>
-      button.addEventListener('click', () => action(button.dataset.action)));
     canvas.addEventListener('pointerdown', e => {
       if (!e.isPrimary || e.button !== 0) return;
       canvas.setPointerCapture(e.pointerId);
@@ -257,23 +245,20 @@
     });
     const keys = {
       ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
-      '+': 'in', '=': 'in', '-': 'out', Home: 'reset', '0': 'reset'
+      '+': 'in', '=': 'in', '-': 'out', Home: 'reset', '0': 'reset', ' ': 'rotate'
     };
     canvas.addEventListener('keydown', e => {
       if (e.metaKey || e.ctrlKey || e.altKey || !keys[e.key]) return;
       e.preventDefault();
       action(keys[e.key]);
     });
-    canvas.addEventListener('focus', () => {
-      if (canvas.matches(':focus-visible')) hint.textContent = 'Arrow keys to rotate';
-    });
-    canvas.addEventListener('blur', () => { hint.textContent = 'Drag to rotate' });
     new ResizeObserver(() => {
       const ratio = Math.max(2, Math.min(3, window.devicePixelRatio));
       canvas.width = Math.round(canvas.clientWidth*ratio);
       canvas.height = Math.round(canvas.clientHeight*ratio);
       restartClock();
     }).observe(canvas);
+    return action;
   }
 
   async function init() {
@@ -283,9 +268,9 @@
     let draw = renderer(gl, model);
     function showInteractive(active) {
       poster.hidden = active;
-      canvas.hidden = toolbar.hidden = !active;
+      canvas.hidden = !active;
     }
-    controls(view => draw(view));
+    const action = controls(view => draw(view));
     showInteractive(true);
     canvas.addEventListener('webglcontextlost', e => {
       e.preventDefault();
@@ -294,7 +279,7 @@
     canvas.addEventListener('webglcontextrestored', () => {
       draw = renderer(gl, model);
       showInteractive(true);
-      city.querySelector('[data-action=reset]').click();
+      action('reset');
     });
   }
 
@@ -304,7 +289,7 @@
     observer.disconnect();
     init().catch(error => {
       poster.hidden = false;
-      canvas.hidden = toolbar.hidden = true;
+      canvas.hidden = true;
       console.warn('Unable to show Zürich', error);
     });
   }, {rootMargin: '650px'});

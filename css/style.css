@@ -41,7 +41,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #4fd46a;outline-offset:3p
 .rule-top:nth-child(3n)::before { transform: scaleY(-1) }
 .rule-link { text-decoration: none }
 nav .rule-link::after, footer .rule-link::after { bottom: 9px }
-.line-art, .cell, .arw, .connections, .node::before, .city-tools svg {
+.line-art, .cell, .arw, .connections, .node::before {
   filter: url(#letterpress);
 }
 .node {
@@ -72,7 +72,7 @@ nav .rule-link::after, footer .rule-link::after { bottom: 9px }
 .node:hover::before { border-color: #4fd46a }
 
 #apply dl {
-  align-self: flex-end;
+  align-self: flex-start;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
@@ -82,8 +82,6 @@ nav .rule-link::after, footer .rule-link::after { bottom: 9px }
   margin: auto 0 0;
   width: min(100%, 600px);
   min-width: 0;
-  color: #c3c7c6;
-  font-size: 15px;
 }
 .city img:not([hidden]) { display: block; width: 100%; height: auto }
 .city canvas:not([hidden]) {
@@ -95,25 +93,6 @@ nav .rule-link::after, footer .rule-link::after { bottom: 9px }
 }
 .city canvas:active { cursor: grabbing }
 .city canvas:focus-visible { outline: 2px solid #4fd46a }
-.city-tools:not([hidden]) { display: flex; align-items: center; gap: 4px }
-.city-tools span { margin-right: auto }
-.city-tools button {
-  display: grid;
-  place-items: center;
-  padding: 0;
-  width: 44px;
-  height: 44px;
-  background: none;
-  color: #eef0f0;
-  border: none;
-  cursor: pointer;
-}
-.city-tools button:hover { color: #4fd46a }
-.city-tools svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2 }
-.city-tools button:disabled { color: #767976; cursor: default }
-@media (max-width: 360px) {
-  .city-tools:not([hidden]) { gap: 0; font-size: 13px }
-}
 
 /* The logo stays in view. Past the top of the page it shrinks a little and sits on a black disc. */
 html { scroll-padding-top: 24px }
