@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="317" height="4" viewBox="0 0 317 4">
+  <filter id="ink" filterUnits="userSpaceOnUse" x="0" y="0" width="317" height="4" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".47 .76" numOctaves="3" seed="17" stitchTiles="stitch" result="paper"/>
+    <feDisplacementMap in="SourceGraphic" in2="paper" scale="1.65" xChannelSelector="R" yChannelSelector="G" result="edge"/>
+    <feColorMatrix in="paper" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.65 0.03" result="grain"/>
+    <feComposite in="edge" in2="grain" operator="in"/>
+  </filter>
+  <rect width="317" y="1.25" height="1.5" fill="white" filter="url(#ink)"/>
+</svg>

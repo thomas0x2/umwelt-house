@@ -244,8 +244,6 @@ const FORMS = [
 const GREEN = '#4fd46a';
 const WHITE = '#eef0f0';
 const GREY = '#8b8f8e';
-const DARK = '#0c0c0c';
-const INK = '#0b0b0b';
 
 const all = (selector) => Array.from(document.querySelectorAll(selector));
 const byId = (id) => document.getElementById(id);
@@ -260,10 +258,7 @@ const majorButtons = all('.major');
 
 function pickMajor(picked) {
   nodes.forEach((node, i) => {
-    const on = i === picked;
-    node.style.borderColor = on ? GREEN : WHITE;
-    node.style.background = on ? GREEN : DARK;
-    node.style.color = on ? INK : WHITE;
+    node.classList.toggle('selected', i === picked);
   });
   majorButtons.forEach((button, i) => {
     button.setAttribute('aria-pressed', i === picked);
@@ -298,11 +293,7 @@ const teamCard = (team) => `<div class="team" style="display: flex; gap: 20px"><
 
 function pickWeek(picked) {
   weekButtons.forEach((button, i) => {
-    const on = i === picked;
-    button.setAttribute('aria-pressed', on);
-    button.style.borderColor = on ? GREEN : WHITE;
-    button.style.background = on ? GREEN : 'transparent';
-    button.style.color = on ? INK : WHITE;
+    button.setAttribute('aria-pressed', i === picked);
   });
   byId('note').textContent = WEEKS[picked].note;
   byId('team-list').innerHTML = WEEKS[picked].teams.map(teamCard).join('');

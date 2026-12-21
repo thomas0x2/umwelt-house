@@ -19,16 +19,23 @@ Then go to http://localhost:8000.
 - `index.html`: the page and most of its text
 - `css/style.css`: background, hover states and the phone and tablet layouts
 - `js/main.js`: the three interactive sections and their texts (majors, kinds of solution, example weeks)
-- `assets/`: all images
+- `js/zurich.js` renders the central Zürich model using WebGL 2. It rotates once every two minutes while visible and starts paused if reduced motion is enabled. Use the play/pause button to control rotation. Drag horizontally to rotate, drag vertically to tilt, or focus the model and use the arrow keys. Use + and − to zoom and Home to reset. Automatic rotation resumes three seconds after manual adjustments unless paused.
+- `assets/` contains the images, the ink texture for dividers and the compressed city model.
+
+## Zürich model
+
+The view spans 2.36 km across the old town and lakefront, centred at 2683320 E, 1247090 N (LV95). The site loads the model only when the location section approaches the viewport. A static render in `assets/zurich.webp` stays visible until the model loads or if WebGL 2 or gzip decompression is unavailable. Heights are exaggerated 1.95 times for clarity. The terrain is interpolated from building bases and water levels.
+
+The building mesh comes from [Stadt Zürich, Bauten – Dachmodell](https://data.stadt-zuerich.ch/dataset/geo_bauten___dachmodell) (LoD2 CityGML). The road, park and water surfaces come from [Kanton Zürich, AV MOpublic Bodenbedeckung](https://data.stadt-zuerich.ch/dataset/ktzh_av_mopublic__bodenbedeckung__ogd_). Both data sets are CC0.
+
+`assets/zurich.js` holds a base64-encoded gzip stream for local file compatibility. Its little-endian header gives the vertex and index counts (uint32). The next sections use signed 16-bit deltas for each coordinate axis in quarter metres, triangle indices, and each row of the 257 × 257 elevation grid. The final 2048 × 2048 bytes encode land cover and shading.
 
 The fonts are Noto Serif Display and IBM Plex Mono, loaded from Google Fonts.
 
 ## Still to fill in
 
-Search `index.html` for these placeholders:
+Add the street address to the Where row when available. Search `index.html` for these placeholders:
 
-- `[ADDRESS]`
-- `[NUMBER OF SEATS]`
 - `[WEEKDAY]` of the demo night
 - `[ROOM PRICE]`
 
