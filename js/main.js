@@ -220,6 +220,10 @@ const FORMS = [
 "Show that evenly spaced trams drift into bunches unless somebody steps in."
 ],
 [
+"A research paper",
+"A month of door counts, a method that others can repeat, and one clear finding about what makes the tram late."
+],
+[
 "A design",
 "Floor markings that turn the crowd at the door into two lines."
 ],
