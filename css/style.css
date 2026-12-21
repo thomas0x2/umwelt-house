@@ -115,7 +115,7 @@ nav .rule-link::after, footer .rule-link::after { bottom: 9px }
   .city-tools:not([hidden]) { gap: 0; font-size: 13px }
 }
 
-/* The logo stays in view. Past the top of the page it shrinks a little and sits on a grey disc. */
+/* The logo stays in view. Past the top of the page it shrinks a little and sits on a black disc. */
 html { scroll-padding-top: 24px }
 .brand-space { width: 54px; height: 66px }
 .brand {
@@ -134,8 +134,8 @@ html { scroll-padding-top: 24px }
   position: absolute;
   inset: -9px;
   border-radius: 50%;
-  background: #222523;
-  box-shadow: 0 0 0 5px #0c0c0c, 0 4px 22px 8px #0c0c0c;
+  background: #000;
+  box-shadow: 0 0 0 5px #000, 0 4px 22px 8px #000;
   opacity: 0;
   transition: opacity .25s;
 }
