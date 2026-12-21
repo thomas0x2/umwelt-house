@@ -18,7 +18,7 @@ Then go to http://localhost:8000.
 
 - `index.html`: the page and most of its text
 - `css/style.css`: background, hover states and the phone and tablet layouts
-- `js/main.js`: the three interactive sections and their texts (majors, kinds of solution, example weeks)
+- `js/main.js`: the tram section with its twelve texts, and the floating logo
 - `js/zurich.js` renders the central Zürich model using WebGL 2. It rotates once every two minutes while visible and starts paused if reduced motion is enabled. Use the play/pause button to control rotation. Drag horizontally to rotate, drag vertically to tilt, or focus the model and use the arrow keys. Use + and − to zoom and Home to reset. Automatic rotation resumes three seconds after manual adjustments unless paused.
 - `assets/` contains the images, the ink texture for dividers and the compressed city model.
 
@@ -33,10 +33,5 @@ The building mesh comes from [Stadt Zürich, Bauten – Dachmodell](https://data
 The fonts are Noto Serif Display and IBM Plex Mono, loaded from Google Fonts.
 
 ## Still to fill in
-
-Add the street address to the Where row when available. Search `index.html` for these placeholders:
-
-- `[WEEKDAY]` of the demo night
-- `[ROOM PRICE]`
 
 The "Apply by email" link has no address yet. Add it right after `mailto:`.
