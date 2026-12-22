@@ -137,6 +137,7 @@ body {
 .better h3 { margin: .25em 0 .4em; font-size: calc(var(--u) * 3.4); text-wrap: balance }
 .better .green { color: #4fd46a }
 #invite { gap: calc(var(--u) * 3.4) }
+.growth { grid-template-columns: repeat(5, 1fr); gap: calc(var(--u) * 3) }
 .way-in .art { width: 100%; max-width: calc(var(--u) * 19); margin-bottom: calc(var(--u) * 1) }
 .facts a, .steps a { text-underline-offset: 3px }
 
@@ -269,7 +270,7 @@ body {
   #present { display: none }
   .cover .mark { width: 96px }
   .cover #floating { top: 90px; left: 50%; width: min(96vw, 66svh); height: auto }
-  .silos, .steps { grid-template-columns: 1fr 1fr; gap: 32px 24px }
+  .silos, .steps, .growth { grid-template-columns: 1fr 1fr; gap: 32px 24px }
   .silos figure { gap: 12px }
   .steps li { gap: 10px }
   .split .dial { order: 2; width: min(100%, 460px) }
