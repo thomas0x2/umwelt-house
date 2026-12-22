@@ -7,7 +7,7 @@ const SLIDES = {
   'pitch-bet.html': 'commodity running labs tree ask',
   'pitch-platform.html': 'call board better evening test',
   'pitch-community.html': 'community question teach invite twelve hubs path',
-  'pitch-house.html': 'house week place association cooperative join',
+  'pitch-house.html': 'house week place join',
 };
 function followSlide() {
   const id = location.hash.slice(1);
