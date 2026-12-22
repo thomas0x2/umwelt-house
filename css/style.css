@@ -162,5 +162,6 @@ html { scroll-padding-top: 24px }
 }
 @media (max-width: 640px) {
   #plates { padding-block: 56px 64px }
+  #plates .wide { grid-column: 1 / -1 }
   #plates .grids { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 }
