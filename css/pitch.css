@@ -74,7 +74,17 @@ body {
 /* Five problems tied together */
 .tangle, .drift { width: 100% }
 .tangle text, .drift text { fill: #eef0f0; font: 200 34px 'Noto Serif Display', Didot, 'Times New Roman', serif; font-stretch: 62.5%; text-transform: uppercase; text-anchor: middle; paint-order: stroke; stroke: #0c0c0c; stroke-width: 9px }
+.tangle { overflow: visible }
+.tangle .ball { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none }
+.tangle .ball:active { cursor: grabbing }
+.tangle.moving .line-art { filter: none }
 .green { color: #4fd46a }
+
+/* The need is told as a claim, five proofs, an objection and a conclusion */
+.screen .proof { color: #4fd46a; font: 200 calc(var(--u) * 2.9)/1.1 'Noto Serif Display', Didot, 'Times New Roman', serif; font-stretch: 62.5%; text-transform: uppercase }
+.proofs { list-style: none; margin: 0; padding: 0 }
+.proofs li { display: grid; grid-template-columns: 11em 1fr; align-items: center; padding: calc(var(--u) * .7) 0 }
+.sum text { fill: #eef0f0; stroke: none; font: 200 44px 'Noto Serif Display', Didot, 'Times New Roman', serif; font-stretch: 62.5% }
 
 /* The tech tree. With motion, the section is tall, its content stays in view
    and js/tree.js draws the tree as the page scrolls. Without, it is finished. */
@@ -126,6 +136,7 @@ body {
 .number { color: #4fd46a !important; font-size: calc(var(--u) * 9); line-height: 1 }
 .reasons { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 4) }
 .two { grid-template-columns: repeat(2, 1fr) }
+.reasons .number { margin-top: 0 }
 .reasons li { display: flex; flex-direction: column; gap: calc(var(--u) * 1.2); padding-top: calc(var(--u) * 1.5) }
 
 .loop-art { display: block; width: calc(var(--u) * 58); max-width: 100%; height: auto; margin: 0 auto }
@@ -279,6 +290,8 @@ body {
   .conclusion h3 { font-size: clamp(32px, 8vw, 60px) }
   .better { grid-template-columns: minmax(0, 1fr); gap: 48px }
   .better h3 { font-size: 34px }
+  .screen .proof { font-size: 27px }
+  .proofs li { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0 }
   .reasons, .two { grid-template-columns: minmax(0, 1fr); gap: 36px }
   .reasons li { gap: 10px; padding-top: 20px }
   .number { font-size: 22vw }
