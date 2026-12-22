@@ -127,13 +127,13 @@
     });
 
     for (const arm of arms) {
-      const start = arm.order ? .18 + arm.order * .016 : -.02;
+      const start = arm.order ? .18 + arm.order * .015 : -.02;
       const joined = part(p, start, start + (arm.order ? .07 : .1));
       if (joined <= 0) continue;
       const slide = arm.order ? (1 - joined) * 46 : 0;
       // The first bar is straight, as in the letter T, and bends into the circle
       const bent = arm.order ? 1 : part(p, .16, .34);
-      const half = mix(12.6, 15, part(p, .36, .44));
+      const half = mix(12.6, 15, part(p, .34, .42));
       const middle = at(arm.angle, RING + slide);
       for (const side of [-1, 1]) {
         const bar = sample(10, (t) => {
@@ -185,11 +185,14 @@
   let wanted = 0;
   let shown = 0;
   let running = false;
+  let held = false; // in presentation mode js/present.js decides how far to draw
+  let playing = 0;
   function caption(p) {
     const active = STARTS.filter((start) => p >= start).length - 1;
     captions.forEach((item, i) => item.classList.toggle('now', i === active));
   }
   function step() {
+    if (held) { running = false; return; }
     shown += (wanted - shown) * .16;
     if (Math.abs(wanted - shown) < .0006) shown = wanted;
     draw(shown);
@@ -197,7 +200,7 @@
     if (running) requestAnimationFrame(step);
   }
   function follow() {
-    if (calm.matches) return;
+    if (calm.matches || held) return;
     const box = section.getBoundingClientRect();
     wanted = clamp(-box.top / (box.height - window.innerHeight));
     caption(wanted);
@@ -211,6 +214,7 @@
   }
   function setMotion() {
     section.classList.toggle('live', !calm.matches);
+    if (held) return;
     if (calm.matches) { wanted = shown = 1; draw(1); } else follow();
   }
   new ResizeObserver(resize).observe(canvas);
@@ -219,4 +223,27 @@
   calm.addEventListener('change', setMotion);
   document.fonts?.ready.then(() => draw(shown));
   setMotion();
+
+  window.techTree = {
+    set(p) { held = true; cancelAnimationFrame(playing); section.classList.add('live'); shown = p; draw(p); },
+    // Draws on to p at the pace of someone talking, and faster on the way back
+    play(p) {
+      held = true;
+      cancelAnimationFrame(playing);
+      caption(p);
+      if (calm.matches) { shown = p; draw(p); return; }
+      const from = shown;
+      const length = p > from ? 700 + (p - from) * 8000 : 600;
+      let began;
+      const frame = (now) => {
+        began ??= now;
+        const t = Math.min(1, (now - began) / length);
+        shown = from + (p - from) * t;
+        draw(shown);
+        if (t < 1) playing = requestAnimationFrame(frame);
+      };
+      playing = requestAnimationFrame(frame);
+    },
+    release() { held = false; cancelAnimationFrame(playing); setMotion(); },
+  };
 })();

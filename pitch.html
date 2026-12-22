@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,500;1,300&amp;family=Noto+Serif+Display:wdth,wght@62.5,200&amp;display=swap">
 <link rel="stylesheet" href="css/style.css?v=19">
-<link rel="stylesheet" href="css/pitch.css?v=3">
+<link rel="stylesheet" href="css/pitch.css?v=4">
 </head>
 <body class="black">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -28,7 +28,7 @@
 <main>
 <section id="cover" class="screen cover">
 <div id="floating"><img src="assets/figure-still.webp?v=2" width="1100" height="1343" alt="A green figure floating inside white rings among stars, solid below a scan line and drawn as thin contour rings above it"><canvas width="1720" height="2100" hidden aria-hidden="true"></canvas></div>
-<img class="mark" src="assets/logo-large.png" width="870" height="870" alt="Umwelt">
+<div class="top"><img class="mark" src="assets/logo-large.png" width="870" height="870" alt="Umwelt"><button type="button" id="present" class="rule-bottom rule-link">Present</button></div>
 <div class="copy">
 <h1>A place for<br>people who<br>think in systems</h1>
 <p>A residency in Zürich where you learn to go from problem to solution as fast as possible.</p>
@@ -280,8 +280,16 @@
 </section>
 </main>
 
+<div class="present-bar" role="group" aria-label="Presentation" hidden>
+<button type="button" aria-label="Back"><svg width="30" height="14" viewBox="0 0 30 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M30 7H1M7 1L1 7l6 6"/></svg></button>
+<span></span>
+<button type="button" aria-label="Next"><svg width="30" height="14" viewBox="0 0 30 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M0 7h29M23 1l6 6-6 6"/></svg></button>
+<button type="button" aria-label="Leave the presentation"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13"/></svg></button>
+</div>
+
 <script src="js/main.js?v=4"></script>
-<script src="js/tree.js?v=1"></script>
+<script src="js/tree.js?v=2"></script>
+<script src="js/present.js?v=1"></script>
 <script src="js/figure.js?v=2"></script>
 <script src="js/sphere.js?v=2"></script>
 <script src="js/zurich.js?v=2"></script>

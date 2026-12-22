@@ -60,7 +60,10 @@ body {
 .cover { min-height: 100vh; min-height: 100svh; padding-block: var(--edge); overflow: hidden; display: flex; flex-direction: column; justify-content: space-between }
 .cover .mark { display: block; width: calc(var(--u) * 13); height: auto }
 .cover #floating { top: 12px; left: 69%; width: auto; height: calc(100% - 24px) }
-.cover .copy, .cover .mark { position: relative }
+.cover .copy, .cover .top { position: relative }
+.cover .top { display: flex; justify-content: space-between; align-items: flex-start }
+#present { padding: 10px 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer }
+#present:hover { color: #4fd46a }
 .cover .copy p { max-width: 30em }
 
 .silos { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--u) * 3) }
@@ -113,6 +116,27 @@ body {
 /* The way to reach us, at the end */
 .contact { display: inline-flex; align-items: center; gap: 14px; padding: 10px 0 8px; font-size: max(18px, calc(var(--u) * 1.7)) }
 
+/* Presentation mode, run by js/present.js: one section fills the screen.
+   --u and --edge are set again on each slide, so a tall one can shrink. */
+.presenting { overflow: hidden }
+.presenting .screen { display: none; --edge: calc(var(--u) * 5.5); min-height: 100vh; padding-block: calc(var(--u) * 4.5); font-size: max(13px, calc(var(--u) * 1.6)) }
+.presenting .screen.shown { display: flex; flex-direction: column; justify-content: center; animation: slide-in .45s ease-out }
+.presenting .split.shown { display: grid; align-content: center }
+.presenting .cover.shown { justify-content: space-between }
+.presenting .screen::before, .presenting #present { display: none }
+.presenting .live { height: 100vh; padding-block: 0 }
+.presenting .source { font-size: max(11px, calc(var(--u) * 1.1)) }
+@keyframes slide-in { from { opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .presenting .screen.shown { animation: none } }
+.present-bar { position: fixed; z-index: 10; right: 12px; bottom: 8px; display: flex; align-items: center; font-size: 15px; color: #a9acac; transition: opacity .3s }
+.present-bar[hidden] { display: none }
+.present-bar span { min-width: 4.6em; text-align: center }
+.present-bar button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer }
+.present-bar button:hover { color: #4fd46a }
+.present-bar button:disabled { opacity: .3 }
+.idle .present-bar:not(:focus-within) { opacity: 0 }
+.idle, .idle * { cursor: none !important }
+
 /* Phones and upright tablets: an ordinary page that scrolls freely */
 @media (max-width: 820px), (max-aspect-ratio: 1/1) {
   :root { --u: 1.7vw; --edge: clamp(20px, 6vw, 56px) }
@@ -128,6 +152,7 @@ body {
   .art { max-height: none; width: min(100%, 460px) }
   .split .sphere img:not([hidden]), .split .sphere canvas:not([hidden]) { max-width: 560px }
   .cover { gap: 0 }
+  #present { display: none }
   .cover .mark { width: 96px }
   .cover #floating { top: 90px; left: 50%; width: min(96vw, 66svh); height: auto }
   .silos, .steps { grid-template-columns: 1fr 1fr; gap: 32px 24px }
