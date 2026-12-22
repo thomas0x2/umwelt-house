@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,500;1,300&amp;family=Noto+Serif+Display:wdth,wght@62.5,200&amp;display=swap">
-<link rel="stylesheet" href="css/style.css?v=17">
+<link rel="stylesheet" href="css/style.css?v=18">
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -25,8 +25,7 @@
 <div class="black" style="color: #eef0f0; font-family: 'IBM Plex Mono', 'Courier New', monospace; font-weight: 300; font-size: 20px; line-height: 1.5">
 
 <section id="top" class="hero" style="position: relative; min-height: max(900px, 56vw); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden">
-<img id="atom-still" class="hero-img" src="assets/atom.jpg" alt="A green cluster of cells, solid below a scan line and drawn as slices above it, inside white rings on a black screen">
-<canvas id="atom" class="hero-img" width="1600" height="1000" hidden role="img" aria-label="A green cluster of cells, solid below a scan line and drawn as slices above it, inside white rings on a black screen"></canvas>
+<div id="floating"><img src="assets/figure-still.webp?v=2" width="1100" height="1343" alt="A green figure floating inside white rings among stars, solid below a scan line and drawn as thin contour rings above it"><canvas width="1720" height="2100" hidden aria-hidden="true"></canvas></div>
 <header style="position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 40px; padding: 28px max(clamp(20px, 4vw, 56px), calc((100% - 1480px) / 2))">
 <div class="brand-space"><a class="brand" href="#top" aria-label="Umwelt House, back to top"><img class="brand-large" src="assets/logo-large.png" alt=""><img class="brand-small" src="assets/logo.png" alt=""></a></div>
 <nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 0 clamp(20px, 2.5vw, 36px)"><a class="rule-bottom rule-link" href="#apply" style="padding: 10px 0">Apply</a></nav>
@@ -127,15 +126,11 @@
 <img class="frame" src="assets/frame.webp" loading="lazy" width="727" height="458" alt="A curved frame of crossing lines carrying one load">
 <img class="people" src="assets/people.webp" loading="lazy" width="1500" height="471" alt="Six people, walking and standing, three facing right and three facing left">
 <img class="rings" src="assets/rings.webp" loading="lazy" width="1248" height="735" alt="A closed loop drawn as a tube of thin rings">
-<img class="lichen" src="assets/lichen.webp" loading="lazy" width="304" height="420" alt="A lichen grown into an oval rosette of curled leaves">
 <img class="jellyfish" src="assets/jellyfish.webp" loading="lazy" width="900" height="1293" alt="A large jellyfish trailing a long tangle of tentacles">
-<img class="crab" src="assets/crab.webp" loading="lazy" width="630" height="693" alt="A crab seen from below, claws raised">
-<img class="band" src="assets/band.webp" loading="lazy" width="676" height="493" alt="A twisted band drawn only with straight lines">
 <img class="spark" src="assets/spark.webp" loading="lazy" width="967" height="1000" alt="A spark branching outward from a bright centre">
-<img class="graph" src="assets/graph.webp" loading="lazy" width="1400" height="1400" alt="Twelve points in a circle, each joined to every other, inside a square frame marked Umwelt on each side. Around it: Every person in the house lives in a world of their own. A house is an apparatus for connecting those worlds. Twelve people make sixty six connections in one house. In this way a house becomes a way of seeing more.">
 <img class="orbit" src="assets/orbit.webp" loading="lazy" width="832" height="867" alt="One looping line drawn by a moving light, opening like a flower">
 <img class="pavilion" src="assets/pavilion.webp" loading="lazy" width="948" height="1505" alt="A pavilion of three curved sails drawn with straight lines, seen from the south, with its roof plan below">
-<div id="floating"><img src="assets/figure-still.webp?v=2" loading="lazy" width="1100" height="1343" alt="A green figure floating inside white rings among stars, solid below a scan line and drawn as thin contour rings above it"><canvas width="1720" height="2100" hidden aria-hidden="true"></canvas></div>
+<div id="atom"><img src="assets/atom.webp" loading="lazy" width="1200" height="750" alt="A green cluster of cells inside white rings among stars, solid below a scan line and drawn as slices above it"><canvas width="1600" height="1000" hidden aria-hidden="true"></canvas></div>
 <div class="grids" role="img" aria-label="One cluster of cells drawn on four different grids: square, opening to one side, bent and swelling">
 <img class="grid-1" src="assets/grid-1.webp" loading="lazy" width="760" height="761" alt="">
 <img class="grid-2" src="assets/grid-2.webp" loading="lazy" width="760" height="759" alt="">
@@ -145,10 +140,14 @@
 </div>
 </section>
 
-<footer class="rule-top" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 40px; padding: 24px max(clamp(20px, 4vw, 56px), calc((100% - 1480px) / 2)); font-size: 17px; color: #c3c7c6"><span style="display: flex; align-items: center; gap: 14px"><img src="assets/logo.png" alt="" style="display: block; width: 44px; height: 44px">Umwelt House, Zürich</span><a class="rule-bottom rule-link" href="#top" style="padding: 10px 0">Back to top</a></footer>
+<footer class="rule-top">
+<span style="display: flex; align-items: center; gap: 14px"><img src="assets/logo.png" alt="" style="display: block; width: 44px; height: 44px">Umwelt House, Zürich</span>
+<img class="graph" src="assets/graph.webp" loading="lazy" width="1400" height="1400" alt="Twelve points in a circle, each joined to every other, inside a square frame marked Umwelt on each side. Around it: Every person in the house lives in a world of their own. A house is an apparatus for connecting those worlds. Twelve people make sixty six connections in one house. In this way a house becomes a way of seeing more.">
+<a class="rule-bottom rule-link" href="#top" style="padding: 10px 0">Back to top</a>
+</footer>
 </div>
 <script src="js/main.js?v=3"></script>
-<script src="js/atom.js?v=4"></script>
+<script src="js/atom.js?v=5"></script>
 <script src="js/sphere.js?v=2"></script>
 <script src="js/figure.js?v=2"></script>
 <script src="js/zurich.js?v=2"></script>

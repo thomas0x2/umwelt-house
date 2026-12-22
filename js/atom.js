@@ -1,11 +1,15 @@
-// The atom from the hero, redrawn live as if on an old CRT television.
+// The atom, redrawn live as if on an old CRT television.
 // The cells stand still. Rings run up their surface above the scan plane,
 // and the stars twinkle. The scene is drawn small, then put through a tube:
 // curved glass, scan lines, phosphor stripes, colour bleed, glow and bad sync.
-// Lengths are in units of 420 px of the original 2000 x 1250 picture.
+// Lengths are in units of 420 px of the original 2000 x 1250 picture. The view is
+// shifted to the right, so that the whole of the heavy orbit is in it.
+// Black is transparent, so the atom can stand on the textured page.
 (() => {
-  const canvas = document.getElementById('atom');
-  const still = document.getElementById('atom-still');
+  const atom = document.getElementById('atom');
+  const canvas = atom.querySelector('canvas');
+  const still = atom.querySelector('img');
+  const LEFT = 350; // left edge of the view, in pixels of the original picture
   const PLANE = 0.33; // height where solid cells turn into rings
   const FPS = 60;
   const TILT = 0.29; // how far we look down on the cells, in radians
@@ -51,7 +55,7 @@
     }
 
     void main() {
-      vec2 px = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y) * 2000. / size.x;
+      vec2 px = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y) * 2000. / size.x + vec2(${LEFT}., 0.);
       vec2 p = vec2(px.x - 1375., 610. - px.y) / 420.;
 
       float front = -9., second = -9., glow = 9.;
@@ -69,7 +73,7 @@
         } else second = max(second, d);
       }
 
-      vec3 back = vec3(.034 * smoothstep(100., 1300., px.x)) + vec3(.055, .12, .044) * exp(-max(glow, 0.) * 7.) * .3;
+      vec3 back = vec3(.055, .12, .044) * exp(-max(glow, 0.) * 7.) * .3;
       vec3 c = back;
       if (hit >= 0) {
         float y = p.y * C + front * S;
@@ -117,8 +121,8 @@
       float o = ring(px, vec2(1350., level), 960., 2.6, time * .5, .05);
       o += ring(px, vec2(1362., 280.), 500., 1., -time * .4 + 1., .2) * .5;
       o += ring(px, vec2(1380., 548.), 560., 1.2, time * .7 + 2.2, .22) * .7;
-      o += ring(px, vec2(1350., 600.), 1130., 1., -time * .3 + 4., .25) * .42;
-      c += vec3(.95, .97, .95) * o * smoothstep(150., 1000., px.x);
+      o += ring(px, vec2(1350., 600.), 985., 1., -time * .3 + 4., .25) * .42;
+      c += vec3(.95, .97, .95) * o;
 
       // Short signal dashes near the plane.
       for (float i = 0.; i < 6.; i++) {
@@ -140,14 +144,14 @@
       vec3 s = star.xyz;
       vec2 p = vec2(s.x, s.y * ${cos.toFixed(5)} - s.z * ${sin.toFixed(5)});
       vec2 at = vec2(1375. + p.x * 420., 610. - p.y * 420.);
-      gl_Position = vec4(at.x / 1000. - 1., 1. - at.y / 625., 0., 1.);
-      gl_PointSize = mix(12., 23., star.w * star.w) * size.x / 2000.;
+      gl_Position = vec4((at.x - ${LEFT}.) / 1000. - 1., 1. - at.y / 625., 0., 1.);
+      gl_PointSize = max(5., mix(12., 23., star.w * star.w) * size.x / 2000.);
       // Each star fades between random levels, one to two and a half times a second.
       float beat = time * mix(1., 2.5, fract(star.w * 7.3)) + star.w * 50.;
       float from = hash(floor(beat) + star.w * 913.), to = hash(floor(beat) + 1. + star.w * 913.);
       float level = mix(from, to, smoothstep(0., 1., fract(beat)));
       shine = mix(.5, 1., star.w) * mix(.45, 1.1, level);
-      shine *= smoothstep(-1.4, .6, s.z + .6) * smoothstep(420., 1050., at.x);
+      shine *= smoothstep(-1.4, .6, s.z + .6) * smoothstep(1000., 850., abs(at.x - ${LEFT + 1000}.)) * smoothstep(620., 500., abs(at.y - 625.));
     }`;
 
   const starFragment = `#version 300 es
@@ -159,7 +163,8 @@
       // Wide diamonds with a little colour fringing, like an old monitor.
       vec3 d = vec3(q.x - (gl_PointCoord.x - .5) * .22, q.x, q.x + (gl_PointCoord.x - .5) * .22);
       vec3 v = pow(clamp(1. - sqrt(d) * .62 - sqrt(q.y) * 1.25, 0., 1.), vec3(.75)) * 1.7;
-      color = vec4(v * shine, 1.);
+      v = min(v * shine, 1.);
+      color = vec4(v, max(v.r, max(v.g, v.b)));
     }`;
 
   // The television. It reads the scene one scan line at a time.
@@ -210,8 +215,9 @@
       c *= 1. + .16 * smoothstep(.25, 0., abs(fract(uv.y + time * .14) - .5)); // rolling bar
       c *= .95 + .05 * hash(beat);
       float grain = hash(dot(floor(vec2(gl_FragCoord.x / 2., line)), vec2(.71, 1.37)) + beat * .13);
-      c += (grain - .4) * .055 * beam * smoothstep(-.9, .3, v.x);
-      color = vec4(max(c, 0.), 1.);
+      c += (grain - .4) * .055 * beam * smoothstep(1., .55, length(v));
+      c = clamp(c, 0., 1.);
+      color = vec4(c, max(c.r, max(c.g, c.b)));
     }`;
 
   function program(gl, vertex, frag) {
@@ -304,24 +310,17 @@
     };
   }
 
-  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false });
-  if (!gl) return; // the still picture stays
-  let draw;
-  try {
-    draw = renderer(gl);
-  } catch (error) {
-    console.warn('Unable to animate the atom', error);
-    return;
-  }
-  function show(on) { canvas.hidden = !on; still.hidden = on; }
-  show(true);
-
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let visible = true, lost = false, frame = null, last = null, time = 0;
+  let gl, draw;
+  let visible = false, wanted = true, lost = false, frame = null, last = null, time = 0;
 
+  function show(on) {
+    canvas.hidden = !on;
+    still.style.visibility = on ? 'hidden' : '';
+  }
   function tick(now) {
     frame = null;
-    if (!visible || lost || document.hidden || canvas.hidden) return;
+    if (!draw || !visible || !wanted || lost || document.hidden) return;
     if (!motion.matches) frame = requestAnimationFrame(tick);
     if (last !== null) {
       const elapsed = now - last;
@@ -335,17 +334,38 @@
     last = null;
     if (frame === null) frame = requestAnimationFrame(tick);
   }
-  new ResizeObserver(() => {
-    const width = Math.min(2880, Math.round(canvas.clientWidth * Math.min(2, devicePixelRatio)));
+  function resize() {
+    const width = Math.min(2000, Math.round(atom.clientWidth * Math.min(2, devicePixelRatio)));
     canvas.width = Math.max(320, width);
     canvas.height = Math.round(canvas.width * 0.625);
     start();
-  }).observe(canvas);
-  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; start(); }).observe(canvas);
-  document.addEventListener('visibilitychange', start);
-  motion.addEventListener('change', start);
-  canvas.addEventListener('webglcontextlost', (event) => { event.preventDefault(); lost = true; show(false); });
-  canvas.addEventListener('webglcontextrestored', () => { draw = renderer(gl); lost = false; show(true); start(); });
+  }
+  function load() {
+    try {
+      gl = canvas.getContext('webgl2', { antialias: false });
+      if (!gl) return; // the still picture stays
+      draw = renderer(gl);
+    } catch (error) {
+      console.warn('Unable to animate the atom', error);
+      return;
+    }
+    show(wanted);
+    new ResizeObserver(resize).observe(atom);
+    document.addEventListener('visibilitychange', start);
+    motion.addEventListener('change', start);
+    canvas.addEventListener('webglcontextlost', (event) => { event.preventDefault(); lost = true; show(false); });
+    canvas.addEventListener('webglcontextrestored', () => { draw = renderer(gl); lost = false; show(wanted); start(); });
+  }
+  let loading = false;
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (visible && !loading) { loading = true; load(); }
+    start();
+  }, { rootMargin: '200px' }).observe(atom);
 
-  window.atom = { draw, show(on) { show(on); start(); }, seek(to) { time = to; draw(to); } };
+  window.atom = {
+    show(on) { wanted = on; if (draw) show(on); start(); },
+    seek(to) { time = to; if (draw) draw(to); },
+    get ready() { return Boolean(draw); },
+  };
 })();

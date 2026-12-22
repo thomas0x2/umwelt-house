@@ -8,17 +8,14 @@ a{color:#eef0f0}a:hover{color:#4fd46a}
 .cta,.arw{transition:none}}
 a:focus-visible,button:focus-visible{outline:2px solid #4fd46a;outline-offset:3px}
 .black{background:#0c0c0c url(../assets/texture.jpg) 0 0/700px 700px}
-.hero-img{position:absolute;left:0;top:36px;width:100%;height:100%;object-fit:cover;object-position:35% 20%;-webkit-mask-image:linear-gradient(transparent,#000 70px,#000 90%,transparent);mask-image:linear-gradient(transparent,#000 70px,#000 90%,transparent)}
 .major:hover{color:#4fd46a!important}
 @media (max-width:1100px){
 .hero{min-height:0!important}
-.hero-img{left:-53%;top:60px;width:154%;height:auto;max-width:none}
-.hero-copy{padding-top:88vw!important}
+.hero-copy{padding-top:82vw!important}
 }
 @media (max-width:640px){
 .title{font-size:13.2vw}
-.hero-img{left:-94%;top:120px;width:210%}
-.hero-copy{padding-top:122vw!important}
+.hero-copy{padding-top:calc(104vw + 44px)!important}
 }
 
 /* Keep the ink on its own layer so the type stays sharp. */
@@ -142,13 +139,30 @@ html { scroll-padding-top: 24px }
   .tram-sees { min-height: 110px !important }
 }
 
+/* The floating figure in the hero */
+#floating {
+  position: absolute;
+  top: 12px;
+  left: 69%;
+  height: calc(100% - 24px);
+  aspect-ratio: 172 / 210;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+@media (max-width: 1100px) {
+  #floating { top: 40px; left: 50%; width: 78vw; height: auto }
+}
+@media (max-width: 640px) {
+  #floating { top: 128px; width: 100vw }
+}
+
 /* Artworks at the end of the page, as a loose collage. --x, --y and --w place
    each one, in hundredths of the collage's width. */
 #plates {
   container-type: inline-size;
   padding: 72px max(clamp(20px, 4vw, 56px), calc((100% - 1480px) / 2));
 }
-.collage { position: relative; height: 180cqw }
+.collage { position: relative; height: 132cqw }
 .collage img { display: block; height: auto }
 .collage > *, .collage .grids img {
   position: absolute;
@@ -160,24 +174,20 @@ html { scroll-padding-top: 24px }
 .collage .dragonfly { --x: 32; --y: 0; --w: 35 }
 .collage .nautilus { --x: 8; --y: 1; --w: 16 }
 .collage .frame { --x: 73; --y: 0; --w: 26 }
-.collage .people { --x: 20; --y: 161; --w: 60 }
+.collage .people { --x: 32; --y: 111; --w: 64 }
 .collage .loop { --x: 52; --y: 18.5; --w: 26 }
 .collage .grid-1 { --x: 0; --y: 26; --w: 22 }
 .collage .grid-2 { --x: 24.5; --y: 18; --w: 22 }
 .collage .grid-3 { --x: 52; --y: 27.5; --w: 22 }
 .collage .grid-4 { --x: 77.5; --y: 22; --w: 22 }
 .collage .rings { --x: 1; --y: 50; --w: 26 }
-.collage .jellyfish { --x: 30; --y: 46; --w: 40 }
-.collage .lichen { --x: 29.5; --y: 44.5; --w: 13 }
+.collage .jellyfish { --x: 28; --y: 46; --w: 40 }
 .collage .orbit { --x: 73; --y: 45; --w: 26 }
-.collage .graph { --x: 62; --y: 72.5; --w: 38 }
-.collage .crab { --x: 3; --y: 67; --w: 22 }
-.collage .band { --x: 72; --y: 126; --w: 28 }
-.collage .pavilion { --x: 1; --y: 92.5; --w: 26 }
-.collage .spark { --x: 4; --y: 137; --w: 21 }
-#floating { --x: 27; --y: 105; --w: 45 }
-#floating { aspect-ratio: 172 / 210; pointer-events: none }
-#floating img, #floating canvas:not([hidden]) {
+.collage .pavilion { --x: 1; --y: 68; --w: 25 }
+.collage .spark { --x: 3; --y: 110; --w: 21 }
+#atom { --x: 47; --y: 71; --w: 52 }
+#atom { aspect-ratio: 8 / 5; pointer-events: none }
+#atom img, #atom canvas:not([hidden]), #floating img, #floating canvas:not([hidden]) {
   position: absolute;
   inset: 0;
   display: block;
@@ -186,7 +196,7 @@ html { scroll-padding-top: 24px }
 }
 @media (max-width: 640px) {
   #plates { padding-block: 56px }
-  .collage { height: 707cqw }
+  .collage { height: 502cqw }
   .collage .dragonfly { --x: 0; --y: 0; --w: 50 }
   .collage .nautilus { --x: 64; --y: 0; --w: 28 }
   .collage .loop { --x: 35; --y: 40; --w: 62 }
@@ -197,15 +207,11 @@ html { scroll-padding-top: 24px }
   .collage .grid-1 { --x: 0; --y: 127; --w: 47 }
   .collage .grid-2 { --x: 53; --y: 173; --w: 47 }
   .collage .grid-3 { --x: 0; --y: 178; --w: 47 }
-  .collage .lichen { --x: 2; --y: 209; --w: 30 }
   .collage .jellyfish { --x: 10; --y: 222; --w: 80 }
-  .collage .crab { --x: 62; --y: 285; --w: 38 }
-  .collage .graph { --x: 0; --y: 341; --w: 100 }
-  .collage .orbit { --x: 0; --y: 446; --w: 52 }
-  .collage .pavilion { --x: 0; --y: 502; --w: 50 }
-  .collage .spark { --x: 53; --y: 518; --w: 47 }
-  .collage .band { --x: 54; --y: 455; --w: 46 }
-  #floating { --x: 0; --y: 584; --w: 100 }
+  .collage .orbit { --x: 0; --y: 208; --w: 38 }
+  .collage .pavilion { --x: 19; --y: 403; --w: 62 }
+  .collage .spark { --x: 60; --y: 285; --w: 38 }
+  #atom { --x: 0; --y: 338; --w: 100 }
 }
 
 .sphere {
@@ -229,3 +235,19 @@ html { scroll-padding-top: 24px }
 .sphere canvas { cursor: grab; touch-action: pan-y pinch-zoom }
 .sphere canvas:active { cursor: grabbing }
 .sphere canvas:focus-visible { outline: 2px solid #4fd46a; outline-offset: 2px }
+
+footer {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px 40px;
+  padding: 40px max(clamp(20px, 4vw, 56px), calc((100% - 1480px) / 2));
+  font-size: 17px;
+  color: #c3c7c6;
+}
+footer .graph { display: block; width: 320px; height: auto }
+footer .rule-link { justify-self: end }
+@media (max-width: 820px) {
+  footer { grid-template-columns: 1fr auto }
+  footer .graph { grid-area: 1 / 1 / 2 / 3; justify-self: center; width: min(100%, 320px); margin-bottom: 16px }
+}
