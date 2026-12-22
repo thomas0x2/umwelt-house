@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,500;1,300&amp;family=Noto+Serif+Display:wdth,wght@62.5,200&amp;display=swap">
 <link rel="stylesheet" href="css/style.css?v=19">
-<link rel="stylesheet" href="css/pitch.css?v=2">
+<link rel="stylesheet" href="css/pitch.css?v=3">
 </head>
 <body class="black">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -198,6 +198,21 @@
 <img class="art" src="assets/dragonfly-still.webp" loading="lazy" width="1224" height="1204" alt="An engraved dragonfly seen from above">
 </section>
 
+<section id="tree" class="screen">
+<div class="tree-view">
+<div class="tree-words">
+<h2>This is how we conquer the tech tree</h2>
+<ol class="tree-steps">
+<li>One person is a T. The stem is the field they know deeply. The bar is how far they can reach into others.</li>
+<li>Put twelve of them side by side, and their bars close into a circle.</li>
+<li>Every stem keeps growing outwards into its own field, like the arms of a tech tree.</li>
+<li>Some places on the tree only open when two arms meet. T-shaped people make those connections.</li>
+</ol>
+</div>
+<canvas width="1200" height="1200" role="img" aria-label="Twelve T shapes whose bars form a circle. Their stems grow outwards into the branching arms of a tech tree, one for each field, and green lines connect the arms."></canvas>
+</div>
+</section>
+
 <section id="house" class="screen split">
 <img class="art" src="assets/graph.webp" loading="lazy" width="1400" height="1400" alt="Twelve points in a circle, each joined to every other, inside a square frame marked Umwelt on each side">
 <div class="copy">
@@ -210,13 +225,13 @@
 <section id="week" class="screen stack">
 <div class="head">
 <h2>You learn to go from problem to solution, fast</h2>
-<p>Carrying ideas across takes practice, so the house runs in a loop, week after week. You make something, it changes the house, and what comes back changes you.</p>
+<p>This is the format we envision. Carrying ideas across takes practice, so the house runs in a loop, week after week. You make something, it changes the house, and what comes back changes you.</p>
 </div>
 <img class="loop-art" src="assets/loop.webp" loading="lazy" width="1266" height="296" alt="A loop: a person makes work, the work changes the house, and what comes back changes the person">
 <ol class="steps">
 <li><h3>A problem</h3><p>Anyone can bring one. The best are too wide for a single field.</p></li>
 <li><h3>A team</h3><p>Two people or more. Nobody works alone.</p></li>
-<li><h3>Demo night</h3><p>Every week, everyone shows what they made. A film, an app, a proof.</p></li>
+<li><h3>Demo night</h3><p>Every week, everyone shows what they made. A film, an app, a proof. The night ends on one question.</p></li>
 <li><h3>A new mix</h3><p>Teams merge, split or pick up a new problem.</p></li>
 </ol>
 </section>
@@ -245,6 +260,16 @@
 </figure>
 </section>
 
+<section id="question" class="screen split">
+<img class="art" src="assets/rings.webp" loading="lazy" width="1248" height="735" alt="A closed loop drawn as a tube of thin rings">
+<div class="copy">
+<h2>Where else does this problem’s structure appear?</h2>
+<p>Every demo night ends with this question. A full tram, an ant trail and a queue of jobs have the same shape underneath, so an answer to one can travel to the others.</p>
+<p>The drawing is a single ring, repeated until it becomes something new.</p>
+<p>Take the question home with you. Where does it appear in your field?</p>
+</div>
+</section>
+
 <section id="join" class="screen close">
 <div id="atom"><img src="assets/atom.webp" loading="lazy" width="1200" height="750" alt="A green cluster of cells inside white rings among stars, solid below a scan line and drawn as slices above it"><canvas width="1600" height="1000" hidden aria-hidden="true"></canvas></div>
 <div class="copy">
@@ -256,6 +281,7 @@
 </main>
 
 <script src="js/main.js?v=4"></script>
+<script src="js/tree.js?v=1"></script>
 <script src="js/figure.js?v=2"></script>
 <script src="js/sphere.js?v=2"></script>
 <script src="js/zurich.js?v=2"></script>
