@@ -147,13 +147,12 @@ body {
 .better h3 { margin: .25em 0 .4em; font-size: calc(var(--u) * 3.4); text-wrap: balance }
 .better .green { color: #4fd46a }
 #invite { gap: calc(var(--u) * 3.4) }
+/* The executive summary: five drawings, each with a word and a short text */
+.five { grid-template-columns: repeat(5, 1fr); gap: calc(var(--u) * 3.6) }
+.five h3 { color: #4fd46a }
 .growth { grid-template-columns: repeat(6, 1fr); gap: calc(var(--u) * 2.4) }
 .way-in .art { width: 100%; max-width: calc(var(--u) * 19); margin-bottom: calc(var(--u) * 1) }
-.summary { margin: 0 }
-.summary > div { display: grid; grid-template-columns: 7em 1fr; align-items: baseline; padding: calc(var(--u) * 1.2) 0 }
-.summary dt { font: 200 calc(var(--u) * 2.9)/1.1 'Noto Serif Display', Didot, 'Times New Roman', serif; font-stretch: 62.5%; text-transform: uppercase; color: #4fd46a }
-.summary dd { margin: 0; max-width: 62em }
-.summary a, .facts a, .steps a { text-underline-offset: 3px }
+.facts a, .steps a { text-underline-offset: 3px }
 
 .people { display: block; width: 100%; max-width: calc(var(--u) * 78); height: auto; margin: 0 auto }
 
@@ -303,9 +302,11 @@ body {
   #present { display: none }
   .cover .mark { width: 96px }
   .cover #floating { top: 90px; left: 50%; width: min(96vw, 66svh); height: auto }
-  .silos, .steps, .growth { grid-template-columns: 1fr 1fr; gap: 32px 24px }
+  .silos, .steps, .growth, .five { grid-template-columns: 1fr 1fr; gap: 32px 24px }
   .silos figure { gap: 12px }
   .steps li { gap: 10px }
+  .five { grid-template-columns: minmax(0, 1fr); gap: 40px }
+  .five .art { max-width: 200px }
   .split .dial { order: 2; width: min(100%, 460px) }
   .sees { min-height: 8.5em }
   .conclusion { order: 3; grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: 32px }
@@ -323,8 +324,6 @@ body {
   .number { font-size: 22vw }
   .cells { gap: 10px }
   .facts > div { gap: 12px; padding: 12px 0 }
-  .summary > div { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 16px 0 }
-  .summary dt { font-size: 27px }
   .split .board { order: 2 }
   .close #atom { width: 100% }
   .close .copy { max-width: 620px }
