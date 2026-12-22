@@ -200,7 +200,7 @@
   window.addEventListener('keydown', (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (!presenting) {
-      if (event.key === 'p' && start.offsetParent) enter();
+      if (event.key === 'p' && start.offsetParent && !event.target.closest('input')) enter();
       return;
     }
     let move = KEYS[event.key];

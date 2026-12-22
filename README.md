@@ -64,7 +64,7 @@ Who may vote is in `database/voters.sql`. People sign in and show proof that the
 
 `join.html` asks for twelve volunteers for one month and has the application form. It uses `css/board.css`, `css/join.css` and `js/join.js`. Applications go into the table `applications` of the same Supabase project, described in `database/applications.sql`. They are personal: the page can only add one, and they are read in the Supabase dashboard.
 
-The newsletter form at the end of the homepage adds an address to the table `newsletter` (`database/newsletter.sql`). Nothing is sent yet: the addresses are unconfirmed, and confirming and unsubscribing still need a mail service.
+The newsletter form (`#letter` at the end of the homepage, sent by `js/letter.js`) adds an address to the table `newsletter` (`database/newsletter.sql`). Nothing is sent yet: the addresses are unconfirmed, and confirming and unsubscribing still need a mail service.
 
 ## Shop page
 
