@@ -11,7 +11,7 @@ const MAJORS = [
 ],
 [
 "Biology",
-"One shared volume of warm air. Whatever one person brought on board, everyone is now breathing."
+"A crowded ant trail. Except that the ants keep moving, and nobody is directing them."
 ],
 [
 "Architecture",
