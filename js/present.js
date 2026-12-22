@@ -179,7 +179,7 @@
   window.addEventListener('resize', () => { if (presenting) fit(); });
   window.addEventListener('pointermove', () => { if (presenting) wake(); });
   main.addEventListener('click', (event) => {
-    // Links, the tram, the tangle and the models you can turn keep their own clicks
+    // Links, the train, the tangle and the models you can turn keep their own clicks
     if (presenting && !event.target.closest('a, button, canvas[tabindex], .dial, .ball')) next();
   });
 

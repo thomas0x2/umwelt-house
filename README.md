@@ -19,7 +19,7 @@ Then go to http://localhost:8000.
 - `index.html`: the homepage and most of its text, with `css/home.css` and `js/home.js`. The sentence typed there is handed to the form of the question board, and the newest checked questions are listed.
 - `house.html`: the earlier homepage, about the residency
 - `css/style.css`: background, hover states and the phone and tablet layouts
-- `js/main.js`: the tram section with its twelve texts, and the floating logo
+- `js/main.js`: the train section with its twelve texts, and the floating logo
 - `js/atom.js` draws the animated atom on the vision page using WebGL 2, with a CRT television look. The still picture `assets/atom.webp` is shown if WebGL 2 is missing. The animation pauses off screen and stands still if reduced motion is enabled.
 - `js/sphere.js` draws the figure inside the lattice sphere, which turns when dragged; see below.
 - `js/figure.js` draws the green floating figure in the hero with WebGL 2, in the same television look as the atom. The figure stands still while contour rings run up it. `assets/figure-surface.webp` holds the contours and the outline, `assets/figure-shade.webp` the light and shadow. The still picture `assets/figure-still.webp` is shown without WebGL 2. It pauses off screen and stands still if reduced motion is enabled.

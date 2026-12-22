@@ -172,7 +172,7 @@ html { scroll-padding-top: 24px }
   opacity: calc(var(--shrink) * 8);
 }
 
-/* The tram: circle on the left, text on the right. On narrow screens everything
+/* The train: circle on the left, text on the right. On narrow screens everything
    goes into one column, with the introduction before the circle. */
 .tram { display: flex; gap: 32px 72px }
 .tram-side { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 32px }

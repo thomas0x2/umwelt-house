@@ -254,7 +254,7 @@ function wizardTools(p) {
   const busy = holding(me.team);
   return `<div class="actions">${busy
     ? `<p class="soft">Your team is working on <a href="#${busy.id}">another question</a>. Finish it or put it back first.</p>`
-    : `<form id="take" data-id="${p.id}"><label for="take-asked">How would team ${esc(teamName(me.team))} ask it? <span>“Why is the 11 always full?” becomes “Why does everyone have to go home at the same time?”</span></label>
+    : `<form id="take" data-id="${p.id}"><label for="take-asked">How would team ${esc(teamName(me.team))} ask it? <span>“Why is the S3 always full?” becomes “Why does everyone have to go home at the same time?”</span></label>
       <textarea id="take-asked" rows="2" required maxlength="160">${esc(drafts[`take-${p.id}`] || '')}</textarea>
       <button class="cta rule-bottom rule-link">Take this question${ARROW}</button></form>`}</div>`;
 }

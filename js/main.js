@@ -1,10 +1,10 @@
-// What each of the twelve notices about the tram. Music is also written into
+// What each of the twelve notices about the train. Music is also written into
 // house.html and pitch.html, so change it there too. The names also label the
 // numerals of the clock on both pages.
 const MAJORS = [
 [
 "Mathematics",
-"A queue. A few seconds lost at each door add up, until two trams that left apart arrive together."
+"A queue. A few seconds lost at each door add up, until the next train is waiting at a red signal."
 ],
 [
 "Fine art",
@@ -24,7 +24,7 @@ const MAJORS = [
 ],
 [
 "Music",
-"A score. Rails, doors, the chime, half of a phone call. The rests fall at the stops."
+"A score. Rails, doors, the chime, half of a phone call. The rests fall at the stations."
 ],
 [
 "Economics",
@@ -44,18 +44,18 @@ const MAJORS = [
 ],
 [
 "Mechanical engineering",
-"A mass that changes at every stop. The brakes should feel the same, empty or full."
+"A mass that changes at every station. The brakes should feel the same, empty or full."
 ],
 [
 "Environmental science",
-"The cars that are not there. The biggest effect of the tram is the part you cannot photograph."
+"The cars that are not there. The biggest effect of the train is the part you cannot photograph."
 ]
 ];
 
 const all = (selector) => Array.from(document.querySelectorAll(selector));
 const byId = (id) => document.getElementById(id);
 
-// Twelve people look at the same tram
+// Twelve people look at the same train
 const points = MAJORS.map((_, i) => {
   const angle = (Math.PI * (i + 1)) / 6; // as on a clock, with the twelfth on top
   return [400 + 270 * Math.sin(angle), 400 - 270 * Math.cos(angle)];
@@ -78,7 +78,7 @@ function pickMajor(picked) {
 nodes.forEach((node, i) => node.addEventListener('click', () => pickMajor(i)));
 
 // The logo shrinks gradually over the first stretch of scrolling. Only
-// index.html and house.html have it; pitch.html uses this file for the tram alone.
+// index.html and house.html have it; pitch.html uses this file for the train alone.
 const SHRINK_OVER = 700; // pixels
 const brand = document.querySelector('.brand');
 function shrinkLogo() {

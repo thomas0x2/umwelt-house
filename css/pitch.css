@@ -113,12 +113,12 @@ body {
 .silos figure { margin: 0; display: flex; flex-direction: column; gap: calc(var(--u) * 1.2); text-align: center }
 .silos img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain }
 
-/* The tram circle from the homepage; js/main.js makes it work */
+/* The train circle from the homepage; js/main.js makes it work */
 .dial { position: relative; width: min(100%, calc(var(--u) * 38)); aspect-ratio: 1; justify-self: center }
 .dial svg { position: absolute; inset: 0; width: 100%; height: 100% }
 .dial .node { position: absolute; width: 11%; min-width: 44px; aspect-ratio: 1; padding: 0; transform: translate(-50%, -50%); font: 200 max(17px, calc(var(--u) * 2))/1 'Noto Serif Display', Didot, 'Times New Roman', serif; font-stretch: 62.5%; cursor: pointer }
 .dial .numeral { padding: 0 }
-/* What the tram shows, across both columns */
+/* What the train shows, across both columns */
 .conclusion { grid-column: 1 / -1; display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: calc(var(--u) * 5); padding-top: calc(var(--u) * 3) }
 .conclusion h3 { font-size: calc(var(--u) * 4.2); line-height: 1.05; text-wrap: balance }
 .conclusion a { color: inherit; text-underline-offset: 3px }
