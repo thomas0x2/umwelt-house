@@ -79,6 +79,8 @@ body {
 .tangle .ball:active { cursor: grabbing }
 .tangle.moving .line-art { filter: none }
 .green { color: #4fd46a }
+.round-table { width: 100% }
+.round-table text { fill: #eef0f0; stroke: none; font: 200 29px 'Noto Serif Display', Didot, 'Times New Roman', serif; font-stretch: 62.5%; text-transform: uppercase }
 
 /* The need is told as a claim, five proofs, an objection and a conclusion */
 .screen .proof { color: #4fd46a; font: 200 calc(var(--u) * 2.9)/1.1 'Noto Serif Display', Didot, 'Times New Roman', serif; font-stretch: 62.5%; text-transform: uppercase }

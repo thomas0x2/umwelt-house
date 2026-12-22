@@ -6,7 +6,7 @@ const SLIDES = {
   'pitch-need.html': 'claim tangled border orchestrate reasons objection therefore',
   'pitch-bet.html': 'commodity running labs tree ask',
   'pitch-platform.html': 'call board better evening test',
-  'pitch-community.html': 'community question teach invite twelve hubs path',
+  'pitch-community.html': 'community ancestor question teach invite twelve hubs path',
   'pitch-house.html': 'house week place join',
   'pitch-annex.html': 'numbers more-numbers living quiet limits',
 };
