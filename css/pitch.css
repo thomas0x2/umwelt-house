@@ -33,6 +33,10 @@ body {
 /* Words on one side, a picture on the other */
 .split { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: calc(var(--u) * 5) }
 .wide-copy { grid-template-columns: 1.25fr 1fr }
+/* The conveyor belt comes in from the left edge of the screen */
+.wide-art { grid-template-columns: 1.35fr 1fr }
+.copy h3 { text-wrap: balance }
+.labs { --side: max(var(--edge), calc((100vw - 165 * var(--u)) / 2)); display: block; width: calc(100% + var(--side)); max-width: calc(var(--u) * 56); height: auto; margin-left: calc(-1 * var(--side)) }
 .art { display: block; justify-self: center; width: auto; max-width: 100%; height: auto; max-height: calc(var(--u) * 42) }
 .split .sphere, .split .city { margin: 0; width: 100%; min-width: 0 }
 .split .sphere img:not([hidden]), .split .sphere canvas:not([hidden]) { max-width: calc(var(--u) * 45) }
@@ -146,8 +150,9 @@ body {
   .split, .head { grid-template-columns: minmax(0, 1fr); gap: 32px }
   .stack { gap: 40px }
   .split .copy { order: 1 }
-  .split .sphere, .split .art, .split .city { order: 2 }
+  .split .sphere, .split .art, .split .labs, .split .city { order: 2 }
   .art { max-height: none; width: min(100%, 460px) }
+  .labs { max-width: none }
   .split .sphere img:not([hidden]), .split .sphere canvas:not([hidden]) { max-width: 560px }
   .cover { gap: 0 }
   #present { display: none }
