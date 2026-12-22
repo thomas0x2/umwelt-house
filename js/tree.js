@@ -1,7 +1,8 @@
 // The tech tree on the vision page, drawn as the page scrolls.
 // One T-shaped person comes first: the bar is their reach, the stem their own
 // field. Twelve of them close their bars into a circle, the stems grow outwards
-// into the arms of the tree, and then people connect the arms in green.
+// into the arms of the tree, scale pushes the arms further, and then the hidden
+// technologies light up in green, in the gaps between the arms.
 // Angles are in degrees, clockwise from the top. Lengths are in drawing units,
 // with the middle of the circle at 0, 0.
 (() => {
@@ -18,13 +19,13 @@
   const GREEN = '#4fd46a';
   const BLACK = '#0c0c0c';
   const RING = 104; // radius of the circle that the bars form
-  const LEVELS = [178, 246, 312, 374]; // distance of each row of nodes
-  const SPREAD = [[0], [-6.5, 6.5], [-10, -3.4, 3.4, 10], [-11.6, -7, -1.8, 3.4, 8.8]];
-  const PARENT = [[], [0, 0], [0, 0, 1, 1], [0, 1, 1, 2, 3]];
-  const REACH = 424; // nodes that open only where two arms meet
+  const LEVELS = [172, 230, 284, 334, 382, 426]; // distance of each row of nodes
+  const SPREAD = [[0], [-6.5, 6.5], [-10, -3.4, 3.4, 10], [-11.6, -7, -1.8, 3.4, 8.8],
+    [-12.2, -9.2, -6, -1.8, 1.6, 4.8, 8.2, 11.4], [-12.4, -9.6, -5.8, -2.2, .8, 4.6, 8.4, 11.8]];
+  const PARENT = [[], [0, 0], [0, 0, 1, 1], [0, 1, 1, 2, 3], [0, 0, 1, 2, 3, 3, 4, 4], [0, 1, 2, 3, 4, 5, 6, 7]];
   const EDGE = 470; // where the names of the fields stand
   // When each part of the story starts, as a share of the way through the section
-  const STARTS = [0, .2, .44, .68];
+  const STARTS = [0, .17, .36, .58, .78];
 
   const clamp = (x) => Math.min(1, Math.max(0, x));
   const ease = (x) => { const t = clamp(x); return t * t * (3 - 2 * t); };
@@ -38,7 +39,7 @@
   const arms = FIELDS.map((name, i) => {
     const angle = i * 30;
     const rows = SPREAD.map((offsets, row) => offsets.map((offset, n) => ({
-      angle: angle + offset + (row > 1 ? (noise(i, row, n) - .5) * 2 : 0),
+      angle: angle + offset + (row > 1 ? (noise(i, row, n) - .5) * (row > 3 ? .8 : 2) : 0),
       radius: LEVELS[row] + (row ? (noise(n, i, row) - .5) * 20 : 0),
     })));
     return { name, angle, rows, turn: ((i - 6 + 12) % 12) };
@@ -46,8 +47,23 @@
   // The first T hangs at the bottom. The others join on both sides in turn.
   for (const arm of arms) arm.order = arm.turn === 0 ? 0 : arm.turn <= 6 ? arm.turn * 2 - 1 : (12 - arm.turn) * 2;
 
-  // Places that open where two neighbouring arms meet, and links through the middle
-  const meetings = [0, 1, 3, 4, 6, 7, 9, 10].map((i) => ({ left: arms[i], right: arms[(i + 1) % 12], angle: i * 30 + 15 }));
+  // Hidden technologies lie in the gaps between two arms, some of them near the
+  // middle and long passed by. Each one is reached from the nearest branch on
+  // either side, and the outer ones open branches of their own.
+  const hidden = [300, 388, 262, 352, 396, 278, 372, 318, 258, 392].map((radius, n) => {
+    const i = [0, 1, 2, 3, 5, 6, 7, 8, 9, 10][n];
+    const [left, right] = [arms[i], arms[(i + 1) % 12]];
+    const row = Math.max(1, LEVELS.findLastIndex((level) => level < radius - 22));
+    const place = { angle: i * 30 + 15, radius };
+    // The last arm's right-hand neighbour starts again at 0 degrees
+    const near = right.rows[row][0];
+    return {
+      place,
+      links: [left.rows[row].at(-1), { angle: near.angle + (i === 11 ? 360 : 0), radius: near.radius }],
+      twigs: radius > 340 ? [-1.5, 1.5].map((side) => ({ angle: place.angle + side, radius: radius + 44 })) : [],
+    };
+  });
+  // Links between distant fields, through the middle
   const crossings = [[0, 5], [2, 9], [4, 10], [7, 1], [11, 6]].map(([a, b], i) => ({ from: arms[a].rows[0][0], to: arms[b].rows[0][0], bend: i % 2 ? 26 : -26 }));
 
   let unit = 1; // screen pixels in one drawing unit
@@ -104,7 +120,7 @@
   function draw(p) {
     const { width, height } = canvas;
     const fit = Math.min(width, height) / (2 * (EDGE + 16));
-    const out = part(p, .14, .42); // the view moves back from one T to the whole circle
+    const out = part(p, .12, .34); // the view moves back from one T to the whole circle
     unit = fit * mix(3.3, 1, out);
     const pixel = width / canvas.clientWidth; // device pixels in a CSS pixel
     context.setTransform(1, 0, 0, 1, 0, 0);
@@ -123,17 +139,17 @@
         (1 - t) ** 2 * a[0] + 2 * t * (1 - t) * x + t * t * b[0],
         (1 - t) ** 2 * a[1] + 2 * t * (1 - t) * y + t * t * b[1],
       ]);
-      trace(points, part(p, .8 + i * .018, .89 + i * .018), line(1.5), GREEN, .9);
+      trace(points, part(p, .87 + i * .015, .94 + i * .015), line(1.5), GREEN, .9);
     });
 
     for (const arm of arms) {
-      const start = arm.order ? .18 + arm.order * .015 : -.02;
-      const joined = part(p, start, start + (arm.order ? .07 : .1));
+      const start = arm.order ? .15 + arm.order * .0125 : -.02;
+      const joined = part(p, start, start + (arm.order ? .06 : .08));
       if (joined <= 0) continue;
       const slide = arm.order ? (1 - joined) * 46 : 0;
       // The first bar is straight, as in the letter T, and bends into the circle
-      const bent = arm.order ? 1 : part(p, .16, .34);
-      const half = mix(12.6, 15, part(p, .34, .42));
+      const bent = arm.order ? 1 : part(p, .13, .28);
+      const half = mix(12.6, 15, part(p, .29, .35));
       const middle = at(arm.angle, RING + slide);
       for (const side of [-1, 1]) {
         const bar = sample(10, (t) => {
@@ -141,43 +157,56 @@
           const flat = at(arm.angle + side * 90, RING * Math.sin(half * Math.PI / 180) * t);
           return [mix(middle[0] + flat[0], round[0], bent), mix(middle[1] + flat[1], round[1], bent)];
         });
-        trace(bar, arm.order ? joined : part(p, .05, .13), bold, WHITE, joined);
+        trace(bar, arm.order ? joined : part(p, .04, .11), bold, WHITE, joined);
       }
       const trunk = sample(6, (t) => at(arm.angle, mix(RING, arm.rows[0][0].radius, t) + slide));
       trace(trunk, joined, bold, WHITE, joined);
     }
 
     // The arms grow row by row
-    const lag = (i, n) => noise(i, n, 9) * .03;
+    const lag = (i, n) => noise(i, n, 9) * .02;
+    const begins = (row) => (row > 3 ? .59 + (row - 4) * .07 : .36 + (row - 1) * .055);
     arms.forEach((arm, i) => {
       for (let row = 1; row < arm.rows.length; row++) {
-        const from = .42 + (row - 1) * .07;
+        const from = begins(row);
         arm.rows[row].forEach((to, n) => {
           const parent = arm.rows[row - 1][PARENT[row][n]];
-          trace(branch(parent, to), part(p, from + lag(i, n), from + .08 + lag(i, n)), line(1.4), WHITE, .85);
+          trace(branch(parent, to), part(p, from + lag(i, n), from + .07 + lag(i, n)), line(row > 3 ? 1.1 : 1.4), WHITE, row > 3 ? .7 : .85);
         });
       }
     });
 
-    // Where two arms meet, a new place opens
-    meetings.forEach(({ left, right, angle }, i) => {
-      const from = .68 + i * .016;
-      const place = { angle, radius: REACH };
-      const [a, b] = [left.rows[3][4], right.rows[3][0]];
-      trace(branch(a, place), part(p, from, from + .06), line(1.8), GREEN);
-      trace(branch(b, place), part(p, from, from + .06), line(1.8), GREEN);
-      const [c, d] = [left.rows[2][3], right.rows[2][0]];
-      if (i % 2) trace(sample(12, (t) => at(mix(c.angle, d.angle + (d.angle < c.angle ? 360 : 0), t), mix(c.radius, d.radius, t))), part(p, from + .05, from + .1), line(1.8), GREEN);
-      node(place, 9, part(p, from + .05, from + .09), GREEN);
+    // Scale sends waves outwards, and the arms move with them
+    for (let i = 0; i < 3; i++) {
+      const t = clamp((p - .58 - i * .045) / .11);
+      if (t <= 0 || t >= 1) continue;
+      context.beginPath();
+      context.arc(0, 0, mix(RING, EDGE - 22, t), 0, Math.PI * 2);
+      context.lineWidth = line(1.2) / unit;
+      context.strokeStyle = WHITE;
+      context.globalAlpha = .55 * Math.sin(t * Math.PI);
+      context.stroke();
+      context.globalAlpha = 1;
+    }
+
+    // The hidden technologies light up in the gaps, reached from both sides
+    hidden.forEach(({ place, links, twigs }, i) => {
+      const from = .79 + i * .011;
+      links.forEach((link) => trace(branch(link, place), part(p, from, from + .05), line(1.9), GREEN));
+      twigs.forEach((twig) => {
+        trace(branch(place, twig), part(p, from + .06, from + .1), line(1.5), GREEN);
+        node(twig, 3.6, part(p, from + .085, from + .105), GREEN);
+      });
+      node(place, 9, part(p, from + .035, from + .065), GREEN);
     });
 
     arms.forEach((arm, i) => {
       arm.rows.forEach((nodes, row) => nodes.forEach((place, n) => {
-        const from = row ? .42 + (row - 1) * .07 + .06 + lag(i, n) : .43;
-        node(place, [7, 5.4, 4.6, 3.8][row], part(p, from, from + .04), WHITE);
+        const from = row ? begins(row) + .05 + lag(i, n) : .355;
+        node(place, [7, 5.4, 4.6, 3.8, 3, 2.6][row], part(p, from, from + .03), WHITE);
       }));
       // Names keep a readable size on phones by taking more room there
-      name(arm, part(p, .6, .68), Math.max(14, 10.5 * pixel / unit, Math.min(17, 13 * pixel / unit)));
+      name(arm, part(p, .5, .57), Math.max(14, 10.5 * pixel / unit, Math.min(17, 13 * pixel / unit)));
     });
   }
 

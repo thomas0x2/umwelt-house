@@ -8,7 +8,7 @@
   const bar = document.querySelector('.present-bar');
   const count = bar.querySelector('span');
   const [back, on, leave] = bar.querySelectorAll('button');
-  const treeSteps = [.14, .42, .679, 1]; // how far js/tree.js draws at each step
+  const treeSteps = [.12, .355, .579, .779, 1]; // how far js/tree.js draws at each step
   let current = 0;
   let step = 0; // only the tech tree has more than one
   let presenting = false;

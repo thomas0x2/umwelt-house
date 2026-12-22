@@ -47,7 +47,7 @@ body {
 .tree-view { display: grid; grid-template-columns: 1fr 1.6fr; align-items: center; gap: calc(var(--u) * 4) }
 .tree-view canvas { display: block; width: 100%; aspect-ratio: 1 }
 .tree-steps { list-style: none; margin: calc(var(--u) * 2) 0 0; padding: 0; display: grid; gap: 1em; color: #c3c7c6 }
-.live { height: 520vh; padding-block: 0 }
+.live { height: 640vh; padding-block: 0 }
 .live .tree-view { position: sticky; top: 0; height: 100vh; height: 100svh }
 .live canvas { height: 100%; aspect-ratio: auto; min-height: 0 }
 .live .tree-steps li { grid-area: 1 / 1; opacity: 0; transition: opacity .35s }
