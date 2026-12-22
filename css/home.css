@@ -72,11 +72,8 @@ nav a { padding: 10px 0 }
 .tram-intro { color: #c3c7c6 }
 
 #path { display: grid; gap: 56px }
-#path .pair { align-items: flex-start }
-dl { margin: 0 }
-dl > div { display: flex; flex-wrap: wrap; gap: 2px 24px; padding: 14px 0 }
-dt { flex: 0 0 110px; color: #a9acac }
-dd { flex: 1 1 200px; margin: 0 }
+#path h2 { max-width: 860px }
+#path p { max-width: 640px; color: #c3c7c6 }
 
 #latest ul { list-style: none; margin: 32px 0; padding: 0 }
 #latest li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 40px; padding: 20px 0; overflow-wrap: anywhere }
