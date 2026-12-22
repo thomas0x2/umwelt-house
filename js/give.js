@@ -1,6 +1,6 @@
 // Shows how much has been raised. TWINT payments can't be read from here, so the
 // number in raised.txt is kept by hand, in whole francs.
-const GOAL = 1500;
+const GOAL = 2700;
 const francs = (n) => `CHF\u00a0${n.toLocaleString('en-US')}`;
 
 fetch('raised.txt', { cache: 'no-cache' }).then(async (answer) => {

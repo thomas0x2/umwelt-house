@@ -56,7 +56,7 @@ Who may vote is in `database/voters.sql`. People sign in and show proof that the
 
 ## Fundraising page
 
-`give.html` collects CHF 1,500 for the first twelve. It is marked `noindex` and no other page links to it. The page can't see TWINT payments: the amount raised is the number in `raised.txt`, in whole francs. Change it there and the page follows within about ten minutes. The goal is in `js/give.js` and in the text of `give.html`. It uses `css/board.css`, `css/give.css` and `js/give.js`.
+`give.html` collects CHF 2,700 for the first twelve. It is marked `noindex` and no other page links to it. The page can't see TWINT payments: the amount raised is the number in `raised.txt`, in whole francs. Change it there and the page follows within about ten minutes. The goal is in `js/give.js` and in the text of `give.html`. It uses `css/board.css`, `css/give.css` and `js/give.js`.
 
 The fonts are Noto Serif Display and IBM Plex Mono, loaded from Google Fonts.
 
