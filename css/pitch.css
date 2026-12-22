@@ -163,6 +163,23 @@ body {
 #call .facts dt { flex-basis: 6.4em }
 .facts dd { margin: 0; flex: 1 }
 
+/* The annex: a finding with its source, then what limits it */
+.evidence { margin: 0 }
+.evidence > div { display: grid; grid-template-columns: 9.5em 1.9fr 1fr; align-items: baseline; gap: calc(var(--u) * 3); padding: calc(var(--u) * 1.4) 0; font-size: .92em }
+.evidence dt { font: 200 calc(var(--u) * 2.9)/1.1 'Noto Serif Display', Didot, 'Times New Roman', serif; font-stretch: 62.5%; text-transform: uppercase; color: #4fd46a }
+.evidence dt a { color: inherit; text-decoration: none }
+.evidence dt a:hover { color: #eef0f0 }
+.evidence dd { margin: 0 }
+.evidence .source { margin-right: 1em; white-space: nowrap }
+.limit { color: #a9acac }
+.refs { display: flex; flex-wrap: wrap; gap: .3em 1.6em }
+.copy a.to-annex { text-underline-offset: 3px }
+.week-ring { width: 100%; max-width: calc(var(--u) * 42) }
+.week-ring path { fill: none; stroke: #eef0f0; stroke-width: 2.4; stroke-linecap: round }
+.week-ring .quiet { stroke: #4fd46a }
+.week-ring text { fill: #eef0f0; text-anchor: middle; font: 200 96px 'Noto Serif Display', Didot, 'Times New Roman', serif; font-stretch: 62.5% }
+.week-ring .small { font: 300 19px 'IBM Plex Mono', 'Courier New', monospace; fill: #c3c7c6 }
+
 /* What each kind of lab takes in and gives back */
 #labs { gap: calc(var(--u) * 2.6) }
 /* Six labs, each drawn as a graph: what goes in on the left, what comes out on
@@ -296,6 +313,9 @@ body {
   .better { grid-template-columns: minmax(0, 1fr); gap: 48px }
   .better h3 { font-size: 34px }
   .screen .proof { font-size: 27px }
+  .evidence > div { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 20px 0; font-size: 1em }
+  .evidence dt { font-size: 27px }
+  .evidence .source { white-space: normal }
   .proofs a { grid-template-columns: minmax(0, 1fr) }
   .proofs a > :last-child { grid-column: 1 }
   .reasons, .two { grid-template-columns: minmax(0, 1fr); gap: 36px }

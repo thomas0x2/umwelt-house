@@ -10,7 +10,8 @@
   const main = document.querySelector('main');
   const marker = document.querySelector('.where');
   const here = main.dataset.page;
-  const pages = ['pitch.html', ...Array.from(marker.children, (link) => link.getAttribute('href'))];
+  const pages = ['pitch.html', ...Array.from(marker.children, (link) => link.getAttribute('href')), 'pitch-annex.html'];
+  const annex = pages.at(-1); // comes after the talk and is not counted as part of it
   let slides = Array.from(document.querySelectorAll('.screen'));
   for (const slide of slides) slide.dataset.page = here;
   const start = document.getElementById('present');
@@ -19,6 +20,7 @@
   const [back, on, leave] = bar.querySelectorAll('button');
   const treeSteps = [.12, .355, .579, .779, 1]; // how far js/tree.js draws at each step
   let current = 0;
+  let origin = null; // the slide from which a link led into the annex
   let step = 0; // only the tech tree has more than one
   let presenting = false;
   let idle;
@@ -51,8 +53,11 @@
     if (steps() > 1) window.techTree.play(treeSteps[step]);
     label();
   }
+  const talkLength = () => slides.filter((slide) => slide.dataset.page !== annex).length;
   function label() {
-    count.textContent = complete ? `${current + 1} / ${slides.length}` : '';
+    const talk = talkLength();
+    const extra = current - talk;
+    count.textContent = !complete ? '' : extra < 0 ? `${current + 1} / ${talk}` : `Annex ${extra + 1} / ${slides.length - talk}`;
     back.disabled = complete && current === 0;
     on.disabled = complete && current === slides.length - 1 && step === steps() - 1;
     mark(slides[current].dataset.page);
@@ -106,7 +111,8 @@
     else if (!complete) gathering.then(next, () => turnPage(1));
   }
   function previous() {
-    if (step > 0) show(current, step - 1);
+    if (origin && slides[current].dataset.page === annex) { show(slides.indexOf(origin)); origin = null; }
+    else if (step > 0) show(current, step - 1);
     else if (current > 0) show(current - 1, slides[current - 1].id === 'tree' && window.techTree ? treeSteps.length - 1 : 0);
     else if (!complete) gathering.then(previous, () => turnPage(-1));
   }
@@ -118,7 +124,7 @@
   // Opens the first slide of a page, or with "#name" the slide of that name
   function open(address) {
     const [page, id] = address.split('#');
-    const index = slides.findIndex((slide) => (id ? slide.id === id : slide.dataset.page === page));
+    const index = slides.findIndex((slide) => (id ? slide.id === id || slide.querySelector(`[id="${id}"]`) : slide.dataset.page === page));
     if (index >= 0) show(index);
     else gathering.then(() => open(address), () => { location.href = address; });
   }
@@ -162,13 +168,15 @@
     else location.href = `${slide.dataset.page}#${slide.id}`;
   }
 
-  // While presenting, the marker and the outline open slides instead of pages
+  // While presenting, the marker, the outline and the links to and from the annex open slides instead of pages
   document.addEventListener('click', (event) => {
-    const link = event.target.closest('.where a, .outline a');
+    const link = event.target.closest('.where a, .outline a, .to-annex');
     if (!link || !presenting) return;
     event.preventDefault();
     link.blur();
-    open(link.getAttribute('href'));
+    const address = link.getAttribute('href');
+    origin = address.startsWith(annex) ? slides[current] : null;
+    open(address);
   });
 
   start.addEventListener('click', enter);
@@ -186,7 +194,7 @@
   const KEYS = {
     ArrowRight: next, ArrowDown: next, PageDown: next,
     ArrowLeft: previous, ArrowUp: previous, PageUp: previous,
-    Home: () => show(0), End: () => show(slides.length - 1), Escape: exit,
+    Home: () => show(0), End: () => show((complete ? talkLength() : slides.length) - 1), Escape: exit,
   };
   // Listens before the 3D models do, which also use the arrow keys
   window.addEventListener('keydown', (event) => {
