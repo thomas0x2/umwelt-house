@@ -16,7 +16,7 @@ create table public.applications (
 create index on public.applications (sent_at);
 comment on column public.applications.field is 'What do you do?';
 comment on column public.applications.made is 'What have you made?';
-comment on column public.applications.problem is 'Which problem would you start with?';
+comment on column public.applications.problem is 'Which question would you start with?';
 comment on column public.applications.available is 'Which month in spring 2027 suits you?';
 comment on column public.applications.status is 'new, talking, yes or no';
 
