@@ -19,6 +19,7 @@ Then go to http://localhost:8000.
 - `index.html`: the page and most of its text
 - `css/style.css`: background, hover states and the phone and tablet layouts
 - `js/main.js`: the tram section with its twelve texts, and the floating logo
+- `js/atom.js` draws the animated atom in the hero using WebGL 2, with a CRT television look. The still picture `assets/atom.jpg` is shown if WebGL 2 is missing. The animation pauses off screen and stands still if reduced motion is enabled.
 - `js/zurich.js` renders the central Zürich model using WebGL 2. It rotates once every two minutes while visible and starts paused if reduced motion is enabled. Drag horizontally to rotate, drag vertically to tilt, or focus the model and use the arrow keys. Use + and − to zoom, Home to reset and Space to pause or resume. Automatic rotation resumes three seconds after manual adjustments unless paused.
 - `assets/` contains the images, the ink texture for dividers and the compressed city model.
 

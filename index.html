@@ -25,7 +25,8 @@
 <div class="black" style="color: #eef0f0; font-family: 'IBM Plex Mono', 'Courier New', monospace; font-weight: 300; font-size: 20px; line-height: 1.5">
 
 <section id="top" class="hero" style="position: relative; min-height: max(900px, 56vw); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden">
-<img class="hero-img" src="assets/atom.jpg" alt="A green cluster of cells, solid below a scan line and drawn as slices above it, inside white rings on a black screen">
+<img id="atom-still" class="hero-img" src="assets/atom.jpg" alt="A green cluster of cells, solid below a scan line and drawn as slices above it, inside white rings on a black screen">
+<canvas id="atom" class="hero-img" width="1600" height="1000" hidden role="img" aria-label="A green cluster of cells, solid below a scan line and drawn as slices above it, inside white rings on a black screen"></canvas>
 <header style="position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 40px; padding: 28px max(clamp(20px, 4vw, 56px), calc((100% - 1480px) / 2))">
 <div class="brand-space"><a class="brand" href="#top" aria-label="Umwelt House, back to top"><img src="assets/logo.png" alt=""></a></div>
 <nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 0 clamp(20px, 2.5vw, 36px)"><a class="rule-bottom rule-link" href="#apply" style="padding: 10px 0">Apply</a></nav>
@@ -114,6 +115,7 @@
 <footer class="rule-top" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 40px; padding: 24px max(clamp(20px, 4vw, 56px), calc((100% - 1480px) / 2)); font-size: 17px; color: #c3c7c6"><span style="display: flex; align-items: center; gap: 14px"><img src="assets/logo.png" alt="" style="display: block; width: 44px; height: 44px">Umwelt House, Zürich</span><a class="rule-bottom rule-link" href="#top" style="padding: 10px 0">Back to top</a></footer>
 </div>
 <script src="js/main.js"></script>
+<script src="js/atom.js"></script>
 <script src="js/zurich.js"></script>
 </body>
 </html>
