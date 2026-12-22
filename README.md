@@ -58,9 +58,9 @@ Who may vote is in `database/voters.sql`. People sign in and show proof that the
 
 `join.html` asks for twelve volunteers for one month and has the application form. It uses `css/board.css`, `css/join.css` and `js/join.js`. Applications go into the table `applications` of the same Supabase project, described in `database/applications.sql`. They are personal: the page can only add one, and they are read in the Supabase dashboard.
 
-## Fundraising page
+## Shop page
 
-`give.html` explains what the CHF 3,000 for the first twelve pay for. The money is collected on wemakeit, which also shows the total, so neither page repeats it. `give.html` is marked `noindex`; the homepage has a section that links to it. Both use `css/give.css`, so raise its `?v=` number in both. When the campaign opens, a comment in each page says what to change.
+`give.html` is the shop page for hoodies and shirts, whose profit pays for the first month. Orders are paid through Stripe Payment Links, so the site itself stores nothing. The page is marked `noindex`; the homepage has a section that links to it. Both use `css/give.css`, so raise its `?v=` number in both. A comment in `give.html` lists what has to be on the page before the shop opens.
 
 The fonts are Noto Serif Display and IBM Plex Mono, loaded from Google Fonts.
 
