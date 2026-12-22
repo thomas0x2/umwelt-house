@@ -101,19 +101,22 @@ no  'double weight' 3 "select vote('$A',5)" 'violates check'
 no  'inserts a vote directly' 3 "insert into votes values ('$A','00000000-0000-0000-0000-000000000001',1)" 'permission denied'
 yes 'takes the vote back' 3 "select vote('$A',0)"
 yes 'no votes left' 0 "select count(*) from votes" 0
-no  'voter takes a problem' 3 "select take_problem('$A')" 'Only wizards'
-yes 'team I takes A' 1 "select take_problem('$A')"
-no  'team I takes a second' 1 "select take_problem('$BB')" 'already working'
-no  'team II takes A too' 2 "select take_problem('$A')" 'not open'
+no  'voter takes a problem' 3 "select take_problem('$A','Asked better')" 'Only wizards'
+no  'team without its own question' 1 "select take_problem('$A',' ')" 'violates check'
+no  'answer without its own question' 0 "select send_solution('$A','','x')" 'violates check'
+yes 'team I takes A' 1 "select take_problem('$A','Asked better')"
+no  'team I takes a second' 1 "select take_problem('$BB','Asked better')" 'already working'
+no  'team II takes A too' 2 "select take_problem('$A','Asked better')" 'not open'
 no  'vote on a taken problem' 3 "select vote('$A',1)" 'not open'
 no  'team II publishes for team I' 2 "select publish_progress('$A','x')" 'not working on'
 yes 'team I publishes week 1' 1 "select publish_progress('$A','first')"
 yes 'puts it back' 1 "select put_back('$A')"
-yes 'takes it again' 1 "select take_problem('$A')"
-no  'solution to nothing' 0 "select send_solution('00000000-0000-0000-0000-000000000009','x')" 'not open for answers'
-no  'empty solution' 0 "select send_solution('$A',' ')" 'violates check'
-yes 'anyone posts a solution' 0 "select send_solution('$A','build it','Ada','ada@example.com')"
-yes 'and a second' 3 "select send_solution('$BB','spam')"
+yes 'its question goes too' 0 "select count(asked) from problems" 0
+yes 'takes it again' 1 "select take_problem('$A','Asked better')"
+no  'solution to nothing' 0 "select send_solution('00000000-0000-0000-0000-000000000009','Why?','x')" 'not open for answers'
+no  'empty solution' 0 "select send_solution('$A','Why?',' ')" 'violates check'
+yes 'anyone posts a solution' 0 "select send_solution('$A','Why?','build it','Ada','ada@example.com')"
+yes 'and a second' 3 "select send_solution('$BB','Why?','spam')"
 yes 'unchecked solutions are hidden' 0 "select count(*) from solutions" 0
 yes 'also from voters' 3 "select count(*) from solutions" 0
 no  'anyone reads their emails' 0 "select * from solution_contacts" 'permission denied'
@@ -121,17 +124,17 @@ yes 'voters see no emails' 3 "select count(*) from solution_contacts" 0
 yes 'wizards see them' 1 "select email from solution_contacts" 'ada@example.com'
 no  'anyone checks a solution' 0 "select check_solution((select id from solutions limit 1),true)" 'permission denied'
 no  'a voter checks a solution' 3 "select check_solution('$A',true)" 'Only wizards'
-no  'anyone inserts a solution directly' 0 "insert into solutions (problem,body,checked) values ('$A','x',true)" 'permission denied'
+no  'anyone inserts a solution directly' 0 "insert into solutions (problem,asked,body,checked) values ('$A','x','x',true)" 'permission denied'
 no  'anyone changes a solution' 3 "update solutions set checked=true" 'permission denied'
 yes 'wizard accepts one' 1 "select check_solution((select id from solutions where body='build it'),true)"
 yes 'wizard declines one' 1 "select check_solution((select id from solutions where body='spam'),false)"
 no  'no second check' 1 "select check_solution((select id from solutions where body='build it'),false)" 'not waiting'
-yes 'accepted solution is public' 0 "select string_agg(sender||body, ',') from solutions" 'Adabuild it'
+yes 'accepted solution is public' 0 "select string_agg(sender||asked||body, ',') from solutions" 'AdaWhy?build it'
 yes 'publishes the result' 1 "select publish_progress('$A','second',true)"
 yes 'progress is public and kept' 0 "select string_agg(week||body||is_result, ',' order by week) from progress" '1firstfalse,2secondtrue'
 no  'publishes after the end' 1 "select publish_progress('$A','x')" 'not working on'
-no  'solution after the end' 0 "select send_solution('$A','x')" 'not open for answers'
-yes 'team I is free again' 1 "select take_problem('$BB')"
+no  'solution after the end' 0 "select send_solution('$A','Why?','x')" 'not open for answers'
+yes 'team I is free again' 1 "select take_problem('$BB','Asked better')"
 yes 'person 4 asks' 4 "select ask_to_vote('Late Person','x')"
 q -c "update reviews set updated_at = now() - interval '31 days'"
 [[ $(svc "select * from stale_proofs() where expired") == *'4|t' ]] && echo 'ok   old requests are found' || { echo FAIL old; bad=1; }
@@ -144,8 +147,8 @@ yes 'wizard changes team' 2 "select join_team(3)"
 yes 'team changed' 0 "select team from people where name='Second Wizard'" 3
 q -c "insert into problems (title,body) select 'spam','x' from generate_series(1,40)" >/dev/null
 no  'flood of problems' 0 "select send_problem('C','x')" 'Too many'
-q -c "insert into solutions (problem,body) select '$BB','x' from generate_series(1,40)" >/dev/null
-no  'flood of solutions' 0 "select send_solution('$BB','x')" 'Too many'
+q -c "insert into solutions (problem,asked,body) select '$BB','x','x' from generate_series(1,40)" >/dev/null
+no  'flood of solutions' 0 "select send_solution('$BB','Why?','x')" 'Too many'
 yes 'anyone applies' 0 "select send_application(' Ada ','ada@example.com','maths','a machine','January')"
 no  'application without a real email' 0 "select send_application('Ada','ada','maths','x','now')" 'violates check'
 no  'application without a name' 0 "select send_application(' ','a@example.com','maths','x','now')" 'violates check'

@@ -2,6 +2,7 @@
 create table public.solutions (
   id uuid primary key default gen_random_uuid(),
   problem uuid not null references public.problems (id) on delete cascade,
+  asked text not null check (char_length(btrim(asked)) between 1 and 160), -- the better question it answers
   body text not null check (char_length(btrim(body)) between 1 and 3000),
   sender text check (char_length(sender) <= 60),
   checked boolean not null default false,
@@ -26,7 +27,7 @@ grant select on public.solutions to anon, authenticated;
 grant select on public.solution_contacts to authenticated;
 
 -- Anyone: post a solution. It waits until a wizard has checked it.
-create function public.send_solution(problem uuid, body text, sender text default null, email text default null) returns void
+create function public.send_solution(problem uuid, asked text, body text, sender text default null, email text default null) returns void
 language plpgsql security definer set search_path = '' as $$
 declare made uuid;
 begin
@@ -36,8 +37,8 @@ begin
   if not exists (select 1 from public.problems p where p.id = send_solution.problem and p.status in ('open', 'taken')) then
     raise exception 'This question is not open for answers';
   end if;
-  insert into public.solutions (problem, body, sender)
-    values (send_solution.problem, btrim(send_solution.body), nullif(btrim(send_solution.sender), '')) returning id into made;
+  insert into public.solutions (problem, asked, body, sender)
+    values (send_solution.problem, btrim(send_solution.asked), btrim(send_solution.body), nullif(btrim(send_solution.sender), '')) returning id into made;
   if nullif(btrim(send_solution.email), '') is not null then
     insert into public.solution_contacts values (made, btrim(send_solution.email));
   end if;

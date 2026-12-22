@@ -31,8 +31,10 @@ create table public.problems (
   sender text check (char_length(sender) <= 60),
   status text not null default 'waiting' check (status in ('waiting', 'open', 'taken', 'done')),
   team smallint references public.teams (id),
+  asked text check (char_length(btrim(asked)) between 1 and 160), -- how the team asks it
   sent_at timestamptz not null default now(),
-  check ((status in ('taken', 'done')) = (team is not null))
+  check ((status in ('taken', 'done')) = (team is not null)),
+  check ((team is null) = (asked is null))
 );
 create unique index one_problem_per_team on public.problems (team) where status = 'taken';
 create index on public.problems (sent_at);
@@ -181,12 +183,13 @@ begin
   if not found then raise exception 'This question is not waiting for a check'; end if;
 end $$;
 
--- Wizards: choose a problem, put it back, publish the week.
-create function public.take_problem(problem uuid) returns void
+-- Wizards: choose a problem, put it back, publish the week. Whoever works on a
+-- question first says how they would ask it.
+create function public.take_problem(problem uuid, asked text) returns void
 language plpgsql security definer set search_path = '' as $$
 declare mine smallint := private.my_team();
 begin
-  update public.problems p set status = 'taken', team = mine where p.id = take_problem.problem and p.status = 'open';
+  update public.problems p set status = 'taken', team = mine, asked = btrim(take_problem.asked) where p.id = take_problem.problem and p.status = 'open';
   if not found then raise exception 'This question is not open'; end if;
 exception when unique_violation then
   raise exception 'Your team is already working on a question';
@@ -195,7 +198,7 @@ create function public.put_back(problem uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 declare mine smallint := private.my_team();
 begin
-  update public.problems p set status = 'open', team = null
+  update public.problems p set status = 'open', team = null, asked = null
     where p.id = put_back.problem and p.status = 'taken' and p.team = mine;
   if not found then raise exception 'Your team is not working on this question'; end if;
 end $$;

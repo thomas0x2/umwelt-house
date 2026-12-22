@@ -132,7 +132,7 @@ function drawBoard() {
   const unread = problems.flatMap((p) => p.solutions.filter((s) => !s.checked).map((s) => ({ ...s, title: p.title })));
   byId('check-solutions').hidden = !isWizard() || !unread.length;
   byId('waiting-solutions').innerHTML = unread.map((s) => `<li class="row rule-top"><div></div>
-    <div><h3 class="text"><a href="#${s.problem}">${esc(s.title)}</a></h3><p class="soft text">${linked(s.body)}</p><p class="by text">${byline(s)}${s.email ? `, ${mail(s.email)}` : ''}</p></div>
+    <div><p class="by text">To <a href="#${s.problem}">${esc(s.title)}</a></p><h3 class="text">${esc(s.asked)}</h3><p class="soft text">${linked(s.body)}</p><p class="by text">${byline(s)}${s.email ? `, ${mail(s.email)}` : ''}</p></div>
     <div class="side"><button type="button" class="link" data-do="acceptSolution" data-id="${s.id}">Put on the board</button><br>
     <button type="button" class="link" data-do="declineSolution" data-id="${s.id}">Decline and delete</button></div></li>`).join('');
 
@@ -164,7 +164,7 @@ function drawBoard() {
   byId('teams').innerHTML = busy.map((t) => {
     const p = holding(t.id);
     const last = p.log[p.log.length - 1];
-    return `<div class="team"><p class="green-text">Team ${esc(t.name)}, week ${p.log.length + 1}</p><h3 class="text"><a href="#${p.id}">${esc(p.title)}</a></h3>
+    return `<div class="team"><p class="green-text">Team ${esc(t.name)}, week ${p.log.length + 1}</p><h3 class="text"><a href="#${p.id}">${esc(p.asked)}</a></h3>
       <p class="soft text">${last ? esc(last.body) : 'Just started. The first progress comes at the end of the week.'}</p>${last ? `<p class="by">${date(last.published_at)}</p>` : ''}</div>`;
   }).join('');
 }
@@ -214,7 +214,9 @@ function wizardTools(p) {
   const busy = holding(me.team);
   return `<div class="actions">${busy
     ? `<p class="soft">Your team is working on <a href="#${busy.id}">another question</a>. Finish it or put it back first.</p>`
-    : `<button type="button" class="cta rule-bottom rule-link" id="take" data-do="take" data-id="${p.id}">Team ${esc(teamName(me.team))} takes this one</button>`}</div>`;
+    : `<form id="take" data-id="${p.id}"><label for="take-asked">How would team ${esc(teamName(me.team))} ask it? <span>“Why is the 11 always full?” becomes “Why does everyone have to go home at the same time?”</span></label>
+      <textarea id="take-asked" rows="2" required maxlength="160">${esc(drafts[`take-${p.id}`] || '')}</textarea>
+      <button class="cta rule-bottom rule-link">Take this question${ARROW}</button></form>`}</div>`;
 }
 
 // Votes are never anonymous: the full list of names is public.
@@ -227,7 +229,7 @@ function voters(p) {
 const solvable = (p) => ['open', 'taken'].includes(p.status);
 function solutions(p) {
   if (p.status === 'waiting' || (!solvable(p) && !published(p).length)) return '';
-  return `<div class="log rule-top"><h2>Answers</h2><ol>${published(p).map((s) => `<li class="rule-top"><p class="text">${linked(s.body)}</p>
+  return `<div class="log rule-top"><h2>Answers</h2><ol>${published(p).map((s) => `<li class="rule-top"><h3 class="text green-text">${esc(s.asked)}</h3><p class="text">${linked(s.body)}</p>
     <p class="by text">${byline(s)}${s.email ? `, ${mail(s.email)}` : ''}</p></li>`).reverse().join('') || '<li class="soft">None yet. Yours could be the first.</li>'}</ol></div>`;
 }
 
@@ -239,6 +241,7 @@ function drawDetail(p) {
     <p class="by text">${byline(p)}. ${statusText(p)}.${p.email ? ` ${mail(p.email)}` : ''}</p>
     ${solvable(p) ? `<button type="button" class="cta rule-bottom rule-link" id="to-solve">Post an answer${ARROW}</button>` : ''}${wizardTools(p)}</div></div>
     ${p.team || p.log.length ? `<div class="log rule-top"><h2>${p.status === 'done' ? 'How it went' : 'Week by week'}</h2><div>
+    ${p.asked ? `<p class="soft">Team ${esc(teamName(p.team))} asks</p><h3 class="text green-text" style="margin-bottom:32px">${esc(p.asked)}</h3>` : ''}
     ${writing ? `<form id="entry" data-id="${p.id}"><label for="entry-text">What did you make this week?</label>
       <textarea id="entry-text" rows="4" required maxlength="1500">${esc(drafts[p.id] || '')}</textarea>
       <div class="actions" style="margin:0 0 40px"><button class="cta rule-bottom rule-link" value="week">Publish week ${p.log.length + 1}</button>
@@ -326,7 +329,6 @@ const actions = {
       return { url: URL.createObjectURL(file), image: file.type.startsWith('image/') };
     }));
   },
-  take: (id) => rpc('take_problem', { problem: id }),
   back: (id) => rpc('put_back', { problem: id }),
   signOut: async () => { await asMe('/auth/v1/logout?scope=local', {}).catch(() => {}); keep(null); review = null; reviews = [] },
 };
@@ -334,7 +336,7 @@ document.addEventListener('click', (event) => {
   const b = event.target.closest('button');
   if (!b) return;
   if (b.id === 'another') { byId('thanks').innerHTML = ''; byId('form').hidden = false; byId('f-title').focus() }
-  else if (b.id === 'to-solve') { byId('solve').scrollIntoView(); byId('v-text').focus({ preventScroll: true }) }
+  else if (b.id === 'to-solve') { byId('solve').scrollIntoView(); byId('v-asked').focus({ preventScroll: true }) }
   else if (b.dataset.show) { view.show = b.dataset.show; draw() }
   else if (b.dataset.order) { view.order = b.dataset.order; draw() }
   else if (b.dataset.do) step(() => actions[b.dataset.do](b.dataset.id, b), b);
@@ -343,6 +345,7 @@ document.addEventListener('change', (event) => {
   if (event.target.id === 'team' && event.target.value) step(() => rpc('join_team', { team: Number(event.target.value) }));
 });
 document.addEventListener('input', (event) => {
+  if (event.target.id === 'take-asked') drafts[`take-${event.target.form.dataset.id}`] = event.target.value;
   if (event.target.id === 'entry-text') drafts[event.target.form.dataset.id] = event.target.value;
 });
 
@@ -357,9 +360,13 @@ const forms = {
       <button type="button" class="link" id="another">Send in another one</button>`;
     byId('thanks').focus();
   },
+  take: (form, button) => step(async () => {
+    await rpc('take_problem', { problem: form.dataset.id, asked: byId('take-asked').value.trim() });
+    delete drafts[`take-${form.dataset.id}`];
+  }, button),
   async solution(form, button) {
     const value = (id) => byId(id).value.trim();
-    if (!await step(() => rpc('send_solution', { problem: form.dataset.id, body: value('v-text'), sender: value('v-from'), email: value('v-mail') }), button)) return;
+    if (!await step(() => rpc('send_solution', { problem: form.dataset.id, asked: value('v-asked'), body: value('v-text'), sender: value('v-from'), email: value('v-mail') }), button)) return;
     form.reset();
     form.hidden = true;
     byId('solved').innerHTML = '<h3>Thank you. A wizard looks at it before it goes on the board.</h3>';
