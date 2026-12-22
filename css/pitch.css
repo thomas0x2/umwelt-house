@@ -137,7 +137,8 @@ body {
 .lab-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 2) calc(var(--u) * 3.6) }
 .lab-grid svg { display: block; width: 100%; height: auto; overflow: visible }
 .lab-grid text { font: 300 15px 'IBM Plex Mono', 'Courier New', monospace; fill: #dfe2e1 }
-.lab-grid .art { fill: none; stroke: #eef0f0; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; filter: url(#letterpress) }
+.lab-grid .art, .wizards { fill: none; stroke: #eef0f0; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; filter: url(#letterpress) }
+.wizards { width: 100% }
 .art .thin { stroke-width: 1; stroke: #b9bdbc }
 .art .thick { stroke-width: 2.6 }
 .art .dots { stroke-width: 1.3 }
@@ -158,6 +159,7 @@ body {
 
 /* The way to reach us, at the end */
 .contact { display: inline-flex; align-items: center; gap: 14px; padding: 10px 0 8px; font-size: max(18px, calc(var(--u) * 1.7)) }
+.split .contact { align-self: start }
 
 /* Presentation mode, run by js/present.js: one section fills the screen.
    --u and --edge are set again on each slide, so a tall one can shrink. */
