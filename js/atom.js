@@ -69,13 +69,13 @@
         } else second = max(second, d);
       }
 
-      vec3 back = vec3(.034 * smoothstep(100., 1300., px.x)) + vec3(.037, .12, .022) * exp(-max(glow, 0.) * 7.) * .3;
+      vec3 back = vec3(.034 * smoothstep(100., 1300., px.x)) + vec3(.055, .12, .044) * exp(-max(glow, 0.) * 7.) * .3;
       vec3 c = back;
       if (hit >= 0) {
         float y = p.y * C + front * S;
         float gap = front - second;
         float crease = exp(-gap * 42.) + .35 * exp(-gap * 13.);
-        vec3 green = vec3(.2, .56, .11), deep = vec3(.045, .16, .03), pale = vec3(.8, .97, .7);
+        vec3 green = vec3(.24, .56, .155), deep = vec3(.071, .16, .056), pale = vec3(.8, .97, .7);
 
         // Below the plane. Light falls from the upper right. Each cell has a dark side, and shades its neighbours.
         vec3 sun = normalize(vec3(.66, .46, .6)), at = vec3(p, front);
@@ -103,12 +103,12 @@
         float slope = length(vec2(n.x / z * S, C - n.y / z * S)) * steps * 2000. / size.x / 420.;
         float f = fract(y * steps - time * 2.6), w = .27; // the rings run upwards
         float line = clamp((w * .5 - abs(f - .5)) / slope + .5, 0., 1.) * min(1., w / slope + .35);
-        vec3 sliced = vec3(.022, .062, .016) + vec3(.37, .65, .28) * line * mix(.6, 1., smoothstep(-.7, .5, p.x));
-        sliced += vec3(.25, .45, .18) * crease * .6;
+        vec3 sliced = vec3(.037, .062, .033) + vec3(.45, .65, .385) * line * mix(.6, 1., smoothstep(-.7, .5, p.x));
+        sliced += vec3(.31, .45, .265) * crease * .6;
 
         float above = smoothstep(-.006, .006, y - plane);
         c = mix(solid, sliced, above);
-        c += vec3(.42, .72, .3) * exp(-abs(y - plane) * 95.) * .45;
+        c += vec3(.49, .72, .42) * exp(-abs(y - plane) * 95.) * .45;
         c = mix(back, c, clamp(-glow * 420. * size.x / 2000. + .3, 0., 1.));
       }
 
