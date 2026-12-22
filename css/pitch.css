@@ -149,7 +149,11 @@ body {
 #invite { gap: calc(var(--u) * 3.4) }
 .growth { grid-template-columns: repeat(6, 1fr); gap: calc(var(--u) * 2.4) }
 .way-in .art { width: 100%; max-width: calc(var(--u) * 19); margin-bottom: calc(var(--u) * 1) }
-.facts a, .steps a { text-underline-offset: 3px }
+.summary { margin: 0 }
+.summary > div { display: grid; grid-template-columns: 7em 1fr; align-items: baseline; padding: calc(var(--u) * 1.2) 0 }
+.summary dt { font: 200 calc(var(--u) * 2.9)/1.1 'Noto Serif Display', Didot, 'Times New Roman', serif; font-stretch: 62.5%; text-transform: uppercase; color: #4fd46a }
+.summary dd { margin: 0; max-width: 62em }
+.summary a, .facts a, .steps a { text-underline-offset: 3px }
 
 .people { display: block; width: 100%; max-width: calc(var(--u) * 78); height: auto; margin: 0 auto }
 
@@ -299,6 +303,8 @@ body {
   .number { font-size: 22vw }
   .cells { gap: 10px }
   .facts > div { gap: 12px; padding: 12px 0 }
+  .summary > div { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 16px 0 }
+  .summary dt { font-size: 27px }
   .split .board { order: 2 }
   .close #atom { width: 100% }
   .close .copy { max-width: 620px }
