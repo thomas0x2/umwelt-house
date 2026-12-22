@@ -1,7 +1,7 @@
 #!/bin/bash
-# Runs schema.sql in a throwaway PostgreSQL that imitates Supabase's roles, and
+# Runs schema.sql and applications.sql in a throwaway PostgreSQL that imitates Supabase's roles, and
 # tries what each group may and may not do.
-cd "$(dirname "$0")" && D=$(mktemp -d) && chmod 755 $D && cp schema.sql $D && chown -R postgres $D
+cd "$(dirname "$0")" && D=$(mktemp -d) && chmod 755 $D && cp schema.sql applications.sql $D && chown -R postgres $D
 B=$(ls -d /usr/lib/postgresql/*/bin | tail -1)
 as() { su postgres -s /bin/bash -c "$1"; }
 as "$B/initdb -D $D/db -A trust >/dev/null && $B/pg_ctl -D $D/db -o '-k $D -p 5499 -h \"\"' -w -l $D/log start >/dev/null"
@@ -15,7 +15,7 @@ alter default privileges in schema public grant all on tables to anon, authentic
 alter default privileges in schema public grant all on functions to anon, authenticated;
 insert into auth.users select ('00000000-0000-0000-0000-00000000000' || n)::uuid, 'p' || n || '@example.com', now() from generate_series(1, 4) n;
 S
-q -f $D/schema.sql || exit 1
+q -f $D/schema.sql && q -f $D/applications.sql || exit 1
 q -c "insert into people (id,name,role,team) values ('00000000-0000-0000-0000-000000000001','First Wizard','wizard',1),('00000000-0000-0000-0000-000000000002','Second Wizard','wizard',2)"
 run() { q -c "set role $([ "$1" = 0 ] && echo anon || echo authenticated)" -c "set request.uid='$([ "$1" = 0 ] || echo 00000000-0000-0000-0000-00000000000$1)'" -c "$2"; }
 bad=0
@@ -76,4 +76,15 @@ yes 'wizard changes team' 2 "select join_team(3)"
 yes 'team changed' 0 "select team from people where name='Second Wizard'" 3
 q -c "insert into problems (title,body) select 'spam','x' from generate_series(1,40)" >/dev/null
 no  'flood of problems' 0 "select send_problem('C','x')" 'Too many'
+yes 'anyone applies' 0 "select send_application(' Ada ','ada@example.com','maths','a machine','January')"
+no  'application without a real email' 0 "select send_application('Ada','ada','maths','x','now')" 'violates check'
+no  'application without a name' 0 "select send_application(' ','a@example.com','maths','x','now')" 'violates check'
+no  'anyone reads applications' 0 "select * from applications" 'permission denied'
+no  'a wizard reads applications' 1 "select * from applications" 'permission denied'
+no  'anyone inserts one directly' 0 "insert into applications (name,email,field,made,available,status) values ('A','a@b.ch','x','x','x','yes')" 'permission denied'
+no  'anyone changes one' 0 "update applications set status='yes'" 'permission denied'
+no  'anyone deletes one' 3 "delete from applications" 'permission denied'
+[ "$(q -c "select name, status from applications")" = 'Ada|new' ] && echo 'ok   application stored' || { echo 'FAIL application stored'; bad=1; }
+q -c "insert into applications (name,email,field,made,available) select 'spam','a@b.ch','x','x','x' from generate_series(1,40)" >/dev/null
+no  'flood of applications' 0 "select send_application('B','b@example.com','x','x','x')" 'Too many'
 [ $bad = 0 ] && echo 'ALL PASSED'; exit $bad

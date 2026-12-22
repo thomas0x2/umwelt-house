@@ -48,6 +48,10 @@ The building mesh comes from [Stadt Zürich, Bauten – Dachmodell](https://data
 
 The data is in a Supabase project. `database/schema.sql` describes the tables and who may do what; every rule is checked there, not in the page. The key in `js/board.js` is meant to be public. `database/test.sh` tries the rules in a throwaway PostgreSQL. If you change the schema, apply the same change to the Supabase project.
 
+## Call for twelve people
+
+`join.html` asks for twelve volunteers for one month and has the application form. It uses `css/board.css`, `css/join.css` and `js/join.js`. Applications go into the table `applications` of the same Supabase project, described in `database/applications.sql`. They are personal: the page can only add one, and they are read in the Supabase dashboard.
+
 The fonts are Noto Serif Display and IBM Plex Mono, loaded from Google Fonts.
 
 ## Still to fill in

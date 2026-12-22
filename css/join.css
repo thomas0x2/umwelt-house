@@ -1,0 +1,14 @@
+/* The call for twelve people. Uses the form and the header of board.css. */
+.twelve { display: grid; gap: 28px; width: 100%; max-width: 640px; justify-self: center }
+.twelve img { display: block; width: 100%; height: auto }
+.twelve img + img { transform: scaleX(-1) }
+
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 56px 72px }
+dl { margin: 32px 0 0 }
+dl > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 2px 24px; padding: 16px 0 }
+dt { color: #4fd46a }
+dd { margin: 0 }
+
+form #error { width: 100%; padding: 14px 16px }
+@media (max-width: 900px) { .pair { grid-template-columns: minmax(0, 1fr) } }
+@media (max-width: 480px) { dl > div { grid-template-columns: minmax(0, 1fr) } }
