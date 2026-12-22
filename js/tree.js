@@ -67,39 +67,107 @@
   const crossings = [[0, 5], [2, 9], [4, 10], [7, 1], [11, 6]].map(([a, b], i) => ({ from: arms[a].rows[0][0], to: arms[b].rows[0][0], bend: i % 2 ? 26 : -26 }));
 
   let unit = 1; // screen pixels in one drawing unit
+  let dot = 1; // one CSS pixel in drawing units
+
+  // Everything is printed: a line is a strip whose two edges wander a little, as
+  // ink does on paper. The unevenness belongs to the place on the line, so it
+  // stays put while the line grows.
+  const grain = Array.from({ length: 1024 }, (_, i) => noise(i, 3, 7) - .5);
+  const uneven = (i) => grain[i & 1023] * .7 + grain[(i >> 2) + 511 & 1023] * .7; // fine and slow together
+  function strip(points, width, seed, closed) {
+    const ink = new Path2D();
+    const back = [];
+    const last = points.length - 1;
+    const rough = Math.min(width * .4, dot);
+    points.forEach(([x, y], i) => {
+      const [a, b] = [points[Math.max(0, i - 1)], points[Math.min(last, i + 1)]];
+      const long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      const [nx, ny] = [(a[1] - b[1]) / long, (b[0] - a[0]) / long];
+      const k = closed && i === last ? 0 : i; // a ring ends where it began
+      const left = width / 2 + rough * uneven(seed + k);
+      const right = width / 2 + rough * uneven(seed + k + 300);
+      ink.lineTo(x + nx * left, y + ny * left);
+      back.push([x - nx * right, y - ny * right]);
+    });
+    if (closed) ink.closePath();
+    back.reverse().forEach(([x, y], i) => (closed && !i ? ink.moveTo(x, y) : ink.lineTo(x, y)));
+    ink.closePath();
+    return ink;
+  }
+  // What is fully grown keeps its shape, so it is worked out only once
+  let printed = new Map();
+  let printedAt = 0;
+  function keep(key, make) {
+    if (!printed.has(key)) printed.set(key, make());
+    return printed.get(key);
+  }
+  function print(ink, color, alpha = 1) {
+    context.globalAlpha = alpha;
+    context.fillStyle = color;
+    context.fill(ink);
+    context.globalAlpha = 1;
+  }
 
   // Draws the first share of a line through points
-  function trace(points, share, width, color, alpha = 1) {
+  function trace(points, share, width, color, alpha = 1, key) {
     if (share <= 0 || alpha <= 0) return;
-    const end = share * (points.length - 1);
-    context.beginPath();
-    context.moveTo(...points[0]);
-    for (let i = 1; i <= Math.floor(end); i++) context.lineTo(...points[i]);
-    const last = Math.floor(end);
-    if (last < points.length - 1) {
-      const [a, b] = [points[last], points[last + 1]];
-      context.lineTo(mix(a[0], b[0], end - last), mix(a[1], b[1], end - last));
-    }
-    context.lineWidth = width / unit;
-    context.strokeStyle = color;
-    context.globalAlpha = alpha;
-    context.stroke();
-    context.globalAlpha = 1;
+    const seed = Math.floor(noise(points.length, points.at(-1)[0], points.at(-1)[1]) * 1024);
+    const shape = () => {
+      const end = share * (points.length - 1);
+      const last = Math.floor(end);
+      const grown = points.slice(0, last + 1);
+      if (last < points.length - 1) {
+        const [a, b] = [points[last], points[last + 1]];
+        grown.push([mix(a[0], b[0], end - last), mix(a[1], b[1], end - last)]);
+      }
+      return strip(grown, width / unit, seed);
+    };
+    print(key && share === 1 ? keep(key, shape) : shape(), color, alpha);
   }
   const sample = (count, point) => Array.from({ length: count + 1 }, (_, i) => point(i / count));
   // A branch leaves its node straight outwards and then swings to its own angle
-  const branch = (a, b) => sample(14, (t) => at(mix(a.angle, b.angle, ease(t)), mix(a.radius, b.radius, t)));
+  const branch = (a, b) => keep(`${a.angle} ${a.radius} ${b.angle} ${b.radius}`, () => sample(Math.ceil((b.radius - a.radius) / 1.6) || 1, (t) => at(mix(a.angle, b.angle, ease(t)), mix(a.radius, b.radius, t))));
 
   function node({ angle, radius }, size, grown, color) {
     if (grown <= 0) return;
+    const seed = Math.floor(noise(angle, radius, 5) * 1024);
+    const ring = () => {
+      const [x, y] = at(angle, radius);
+      const count = Math.ceil(size * 4);
+      return strip(sample(count, (t) => [x + size * grown * Math.cos(t * Math.PI * 2), y + size * grown * Math.sin(t * Math.PI * 2)]), 1.4 * dot, seed, true);
+    };
     context.beginPath();
     context.arc(...at(angle, radius), size * grown, 0, Math.PI * 2);
     context.fillStyle = color === GREEN ? GREEN : BLACK;
     context.fill();
-    context.lineWidth = 1.3 / unit;
-    context.strokeStyle = color;
-    context.stroke();
+    print(grown === 1 ? keep(`node ${angle} ${radius}`, ring) : ring(), color);
   }
+
+  // The specks where the ink did not take. They lie still under the drawing and
+  // move with it when the view moves back.
+  const specks = (() => {
+    const side = 256;
+    const tile = document.createElement('canvas');
+    tile.width = tile.height = side;
+    const paint = tile.getContext('2d');
+    const image = paint.createImageData(side, side);
+    // Soft noise that repeats at the edges of the tile
+    const soft = (x, y, cell, seed) => {
+      const count = side / cell;
+      const [u, v] = [x / cell, y / cell];
+      const [i, j] = [Math.floor(u), Math.floor(v)];
+      const corner = (a, b) => noise((i + a) % count, (j + b) % count, seed);
+      return mix(mix(corner(0, 0), corner(1, 0), ease(u - i)), mix(corner(0, 1), corner(1, 1), ease(u - i)), ease(v - j));
+    };
+    for (let y = 0; y < side; y++) {
+      for (let x = 0; x < side; x++) {
+        const value = soft(x, y, 2, 1) * .62 + soft(x, y, 8, 2) * .38;
+        image.data[(y * side + x) * 4 + 3] = 235 * clamp((value - .57) / .16);
+      }
+    }
+    paint.putImageData(image, 0, 0);
+    return context.createPattern(tile, 'repeat');
+  })();
 
   function name(arm, shown, size) {
     if (shown <= 0) return;
@@ -126,16 +194,16 @@
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.clearRect(0, 0, width, height);
     context.setTransform(unit, 0, 0, unit, width / 2, height / 2 - mix(RING + 38, 0, out) * unit);
-    context.lineCap = 'round';
-    context.lineJoin = 'round';
     const line = (w) => w * pixel;
+    dot = pixel / unit;
+    if (printedAt !== dot) { printed = new Map(); printedAt = dot; }
     const bold = line(mix(5, 3, out));
 
     // Links through the middle lie under everything else
     crossings.forEach(({ from, to, bend }, i) => {
       const [a, b] = [at(from.angle, from.radius), at(to.angle, to.radius)];
       const [x, y] = at(from.angle + 90, bend);
-      const points = sample(40, (t) => [
+      const points = sample(180, (t) => [
         (1 - t) ** 2 * a[0] + 2 * t * (1 - t) * x + t * t * b[0],
         (1 - t) ** 2 * a[1] + 2 * t * (1 - t) * y + t * t * b[1],
       ]);
@@ -152,14 +220,14 @@
       const half = mix(12.6, 15, part(p, .29, .35));
       const middle = at(arm.angle, RING + slide);
       for (const side of [-1, 1]) {
-        const bar = sample(10, (t) => {
+        const bar = sample(48, (t) => {
           const round = at(arm.angle + side * half * t, RING + slide);
           const flat = at(arm.angle + side * 90, RING * Math.sin(half * Math.PI / 180) * t);
           return [mix(middle[0] + flat[0], round[0], bent), mix(middle[1] + flat[1], round[1], bent)];
         });
         trace(bar, arm.order ? joined : part(p, .04, .11), bold, WHITE, joined);
       }
-      const trunk = sample(6, (t) => at(arm.angle, mix(RING, arm.rows[0][0].radius, t) + slide));
+      const trunk = sample(110, (t) => at(arm.angle, mix(RING, arm.rows[0][0].radius, t) + slide));
       trace(trunk, joined, bold, WHITE, joined);
     }
 
@@ -171,7 +239,7 @@
         const from = begins(row);
         arm.rows[row].forEach((to, n) => {
           const parent = arm.rows[row - 1][PARENT[row][n]];
-          trace(branch(parent, to), part(p, from + lag(i, n), from + .07 + lag(i, n)), line(row > 3 ? 1.1 : 1.4), WHITE, row > 3 ? .7 : .85);
+          trace(branch(parent, to), part(p, from + lag(i, n), from + .07 + lag(i, n)), line(row > 3 ? 1.25 : 1.6), WHITE, row > 3 ? .85 : 1, `${i} ${row} ${n}`);
         });
       }
     });
@@ -180,13 +248,9 @@
     for (let i = 0; i < 3; i++) {
       const t = clamp((p - .58 - i * .045) / .11);
       if (t <= 0 || t >= 1) continue;
-      context.beginPath();
-      context.arc(0, 0, mix(RING, EDGE - 22, t), 0, Math.PI * 2);
-      context.lineWidth = line(1.2) / unit;
-      context.strokeStyle = WHITE;
-      context.globalAlpha = .55 * Math.sin(t * Math.PI);
-      context.stroke();
-      context.globalAlpha = 1;
+      const radius = mix(RING, EDGE - 22, t);
+      const wave = sample(720, (turn) => at(turn * 360, radius));
+      print(strip(wave, line(1.3) / unit, i * 90, true), WHITE, .6 * Math.sin(t * Math.PI));
     }
 
     // The hidden technologies light up in the gaps, reached from both sides
@@ -205,7 +269,25 @@
         const from = row ? begins(row) + .05 + lag(i, n) : .355;
         node(place, [7, 5.4, 4.6, 3.8, 3, 2.6][row], part(p, from, from + .03), WHITE);
       }));
-      // Names keep a readable size on phones by taking more room there
+    });
+
+    // Take out the specks
+    context.save();
+    context.globalCompositeOperation = 'destination-out';
+    // The close view of the first T has finer specks, which fade into the others
+    for (const [zoom, share] of [[3.3, 1 - out], [1, out]]) {
+      if (!share) continue;
+      const size = .42 * pixel / (fit * zoom);
+      specks.setTransform(new DOMMatrix([size, 0, 0, size, 0, 0]));
+      context.globalAlpha = share;
+      context.fillStyle = specks;
+      context.imageSmoothingEnabled = false;
+      context.fillRect(-2 * EDGE, -2 * EDGE, 4 * EDGE, 4 * EDGE);
+    }
+    context.restore();
+
+    // Names keep a readable size on phones by taking more room there
+    arms.forEach((arm) => {
       name(arm, part(p, .5, .57), Math.max(14, 10.5 * pixel / unit, Math.min(17, 13 * pixel / unit)));
     });
   }
