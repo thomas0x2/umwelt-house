@@ -41,6 +41,12 @@ The building mesh comes from [Stadt Zürich, Bauten – Dachmodell](https://data
 
 `assets/zurich.js` holds a base64-encoded gzip stream for local file compatibility. Its little-endian header gives the vertex and index counts (uint32). The next sections use signed 16-bit deltas for each coordinate axis in quarter metres, triangle indices, and each row of the 257 × 257 elevation grid. The final 2048 × 2048 bytes encode land cover and shading.
 
+## Problem board
+
+`board.html` is the page where anyone sends in a problem, verified people vote by name, and wizard teams choose one and publish their progress every week. It uses `css/board.css` and `js/board.js`. Keep its address, `/board`: it is printed on stickers.
+
+The data is in a Supabase project. `database/schema.sql` describes the tables and who may do what; every rule is checked there, not in the page. The key in `js/board.js` is meant to be public. `database/test.sh` tries the rules in a throwaway PostgreSQL. If you change the schema, apply the same change to the Supabase project.
+
 The fonts are Noto Serif Display and IBM Plex Mono, loaded from Google Fonts.
 
 ## Still to fill in
