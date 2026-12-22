@@ -115,10 +115,12 @@
     const page = pages[pages.indexOf(here) + by];
     if (page) location.href = page;
   }
-  function open(page) {
-    const index = slides.findIndex((slide) => slide.dataset.page === page);
+  // Opens the first slide of a page, or with "#name" the slide of that name
+  function open(address) {
+    const [page, id] = address.split('#');
+    const index = slides.findIndex((slide) => (id ? slide.id === id : slide.dataset.page === page));
     if (index >= 0) show(index);
-    else gathering.then(() => open(page), () => { location.href = page; });
+    else gathering.then(() => open(address), () => { location.href = address; });
   }
 
   // The bar and the pointer disappear while nobody moves the mouse

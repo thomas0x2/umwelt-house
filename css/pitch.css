@@ -82,8 +82,7 @@ body {
 
 /* The need is told as a claim, five proofs, an objection and a conclusion */
 .screen .proof { color: #4fd46a; font: 200 calc(var(--u) * 2.9)/1.1 'Noto Serif Display', Didot, 'Times New Roman', serif; font-stretch: 62.5%; text-transform: uppercase }
-.proofs { list-style: none; margin: 0; padding: 0 }
-.proofs li { display: grid; grid-template-columns: 11em 1fr; align-items: center; padding: calc(var(--u) * .7) 0 }
+.proofs a { grid-template-columns: 9.5em 1fr 1.3fr }
 .sum text { fill: #eef0f0; stroke: none; font: 200 44px 'Noto Serif Display', Didot, 'Times New Roman', serif; font-stretch: 62.5% }
 
 /* The tech tree. With motion, the section is tall, its content stays in view
@@ -291,7 +290,8 @@ body {
   .better { grid-template-columns: minmax(0, 1fr); gap: 48px }
   .better h3 { font-size: 34px }
   .screen .proof { font-size: 27px }
-  .proofs li { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0 }
+  .proofs a { grid-template-columns: minmax(0, 1fr) }
+  .proofs a > :last-child { grid-column: 1 }
   .reasons, .two { grid-template-columns: minmax(0, 1fr); gap: 36px }
   .reasons li { gap: 10px; padding-top: 20px }
   .number { font-size: 22vw }
