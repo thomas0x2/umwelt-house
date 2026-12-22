@@ -139,6 +139,7 @@ body {
 .lab-grid text { font: 300 15px 'IBM Plex Mono', 'Courier New', monospace; fill: #dfe2e1 }
 .lab-grid .art, .wizards { fill: none; stroke: #eef0f0; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; filter: url(#letterpress) }
 .wizards { width: 100% }
+.test text { font: 300 23px 'IBM Plex Mono', 'Courier New', monospace; fill: #c3c7c6; stroke: none }
 .art .thin { stroke-width: 1; stroke: #b9bdbc }
 .art .thick { stroke-width: 2.6 }
 .art .dots { stroke-width: 1.3 }
