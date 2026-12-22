@@ -83,9 +83,12 @@ function pickMajor(picked) {
 nodes.forEach((node, i) => node.addEventListener('click', () => pickMajor(i)));
 majorButtons.forEach((button, i) => button.addEventListener('click', () => pickMajor(i)));
 
-// The floating logo gets its background once the page has moved
-function markScrolled() {
-  document.documentElement.classList.toggle('scrolled', window.scrollY > 24);
+// The logo shrinks gradually over the first stretch of scrolling
+const SHRINK_OVER = 700; // pixels
+const brand = document.querySelector('.brand');
+function shrinkLogo() {
+  const done = Math.min(1, Math.max(0, window.scrollY / SHRINK_OVER));
+  brand.style.setProperty('--shrink', done.toFixed(4));
 }
-window.addEventListener('scroll', markScrolled, { passive: true });
-markScrolled();
+window.addEventListener('scroll', shrinkLogo, { passive: true });
+shrinkLogo();

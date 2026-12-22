@@ -96,24 +96,25 @@ nav .rule-link::after, footer .rule-link::after { bottom: 9px }
 .city canvas:active { cursor: grabbing }
 .city canvas:focus-visible { outline: 2px solid #4fd46a }
 
-/* The logo stays in view. Past the top of the page it shrinks a little and sits on a black disc. */
+/* The logo stays in view. It starts at full size and shrinks while the page scrolls.
+   js/main.js sets --shrink from 0 (top of the page) to 1 (small). */
 html { scroll-padding-top: 24px }
 .brand-space { width: 54px; height: 66px }
 .brand {
+  --shrink: 0;
+  --full: clamp(124px, 13vw, 190px);
   position: fixed;
   z-index: 10;
-  top: 34px;
+  top: calc(34px - 16px * var(--shrink));
   left: max(clamp(20px, 4vw, 56px), calc((100% - 1480px) / 2));
-  width: var(--size);
-  height: var(--size);
-  --size: clamp(124px, 13vw, 190px); /* full size until the page scrolls */
+  width: calc(var(--full) - (var(--full) - 46px) * var(--shrink));
+  aspect-ratio: 1;
   border-radius: 50%;
-  transition: transform .3s ease, width .3s ease, height .3s ease;
 }
 /* The fine globe is for large sizes, the bold one with fewer lines for small sizes. */
-.brand img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; transition: opacity .2s }
-.brand-small, .scrolled .brand-large { opacity: 0 }
-.scrolled .brand-small { opacity: 1 }
+.brand img { position: absolute; inset: 0; display: block; width: 100%; height: 100% }
+.brand-large { opacity: calc((.75 - var(--shrink)) * 5) }
+.brand-small { opacity: calc((var(--shrink) - .5) * 5) }
 .brand::before {
   content: "";
   position: absolute;
@@ -121,11 +122,5 @@ html { scroll-padding-top: 24px }
   border-radius: 50%;
   background: #000;
   box-shadow: 0 0 0 5px #000, 0 4px 22px 8px #000;
-  opacity: 0;
-  transition: opacity .25s;
-}
-.scrolled .brand { --size: 46px; transform: translateY(-16px) }
-.scrolled .brand::before { opacity: 1 }
-@media (prefers-reduced-motion: reduce) {
-  .brand, .brand::before, .brand img { transition: none }
+  opacity: calc(var(--shrink) * 8);
 }

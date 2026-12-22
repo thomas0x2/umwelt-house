@@ -20,9 +20,9 @@
     [1230, 560, 170, -0.55], [1350, 820, 165, -0.35], [1555, 510, 150, -0.48],
   ];
   const sin = Math.sin(TILT), cos = Math.cos(TILT);
-  const cells = CELLS.map(([px, py, r, depth], i) => {
+  const cells = CELLS.map(([px, py, r, depth]) => {
     const x = (px - 1375) / 420, y = (610 - py) / 420;
-    return { x, y, z: depth, r: (r * 1.09) / 420, phase: i * 2.4 };
+    return { x, y, z: depth, r: (r * 1.09) / 420 };
   });
 
   const FRAME = `
@@ -34,7 +34,6 @@
     precision highp float;
     ${FRAME}
     uniform vec4 cell[${COUNT}];    // x, y, depth, radius, as seen by the viewer
-    uniform vec4 nucleus[${COUNT}]; // two nuclei, as offsets from the cell
     uniform float plane;            // height of the scan plane
     out vec4 color;
     const float S = ${sin.toFixed(5)}, C = ${cos.toFixed(5)};
@@ -78,9 +77,8 @@
         float crease = exp(-gap * 42.) + .35 * exp(-gap * 13.);
         vec3 green = vec3(.2, .56, .11), deep = vec3(.045, .16, .03), pale = vec3(.8, .97, .7);
 
-        // Below the plane: a translucent cell with its nuclei showing through.
-// Light falls from the upper right. Each cell has a dark side, and shades its neighbours.
-        vec3 sun = normalize(vec3(.86, .3, .34)), at = vec3(p, front);
+        // Below the plane. Light falls from the upper right. Each cell has a dark side, and shades its neighbours.
+        vec3 sun = normalize(vec3(.66, .46, .6)), at = vec3(p, front);
         float shade = 1.;
         for (int i = 0; i < ${COUNT}; i++) {
           if (i == hit) continue;
@@ -88,20 +86,15 @@
           float along = dot(to, sun), miss = length(to - sun * along), r = cell[i].w;
           shade *= 1. - .5 * smoothstep(r * 1.05, r * .6, miss) * smoothstep(.12, .55, along);
         }
-        float light = smoothstep(-.15, .95, dot(n, sun)) * shade;
+        float light = smoothstep(-.1, 1., dot(n, sun)) * shade;
         light *= mix(.45, 1., smoothstep(-1.1, .1, p.x));
         vec3 solid = mix(deep, green * .92, light);
         vec2 q = p - cell[hit].xy;
         float r = cell[hit].w, e = 1.2 * 2000. / size.x / 420.;
-        for (int k = 0; k < 2; k++) { // the nuclei have a lit and a dark side too
-          vec2 to = q - (k == 0 ? nucleus[hit].xy : nucleus[hit].zw);
-          float size = r * (k == 0 ? .46 : .4);
-          float side = smoothstep(-.5, .7, dot(to / size, vec2(.94, .34)));
-          solid += green * smoothstep(e, -e, length(to) - size) * mix(.2, .46, side) * mix(.75, 1., light);
-        }
-        // Light passing through collects in a crescent at the lower right rim.
-        float bow = smoothstep(.965, .985, length(q / r - vec2(-.13, .17)));
-        solid += green * bow * .5 * smoothstep(-.1, .5, n.x) * smoothstep(.15, -.35, n.y);
+        // Two discs, one inside the other, step towards the brightest point of the sphere.
+        float wide = smoothstep(e, -e, length(q - sun.xy * r * .4) - r * .6);
+        float core = smoothstep(e, -e, length(q - sun.xy * r * .66) - r * .32);
+        solid += green * (wide * .17 + core * .2) * mix(.35, 1., shade) * mix(.45, 1., light);
         solid += pale * pow(1. - n.z, 7.) * smoothstep(-.1, .8, n.x) * .3;
         solid = mix(solid, pale, clamp(crease * smoothstep(-1.1, .3, p.x), 0., 1.) * mix(.35, .95, smoothstep(0., .45, max(light, n.x + .2))));
 
@@ -233,7 +226,7 @@
     gl.linkProgram(result);
     if (!gl.getProgramParameter(result, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(result));
     const at = (name) => gl.getUniformLocation(result, name);
-    return { result, size: at('size'), time: at('time'), cell: at('cell'), nucleus: at('nucleus'), plane: at('plane'), scene: at('scene') };
+    return { result, size: at('size'), time: at('time'), cell: at('cell'), plane: at('plane'), scene: at('scene') };
   }
 
   function stars() {
@@ -263,13 +256,8 @@
     gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
     gl.blendFunc(gl.ONE, gl.ONE);
 
-    const cellData = new Float32Array(COUNT * 4), nucleusData = new Float32Array(COUNT * 4);
-    cells.forEach((cell, i) => {
-      const split = cell.r * (0.3 + 0.1 * Math.sin(cell.phase));
-      const x = Math.cos(cell.phase) * split, y = Math.sin(cell.phase) * split;
-      cellData.set([cell.x, cell.y, cell.z, cell.r], i * 4);
-      nucleusData.set([x, y, -x, -y], i * 4);
-    });
+    const cellData = new Float32Array(COUNT * 4);
+    cells.forEach((cell, i) => cellData.set([cell.x, cell.y, cell.z, cell.r], i * 4));
 
     // The scene goes into a texture first. Its mipmaps double as the glow.
     const scene = [1280, 800];
@@ -291,7 +279,6 @@
       gl.uniform2fv(body.size, scene);
       gl.uniform1f(body.time, time);
       gl.uniform4fv(body.cell, cellData);
-      gl.uniform4fv(body.nucleus, nucleusData);
       gl.uniform1f(body.plane, PLANE + 0.012 * Math.sin(time * 0.8));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.enable(gl.BLEND);
