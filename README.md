@@ -64,6 +64,8 @@ Who may vote is in `database/voters.sql`. People sign in and show proof that the
 
 `join.html` asks for twelve volunteers for one month and has the application form. It uses `css/board.css`, `css/join.css` and `js/join.js`. Applications go into the table `applications` of the same Supabase project, described in `database/applications.sql`. They are personal: the page can only add one, and they are read in the Supabase dashboard.
 
+The newsletter form at the end of the homepage adds an address to the table `newsletter` (`database/newsletter.sql`). Nothing is sent yet: the addresses are unconfirmed, and confirming and unsubscribing still need a mail service.
+
 ## Shop page
 
 `give.html` is the shop page for clothes, jewellery and posters, whose profit pays for the first month. Orders are paid through Stripe Payment Links, so the site itself stores nothing. The page is marked `noindex`; the homepage has a section that links to it. Both use `css/give.css`, so raise its `?v=` number in both. A comment in `give.html` lists what has to be on the page before the shop opens.

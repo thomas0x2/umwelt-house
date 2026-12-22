@@ -64,6 +64,9 @@ nav a { padding: 10px 0 }
 .ask input:focus { outline: 1px solid #4fd46a; border-color: #4fd46a }
 .ask button { font-family: inherit; font-weight: inherit; color: inherit; background: none; border: 0; cursor: pointer }
 .ask button:hover { color: #4fd46a }
+.ask .error { margin-bottom: 14px; font-size: 17px }
+/* Only programs that fill in every field find this one. */
+.trap { position: absolute; left: -9999px }
 
 .pair { display: flex; flex-wrap: wrap; align-items: center; gap: 32px 72px }
 .pair > * { flex: 1 1 400px; min-width: 0 }

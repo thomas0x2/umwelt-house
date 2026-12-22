@@ -1,7 +1,7 @@
 #!/bin/bash
-# Runs schema.sql, applications.sql, voters.sql, solutions.sql and members.sql in a throwaway PostgreSQL that imitates Supabase's roles, and
+# Runs schema.sql, applications.sql, voters.sql, solutions.sql, members.sql and newsletter.sql in a throwaway PostgreSQL that imitates Supabase's roles, and
 # tries what each group may and may not do.
-cd "$(dirname "$0")" && D=$(mktemp -d) && chmod 755 $D && cp schema.sql applications.sql voters.sql solutions.sql members.sql $D && chown -R postgres $D
+cd "$(dirname "$0")" && D=$(mktemp -d) && chmod 755 $D && cp schema.sql applications.sql voters.sql solutions.sql members.sql newsletter.sql $D && chown -R postgres $D
 B=$(ls -d /usr/lib/postgresql/*/bin | tail -1)
 as() { su postgres -s /bin/bash -c "$1"; }
 as "$B/initdb -D $D/db -A trust >/dev/null && $B/pg_ctl -D $D/db -o '-k $D -p 5499 -h \"\"' -w -l $D/log start >/dev/null"
@@ -23,7 +23,7 @@ create function storage.foldername(name text) returns text[] language sql immuta
 alter table storage.objects enable row level security;
 grant select, insert, update, delete on storage.objects to anon, authenticated;
 S
-q -f $D/schema.sql && q -f $D/applications.sql && q -f $D/voters.sql && q -f $D/solutions.sql && q -f $D/members.sql || exit 1
+q -f $D/schema.sql && q -f $D/applications.sql && q -f $D/voters.sql && q -f $D/solutions.sql && q -f $D/members.sql && q -f $D/newsletter.sql || exit 1
 q -c "insert into people (id,name,role,team,reviewer) values ('00000000-0000-0000-0000-000000000001','First Wizard','wizard',1,true),('00000000-0000-0000-0000-000000000002','Second Wizard','wizard',2,false)"
 run() { q -c "set role $([ "$1" = 0 ] && echo anon || echo authenticated)" -c "set request.uid='$([ "$1" = 0 ] || echo 00000000-0000-0000-0000-00000000000$1)'" -c "$2"; }
 bad=0
@@ -180,4 +180,21 @@ no  'anyone deletes one' 3 "delete from applications" 'permission denied'
 [ "$(q -c "select name, status from applications")" = 'Ada|new' ] && echo 'ok   application stored' || { echo 'FAIL application stored'; bad=1; }
 q -c "insert into applications (name,email,field,made,available) select 'spam','a@b.ch','x','x','x' from generate_series(1,40)" >/dev/null
 no  'flood of applications' 0 "select send_application('B','b@example.com','x','x','x')" 'Too many'
+
+# Newsletter
+yes 'someone signs up' 0 "select join_newsletter(' Ada@Example.com ')" ''
+yes 'the same address again looks no different' 0 "select join_newsletter('ada@example.com')" ''
+yes 'a program that fills every field' 0 "select join_newsletter('bot@example.com', 'x')" ''
+no  'a broken address' 0 "select join_newsletter('ada')" 'check'
+no  'anyone reads the addresses' 0 "select * from newsletter" 'permission denied'
+no  'an integrator reads the addresses' 1 "select * from newsletter" 'permission denied'
+no  'anyone inserts one directly' 0 "insert into newsletter (email, confirmed_at) values ('a@b.ch', now())" 'permission denied'
+no  'anyone deletes one' 3 "delete from newsletter" 'permission denied'
+[ "$(q -c "select email, confirmed_at is null from newsletter")" = 'ada@example.com|t' ] && echo 'ok   one address stored, unconfirmed' || { echo 'FAIL address stored'; bad=1; }
+q -c "update newsletter set confirmed_at = now()"; run 0 "select join_newsletter('ada@example.com')" >/dev/null
+[ "$(q -c "select confirmed_at is not null from newsletter")" = t ] && echo 'ok   signing up again keeps the confirmation' || { echo 'FAIL confirmation kept'; bad=1; }
+q -c "update newsletter set left_at = now()"; run 0 "select join_newsletter('ada@example.com')" >/dev/null
+[ "$(q -c "select confirmed_at is null and left_at is null from newsletter")" = t ] && echo 'ok   coming back needs a new confirmation' || { echo 'FAIL coming back'; bad=1; }
+q -c "insert into newsletter (email) select 'n' || i || '@b.ch' from generate_series(1,60) i"
+no  'flood of addresses' 0 "select join_newsletter('b@example.com')" 'Too many'
 [ $bad = 0 ] && echo 'ALL PASSED'; exit $bad
