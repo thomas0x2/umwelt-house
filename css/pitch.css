@@ -137,7 +137,7 @@ body {
 .better h3 { margin: .25em 0 .4em; font-size: calc(var(--u) * 3.4); text-wrap: balance }
 .better .green { color: #4fd46a }
 #invite { gap: calc(var(--u) * 3.4) }
-.growth { grid-template-columns: repeat(5, 1fr); gap: calc(var(--u) * 3) }
+.growth { grid-template-columns: repeat(6, 1fr); gap: calc(var(--u) * 2.4) }
 .way-in .art { width: 100%; max-width: calc(var(--u) * 19); margin-bottom: calc(var(--u) * 1) }
 .facts a, .steps a { text-underline-offset: 3px }
 
