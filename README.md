@@ -60,7 +60,7 @@ Who may vote is in `database/voters.sql`. People sign in and show proof that the
 
 ## Shop page
 
-`give.html` is the shop page for hoodies and shirts, whose profit pays for the first month. Orders are paid through Stripe Payment Links, so the site itself stores nothing. The page is marked `noindex`; the homepage has a section that links to it. Both use `css/give.css`, so raise its `?v=` number in both. A comment in `give.html` lists what has to be on the page before the shop opens.
+`give.html` is the shop page for hoodies, shirts and posters, whose profit pays for the first month. Orders are paid through Stripe Payment Links, so the site itself stores nothing. The page is marked `noindex`; the homepage has a section that links to it. Both use `css/give.css`, so raise its `?v=` number in both. A comment in `give.html` lists what has to be on the page before the shop opens.
 
 The fonts are Noto Serif Display and IBM Plex Mono, loaded from Google Fonts.
 
