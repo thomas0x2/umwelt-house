@@ -13,7 +13,7 @@
   // structure in assets/zurich.js, including separate station platform canopies.
   const landmarks = [
     {name: 'ETH Zürich', point: [464.25, 789.25, 91.5], parts: [[1846866, 12351]]},
-    {name: 'UZH', point: [481.75, 604.5, 101], parts: [[1865826, 14205]]},
+    {name: 'Universität Zürich', point: [481.75, 604.5, 101], parts: [[1865826, 14205]]},
     {name: 'Zürich HB', point: [-144.75, 967.75, 27.5], parts: [[1914096, 9579], [1892646, 4944]]},
     {name: 'Bellevue', point: [255.25, -252, 8.75], parts: [[490863, 840]]},
     {name: 'Bahnhof Stadelhofen', detail: 'Santiago Calatrava', point: [507.5, -305.75, 19.5],
