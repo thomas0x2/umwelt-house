@@ -142,19 +142,32 @@ html { scroll-padding-top: 24px }
   .tram-sees { min-height: 110px !important }
 }
 
-/* Artworks at the end of the page */
+/* Artworks at the end of the page, as a loose collage. --x, --y and --w place
+   each one, in hundredths of the collage's width. */
 #plates {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: center;
-  justify-items: center;
-  gap: clamp(32px, 6vw, 96px);
-  padding: 88px max(clamp(20px, 4vw, 56px), calc((100% - 1480px) / 2)) 96px;
+  container-type: inline-size;
+  padding: 72px max(clamp(20px, 4vw, 56px), calc((100% - 1480px) / 2));
 }
-#plates img { display: block; width: 100%; height: auto; max-height: 460px; object-fit: contain }
+.collage { position: relative; height: 58cqw }
+.collage img { display: block; height: auto }
+.collage > *, .collage .grids img {
+  position: absolute;
+  left: calc(var(--x) * 1cqw);
+  top: calc(var(--y) * 1cqw);
+  width: calc(var(--w) * 1cqw);
+}
+.collage .grids { position: static }
+#dragonfly { --x: 32; --y: 0; --w: 35 }
+.collage .nautilus { --x: 8; --y: 1; --w: 16 }
+.collage .frame { --x: 73; --y: 0; --w: 26 }
+.collage .people { --x: 24; --y: 23; --w: 23 }
+.collage .loop { --x: 52; --y: 18.5; --w: 26 }
+.collage .grid-1 { --x: 0; --y: 28; --w: 22 }
+.collage .grid-2 { --x: 24.5; --y: 34.5; --w: 22 }
+.collage .grid-3 { --x: 52; --y: 27.5; --w: 22 }
+.collage .grid-4 { --x: 77.5; --y: 26; --w: 22 }
+.collage .rings { --x: 49; --y: 42.5; --w: 26 }
 #dragonfly {
-  position: relative;
-  width: min(100%, 468px);
   aspect-ratio: 1224 / 1204;
   -webkit-tap-highlight-color: transparent;
 }
@@ -168,21 +181,21 @@ html { scroll-padding-top: 24px }
   height: 111.628%;
   pointer-events: none;
 }
+#dragonfly img { width: 100% }
 #dragonfly.live img { visibility: hidden }
-#plates .small { width: 62%; max-height: 300px }
-#plates .grids {
-  grid-column: 1 / -1;
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  align-items: center;
-  gap: clamp(20px, 3vw, 48px);
-}
 @media (max-width: 640px) {
-  #plates { padding-block: 56px 64px }
-  #plates .small { width: 72% }
-  #plates .wide { grid-column: 1 / -1 }
-  #plates .grids { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  #plates { padding-block: 56px }
+  .collage { height: 188cqw }
+  #dragonfly { --x: 0; --y: 0; --w: 50 }
+  .collage .nautilus { --x: 64; --y: 0; --w: 28 }
+  .collage .loop { --x: 35; --y: 40; --w: 62 }
+  .collage .people { --x: 0; --y: 58; --w: 52 }
+  .collage .frame { --x: 57; --y: 59; --w: 43 }
+  .collage .rings { --x: 0; --y: 78; --w: 50 }
+  .collage .grid-4 { --x: 53; --y: 88; --w: 47 }
+  .collage .grid-1 { --x: 0; --y: 112; --w: 47 }
+  .collage .grid-2 { --x: 53; --y: 138; --w: 47 }
+  .collage .grid-3 { --x: 0; --y: 161; --w: 47 }
 }
 
 .sphere {
