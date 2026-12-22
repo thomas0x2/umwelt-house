@@ -19,7 +19,7 @@ Then go to http://localhost:8000.
 - `index.html`: the page and most of its text
 - `css/style.css`: background, hover states and the phone and tablet layouts
 - `js/main.js`: the tram section with its twelve texts, and the floating logo
-- `js/atom.js` draws the animated atom in the artworks using WebGL 2, with a CRT television look. The still picture `assets/atom.webp` is shown if WebGL 2 is missing. The animation pauses off screen and stands still if reduced motion is enabled.
+- `js/atom.js` draws the animated atom on the vision page using WebGL 2, with a CRT television look. The still picture `assets/atom.webp` is shown if WebGL 2 is missing. The animation pauses off screen and stands still if reduced motion is enabled.
 - `js/sphere.js` draws the figure inside the lattice sphere, which turns when dragged; see below.
 - `js/figure.js` draws the green floating figure in the hero with WebGL 2, in the same television look as the atom. The figure stands still while contour rings run up it. `assets/figure-surface.webp` holds the contours and the outline, `assets/figure-shade.webp` the light and shadow. The still picture `assets/figure-still.webp` is shown without WebGL 2. It pauses off screen and stands still if reduced motion is enabled.
 - `js/zurich.js` renders the central Zürich model using WebGL 2. It rotates once every two minutes while visible and starts paused if reduced motion is enabled. Drag horizontally to rotate, drag vertically to tilt, or focus the model and use the arrow keys. Use + and − to zoom, Home to reset and Space to pause or resume. Automatic rotation resumes three seconds after manual adjustments unless paused.
