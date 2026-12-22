@@ -1,7 +1,7 @@
 #!/bin/bash
-# Runs schema.sql, applications.sql, voters.sql and solutions.sql in a throwaway PostgreSQL that imitates Supabase's roles, and
+# Runs schema.sql, applications.sql, voters.sql, solutions.sql and members.sql in a throwaway PostgreSQL that imitates Supabase's roles, and
 # tries what each group may and may not do.
-cd "$(dirname "$0")" && D=$(mktemp -d) && chmod 755 $D && cp schema.sql applications.sql voters.sql solutions.sql $D && chown -R postgres $D
+cd "$(dirname "$0")" && D=$(mktemp -d) && chmod 755 $D && cp schema.sql applications.sql voters.sql solutions.sql members.sql $D && chown -R postgres $D
 B=$(ls -d /usr/lib/postgresql/*/bin | tail -1)
 as() { su postgres -s /bin/bash -c "$1"; }
 as "$B/initdb -D $D/db -A trust >/dev/null && $B/pg_ctl -D $D/db -o '-k $D -p 5499 -h \"\"' -w -l $D/log start >/dev/null"
@@ -23,7 +23,7 @@ create function storage.foldername(name text) returns text[] language sql immuta
 alter table storage.objects enable row level security;
 grant select, insert, update, delete on storage.objects to anon, authenticated;
 S
-q -f $D/schema.sql && q -f $D/applications.sql && q -f $D/voters.sql && q -f $D/solutions.sql || exit 1
+q -f $D/schema.sql && q -f $D/applications.sql && q -f $D/voters.sql && q -f $D/solutions.sql && q -f $D/members.sql || exit 1
 q -c "insert into people (id,name,role,team,reviewer) values ('00000000-0000-0000-0000-000000000001','First Wizard','wizard',1,true),('00000000-0000-0000-0000-000000000002','Second Wizard','wizard',2,false)"
 run() { q -c "set role $([ "$1" = 0 ] && echo anon || echo authenticated)" -c "set request.uid='$([ "$1" = 0 ] || echo 00000000-0000-0000-0000-00000000000$1)'" -c "$2"; }
 bad=0
@@ -114,7 +114,6 @@ yes 'puts it back' 1 "select put_back('$A')"
 yes 'its question goes too' 0 "select count(asked) from problems" 0
 yes 'takes it again' 1 "select take_problem('$A','Asked better')"
 no  'solution to nothing' 0 "select send_solution('00000000-0000-0000-0000-000000000009','Why?','x')" 'not open for answers'
-no  'empty solution' 0 "select send_solution('$A','Why?',' ')" 'violates check'
 yes 'anyone posts a solution' 0 "select send_solution('$A','Why?','build it','Ada','ada@example.com')"
 yes 'and a second' 3 "select send_solution('$BB','Why?','spam')"
 yes 'unchecked solutions are hidden' 0 "select count(*) from solutions" 0
@@ -130,6 +129,27 @@ yes 'wizard accepts one' 1 "select check_solution((select id from solutions wher
 yes 'wizard declines one' 1 "select check_solution((select id from solutions where body='spam'),false)"
 no  'no second check' 1 "select check_solution((select id from solutions where body='build it'),false)" 'not waiting'
 yes 'accepted solution is public' 0 "select string_agg(sender||asked||body, ',') from solutions" 'AdaWhy?build it'
+no  'anyone signs up without signing in' 0 "select sign_up('Ada','Zürich')" 'permission denied'
+no  'sign-up without a city' 4 "select sign_up('Bea',' ')" 'violates check'
+yes 'person 4 signs up' 4 "select sign_up('Bea','Basel')"
+yes 'and moves' 4 "select sign_up('Bea','Bern')"
+yes 'sees only themselves' 4 "select string_agg(name||city, ',') from members" 'BeaBern'
+yes 'others see nobody' 3 "select count(*) from members" 0
+no  'anyone sees members' 0 "select * from members" 'permission denied'
+no  'direct change' 4 "update members set city='x'" 'permission denied'
+yes 'is not a voter by that' 0 "select count(*) from people where name='Bea'" 0
+no  'and cannot vote' 4 "select vote('$BB',1)" 'Only verified'
+yes 'posts a better question alone' 4 "select send_solution('$A','Better?',null,'Fake Name','fake@example.com')"
+yes 'under their own name' 1 "select sender||(body is null) from solutions where asked='Better?'" 'Beatrue'
+yes 'linked to them' 1 "select (member='00000000-0000-0000-0000-000000000004')::text||(email is null) from solution_contacts where member is not null" 'truetrue'
+yes 'which plain wizards cannot see' 2 "select count(*) from solution_contacts" 0
+no  'plain wizard lists members' 2 "select * from list_members()" 'Only reviewers'
+no  'member marks themselves' 4 "select mark_candidate('00000000-0000-0000-0000-000000000004',true)" 'Only reviewers'
+yes 'reviewer marks a candidate' 1 "select mark_candidate('00000000-0000-0000-0000-000000000004',true)"
+yes 'reviewer sees city, email, mark' 1 "select name||city||email||candidate from list_members()" 'BeaBernp4@example.comtrue'
+no  'the candidate cannot see it' 4 "select * from candidates" 'permission denied'
+yes 'mark taken back' 1 "select mark_candidate('00000000-0000-0000-0000-000000000004',false)"
+yes 'and gone' 1 "select candidate from list_members()" f
 yes 'publishes the result' 1 "select publish_progress('$A','second',true)"
 yes 'progress is public and kept' 0 "select string_agg(week||body||is_result, ',' order by week) from progress" '1firstfalse,2secondtrue'
 no  'publishes after the end' 1 "select publish_progress('$A','x')" 'not working on'

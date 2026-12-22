@@ -61,6 +61,8 @@ let problems = null;
 let me = null;
 let review = null; // my own request to vote
 let reviews = []; // for wizards: everybody's
+let member = null; // my sign-up: name and city
+let members = []; // for reviewers: everybody's
 let checking = false; // whether the agent that reads proofs is switched on
 const proofs = {}; // files a wizard has opened, by person
 const view = { show: 'all', order: 'votes' };
@@ -72,8 +74,10 @@ async function load() {
   me = p.find((x) => x.id === myId()) || null;
   let contacts = [];
   let solvers = [];
+  [member = null] = session ? await rows('members', 'id') : [];
   if (me?.role === 'wizard') {
-    [reviews, contacts, solvers] = await Promise.all([me.reviewer ? rpc('open_reviews', {}) : [], rows('problem_contacts', 'problem'), rows('solution_contacts', 'solution')]);
+    [contacts, reviews, members, solvers] = await Promise.all([rows('problem_contacts', 'problem'),
+      ...(me.reviewer ? [rpc('open_reviews', {}), rpc('list_members', {}), rows('solution_contacts', 'solution')] : [[], [], []])]);
   }
   if (session && (!me || me.role === 'waiting')) {
     [[review = null], { open: checking }] = await Promise.all([rows('reviews', 'id', 'id,about,state,question'), call('/functions/v1/verify-voter')]);
@@ -86,7 +90,10 @@ async function load() {
     email: contacts.find((y) => y.problem === x.id)?.email,
     votes: v.filter((y) => y.problem === x.id).map((y) => ({ way: y.way, person: y.person, name: name.get(y.person) })),
     log: g.filter((y) => y.problem === x.id),
-    solutions: s.filter((y) => y.problem === x.id).map((y) => ({ ...y, email: solvers.find((z) => z.solution === y.id)?.email })),
+    solutions: s.filter((y) => y.problem === x.id).map((y) => {
+      const from = solvers.find((z) => z.solution === y.id);
+      return { ...y, member: from?.member, email: from?.email };
+    }),
   }));
 }
 
@@ -104,7 +111,12 @@ const mail = (address) => `<a href="mailto:${esc(address)}">${esc(address)}</a>`
 const linked = (text) => text.split(/(https?:\/\/[^\s<>"]*[^\s<>".,;:!?)])/).map((part, i) => (i % 2
   ? `<a href="${esc(part)}" target="_blank" rel="noopener noreferrer nofollow">${esc(part)}</a>` : esc(part))).join('');
 const published = (p) => p.solutions.filter((s) => s.checked);
-const count = (n) => `${n} answer${n === 1 ? '' : 's'}`;
+const count = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`;
+// "2 better questions, 1 answer"
+function tally(list) {
+  const answers = list.filter((s) => s.body).length;
+  return `${count(list.length, 'better question')}${answers ? `, ${count(answers, 'answer')}` : ''}`;
+}
 const ARROW = '<svg class="arw" width="30" height="14" viewBox="0 0 30 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M0 7h29M23 1l6 6-6 6"/></svg>';
 
 function votes(p) {
@@ -132,9 +144,21 @@ function drawBoard() {
   const unread = problems.flatMap((p) => p.solutions.filter((s) => !s.checked).map((s) => ({ ...s, title: p.title })));
   byId('check-solutions').hidden = !isWizard() || !unread.length;
   byId('waiting-solutions').innerHTML = unread.map((s) => `<li class="row rule-top"><div></div>
-    <div><p class="by text">To <a href="#${s.problem}">${esc(s.title)}</a></p><h3 class="text">${esc(s.asked)}</h3><p class="soft text">${linked(s.body)}</p><p class="by text">${byline(s)}${s.email ? `, ${mail(s.email)}` : ''}</p></div>
+    <div><p class="by text">To <a href="#${s.problem}">${esc(s.title)}</a></p><h3 class="text">${esc(s.asked)}</h3>${s.body ? `<p class="soft text">${linked(s.body)}</p>` : ''}<p class="by text">${byline(s)}${s.email ? `, ${mail(s.email)}` : ''}</p></div>
     <div class="side"><button type="button" class="link" data-do="acceptSolution" data-id="${s.id}">Put on the board</button><br>
     <button type="button" class="link" data-do="declineSolution" data-id="${s.id}">Decline and delete</button></div></li>`).join('');
+
+  // Reviewers look for wizards among the people who have posted something.
+  const posts = problems.flatMap((p) => p.solutions.map((s) => ({ ...s, title: p.title })));
+  const active = members.map((m) => ({ ...m, posts: posts.filter((s) => s.member === m.id) })).filter((m) => m.posts.length || m.candidate)
+    .sort((a, b) => b.candidate - a.candidate || b.posts.length - a.posts.length);
+  const quiet = members.length - active.length;
+  byId('check-members').hidden = !me?.reviewer || !members.length;
+  byId('quiet').textContent = quiet ? `${quiet} more ${quiet === 1 ? 'person has' : 'people have'} signed up and not posted anything yet.` : '';
+  byId('members').innerHTML = active.map((m) => `<li class="row rule-top"><div></div>
+    <div><h3 class="text">${esc(m.name)}, ${esc(m.city)}</h3><p class="by text">${tally(m.posts)}, ${mail(m.email)}</p>
+    ${m.posts.map((s) => `<p class="post text"><span class="green-text">${esc(s.asked)}</span>${s.body ? ` <span class="soft">${linked(s.body)}</span>` : ''} <span class="by">To <a href="#${s.problem}">${esc(s.title)}</a>${s.checked ? '' : ', not checked yet'}</span></p>`).join('')}</div>
+    <div class="side">${m.candidate ? '<span class="green-text">Wizard candidate</span><br>' : ''}<button type="button" class="link" data-do="mark" data-id="${m.id}" data-on="${m.candidate ? '' : 1}">${m.candidate ? 'Take back' : 'Make a wizard candidate'}</button></div></li>`).join('');
 
   const names = new Map(people.map((v) => [v.id, v.name]));
   byId('check-people').hidden = !isWizard() || !reviews.length;
@@ -153,11 +177,11 @@ function drawBoard() {
   byId('problems').innerHTML = shown.map((p) => `<li class="row rule-top">${votes(p)}
     <div><h3 class="text"><a href="#${p.id}">${esc(p.title)}</a></h3>
     <p class="soft text">${esc(p.body.length > 170 ? `${p.body.slice(0, 160).replace(/\s+\S*$/, '')} …` : p.body)}</p><p class="by text">${byline(p)}</p></div>
-    <div class="side">${statusText(p)}${published(p).length ? `<br><a href="#${p.id}">${count(published(p).length)}</a>` : ''}</div></li>`).join('')
+    <div class="side">${statusText(p)}${published(p).length ? `<br><a href="#${p.id}">${tally(published(p))}</a>` : ''}</div></li>`).join('')
     || `<li class="soft">${view.show === 'all' ? 'No questions yet. <a href="#send">Yours could be the first.</a>' : 'Nothing here yet.'}</li>`;
   byId('vote-note').textContent = me && me.role !== 'waiting'
     ? 'You vote under your own name, and everyone can see how you voted. Press again to take a vote back.'
-    : 'Everyone can send in questions and post answers. Only verified people vote, and every vote carries a name.';
+    : 'Everyone can send in questions, ask them better and answer them. Only verified people vote, and every vote carries a name.';
 
   const busy = teams.filter((t) => holding(t.id));
   byId('progress').hidden = !busy.length;
@@ -171,12 +195,11 @@ function drawBoard() {
 
 const copy = (title, text) => `<div class="copy"><h2>${title}</h2><p class="soft">${text}</p></div>`;
 const signOut = '<button type="button" class="link" data-do="signOut">Sign out</button>';
-let joinState = '';
 function askForm() {
   const more = review?.state === 'more';
   return `<form id="ask">${more ? `<p class="green-text text" style="margin-bottom:26px">${esc(review.question)}</p>` : ''}
     <label for="j-name">Your full name <span>Public, next to your votes and your work</span></label>
-    <input id="j-name" required minlength="3" maxlength="80" autocomplete="name" value="${esc(me?.name || '')}">
+    <input id="j-name" required minlength="3" maxlength="80" autocomplete="name" value="${esc(me?.name || member?.name || '')}">
     <label for="j-files">${more ? 'Add files' : 'Proof that you exist'} <span>A photo of an ID, driving licence or student card. Cover everything except your name and your photo. Up to five pictures or PDFs</span></label>
     <input id="j-files" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf">
     <label for="j-about">Links and people <span>Your profiles, a page about you, or somebody here who knows you. This can also replace a document</span></label>
@@ -184,20 +207,37 @@ function askForm() {
     <p class="soft">An AI service, Claude by Anthropic, reads what you send. Then a person here decides. After that we delete it, and keep only your name and email address. Anthropic deletes its copy within 30 days, unless it is flagged for misuse or the law requires more.</p>
     <button class="cta rule-bottom rule-link">Send it${ARROW}</button></form>`;
 }
+// Redraws a part only when it has changed, so that nobody loses what they are typing.
+const shown = {};
+function keepDrawn(id, state, html) {
+  if (shown[id] === state) return;
+  shown[id] = state;
+  byId(id).innerHTML = html;
+}
+// Signing up is separate from the check for voters below.
 function drawJoin() {
-  byId('account').textContent = session ? 'You' : 'Vote';
-  const next = !session ? 'out' : `${me?.reviewer && people.filter((p) => p.role === 'voter').length} ${me?.role} ${me?.team} ${review?.state} ${review?.question} ${checking}`;
-  if (next === joinState) return; // keeps what somebody is typing
-  joinState = next;
-  const rules = copy('Want to vote?', 'Voters are real people we have verified. Your name stands next to every vote you give. If we have invited you to work in a team, this is your way in too.');
-  const sent = review && !['draft', 'more'].includes(review.state);
-  byId('join').innerHTML = !session ? `${rules}<div><form id="sign-in"><label for="s-mail">Email <span>Never shown. We send you a link to sign in</span></label>
+  byId('account').textContent = session ? 'You' : 'Sign up';
+  const why = copy('Sign up', 'We invite people to become wizards by the questions and answers they post. Sign up, and what you post counts as yours. Reading, asking and answering also work without it.');
+  keepDrawn('join', `${!!session} ${member?.name} ${member?.city}`, !session ? `${why}<div><form id="sign-in"><label for="s-mail">Email <span>Never public. We send you a link to sign in</span></label>
       <input id="s-mail" type="email" required maxlength="120" autocomplete="email"><button class="cta rule-bottom rule-link">Send me the link${ARROW}</button></form></div>`
-    : me && me.role !== 'waiting' ? `${copy('You', isWizard() ? 'You are a wizard. You can check what comes in, choose questions for your team and vote.' : 'You are verified and can vote.')}
-      <div><p>${esc(me.name)}</p>${isWizard() ? teamPick() : ''}${me.reviewer ? wizardPick() : ''}${signOut}</div>`
-    : sent ? `${copy('Almost there', 'We have what you sent. A person here looks at it and decides. Come back to this page to see what they say.')}<div><p>${esc(me.name)}</p>${signOut}</div>`
-    : !checking ? `${copy('Not open yet', 'You are signed in, but we can’t check who exists yet. Please come back soon.')}<div>${signOut}</div>`
-    : `${review?.state === 'more' ? copy('One more thing', 'We need a little more before a person can decide.') : rules}<div>${askForm()}${signOut}</div>`;
+    : !member ? `${why}<div><form id="sign-up"><label for="m-name">Your full name <span>Public, next to what you post</span></label>
+      <input id="m-name" required minlength="2" maxlength="60" autocomplete="name" value="${esc(me?.name || '')}">
+      <label for="m-city">The city you live in <span>Never public. It tells us who could meet and work together near you</span></label>
+      <input id="m-city" required maxlength="80" autocomplete="address-level2">
+      <p class="soft">We keep your name, email address and city, and nothing else about you.</p>
+      <button class="cta rule-bottom rule-link">Sign up${ARROW}</button></form>${signOut}</div>`
+    : `${copy('You', 'What you post counts as yours. If we like how you ask, we write to you.')}<div><p>${esc(member.name)}, ${esc(member.city)}</p>${signOut}</div>`);
+}
+function drawVote() {
+  byId('vote').hidden = !session;
+  const sent = review && !['draft', 'more'].includes(review.state);
+  const rules = copy('Want to vote?', 'Voters are real people we have verified. Your name stands next to every vote you give. If we have invited you to work in a team, this is your way in too.');
+  keepDrawn('vote', `${me?.reviewer && people.filter((p) => p.role === 'voter').length} ${me?.name} ${me?.role} ${me?.team} ${review?.state} ${review?.question} ${checking} ${member?.name}`, !session ? ''
+    : isWizard() ? `${copy('Your team', 'You are a wizard. You can check what comes in, choose questions for your team and vote.')}<div>${teamPick()}${me.reviewer ? wizardPick() : ''}</div>`
+    : me && me.role !== 'waiting' ? copy('You can vote', `You are verified as ${esc(me.name)}.`)
+    : sent ? copy('Almost there', 'We have what you sent. A person here looks at it and decides. Come back to this page to see what they say.')
+    : !checking ? copy('Want to vote?', 'Voters are real people we have verified. The check is not open yet. Please come back soon.')
+    : `${review?.state === 'more' ? copy('One more thing', 'We need a little more before a person can decide.') : rules}<div>${askForm()}</div>`);
 }
 const teamPick = () => `<div class="actions"><label for="team" style="margin:0">Your team</label><select id="team">${me.team ? '' : '<option value="">Choose</option>'}${teams.map((t) => `<option value="${t.id}"${t.id === me.team ? ' selected' : ''}>Team ${esc(t.name)}</option>`).join('')}</select></div>`;
 
@@ -210,7 +250,7 @@ function wizardPick() {
 
 function wizardTools(p) {
   if (!isWizard() || p.status !== 'open') return '';
-  if (!me.team) return `<p class="soft" style="margin-top:24px"><a href="#join">Choose your team</a> to take this question.</p>`;
+  if (!me.team) return `<p class="soft" style="margin-top:24px"><a href="#vote">Choose your team</a> to take this question.</p>`;
   const busy = holding(me.team);
   return `<div class="actions">${busy
     ? `<p class="soft">Your team is working on <a href="#${busy.id}">another question</a>. Finish it or put it back first.</p>`
@@ -229,7 +269,7 @@ function voters(p) {
 const solvable = (p) => ['open', 'taken'].includes(p.status);
 function solutions(p) {
   if (p.status === 'waiting' || (!solvable(p) && !published(p).length)) return '';
-  return `<div class="log rule-top"><h2>Answers</h2><ol>${published(p).map((s) => `<li class="rule-top"><h3 class="text green-text">${esc(s.asked)}</h3><p class="text">${linked(s.body)}</p>
+  return `<div class="log rule-top"><h2>Asked better</h2><ol>${published(p).map((s) => `<li class="rule-top"><h3 class="text green-text">${esc(s.asked)}</h3>${s.body ? `<p class="text">${linked(s.body)}</p>` : ''}
     <p class="by text">${byline(s)}${s.email ? `, ${mail(s.email)}` : ''}</p></li>`).reverse().join('') || '<li class="soft">None yet. Yours could be the first.</li>'}</ol></div>`;
 }
 
@@ -239,7 +279,7 @@ function drawDetail(p) {
   byId('detail').innerHTML = `<a href="#board">All questions</a>
     <div class="problem">${votes(p)}<div><h1 class="text">${esc(p.title)}</h1><p class="text">${esc(p.body)}</p>
     <p class="by text">${byline(p)}. ${statusText(p)}.${p.email ? ` ${mail(p.email)}` : ''}</p>
-    ${solvable(p) ? `<button type="button" class="cta rule-bottom rule-link" id="to-solve">Post an answer${ARROW}</button>` : ''}${wizardTools(p)}</div></div>
+    ${solvable(p) ? `<button type="button" class="cta rule-bottom rule-link" id="to-solve">Ask it better${ARROW}</button>` : ''}${wizardTools(p)}</div></div>
     ${p.team || p.log.length ? `<div class="log rule-top"><h2>${p.status === 'done' ? 'How it went' : 'Week by week'}</h2><div>
     ${p.asked ? `<p class="soft">Team ${esc(teamName(p.team))} asks</p><h3 class="text green-text" style="margin-bottom:32px">${esc(p.asked)}</h3>` : ''}
     ${writing ? `<form id="entry" data-id="${p.id}"><label for="entry-text">What did you make this week?</label>
@@ -270,6 +310,10 @@ function draw() {
   // Only one of the two is drawn, so the vote buttons' ids stay unique.
   if (open) { drawDetail(open); byId('problems').innerHTML = '' } else { byId('detail').innerHTML = ''; drawBoard() }
   drawJoin();
+  drawVote();
+  byId('v-guest').hidden = !!member;
+  byId('v-as').hidden = !member;
+  byId('v-as').textContent = member ? `You post as ${member.name}.` : '';
   if (focused && document.activeElement?.id !== focused) byId(focused)?.focus({ preventScroll: true });
 }
 
@@ -320,6 +364,7 @@ const actions = {
   decline: (id) => rpc('check_problem', { problem: id, accept: false }),
   acceptSolution: (id) => rpc('check_solution', { solution: id, accept: true }),
   declineSolution: (id) => rpc('check_solution', { solution: id, accept: false }),
+  mark: (id, b) => rpc('mark_candidate', { member: id, is_candidate: !!b.dataset.on }),
   verify: (id) => decide(id, true),
   refuse: (id) => decide(id, false),
   async openProofs(id) {
@@ -330,7 +375,7 @@ const actions = {
     }));
   },
   back: (id) => rpc('put_back', { problem: id }),
-  signOut: async () => { await asMe('/auth/v1/logout?scope=local', {}).catch(() => {}); keep(null); review = null; reviews = [] },
+  signOut: async () => { await asMe('/auth/v1/logout?scope=local', {}).catch(() => {}); keep(null); review = null; reviews = []; members = [] },
 };
 document.addEventListener('click', (event) => {
   const b = event.target.closest('button');
@@ -384,6 +429,7 @@ const forms = {
     form.innerHTML = '<h3 tabindex="-1">We have sent you a link. Open it on this device.</h3>';
     form.firstChild.focus();
   },
+  'sign-up': (form, button) => step(() => rpc('sign_up', { name: byId('m-name').value.trim(), city: byId('m-city').value.trim() }), button),
   ask: (form, button) => step(async () => {
     const about = byId('j-about').value.trim();
     const chosen = [...byId('j-files').files];

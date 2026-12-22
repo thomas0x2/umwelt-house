@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,500;1,300&amp;family=Noto+Serif+Display:wdth,wght@62.5,200&amp;display=swap">
 <link rel="stylesheet" href="css/style.css?v=22">
-<link rel="stylesheet" href="css/board.css?v=3">
+<link rel="stylesheet" href="css/board.css?v=4">
 </head>
 <body class="black">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
@@ -25,7 +25,7 @@
 
 <header class="bar">
 <a class="home" href="./" aria-label="Umwelt, homepage"><img src="assets/logo.png" alt="" width="54" height="54"></a>
-<nav aria-label="Main"><a class="rule-bottom rule-link" href="#board">Questions</a><a class="rule-bottom rule-link" href="#join" id="account">Vote</a></nav>
+<nav aria-label="Main"><a class="rule-bottom rule-link" href="#board">Questions</a><a class="rule-bottom rule-link" href="#join" id="account">Sign up</a></nav>
 </header>
 
 <p id="error" role="alert" hidden></p>
@@ -70,9 +70,16 @@
 </section>
 
 <section id="check-solutions" class="rule-top" hidden>
-<h2>New answers</h2>
-<p class="soft">Nobody else sees these yet. Email addresses are only shown to wizards.</p>
+<h2>New better questions and answers</h2>
+<p class="soft">Nobody else sees these yet.</p>
 <ul class="list" id="waiting-solutions"></ul>
+</section>
+
+<section id="check-members" class="rule-top" hidden>
+<h2>Who could be a wizard</h2>
+<p class="soft">Only reviewers see this. Everybody who signed up and what they have posted.</p>
+<ul class="list" id="members"></ul>
+<p class="soft" id="quiet"></p>
 </section>
 
 <section id="check-people" class="rule-top" hidden>
@@ -107,25 +114,30 @@
 </section>
 
 <section id="join" class="rule-top two"></section>
+<section id="vote" class="rule-top two" hidden></section>
 </div>
 
 <article id="detail" hidden></article>
 <section id="solve" class="rule-top two" hidden>
 <div class="copy">
-<h2>Answer it</h2>
-<p class="soft">First ask it better: the right question is half the answer. Then answer that one, with a sketch, a prototype, a film or a proof. A first attempt is enough. We invite people to join us by what they post here.</p>
+<h2>Ask it better</h2>
+<p class="soft">The right question is half the answer. If you like, answer it too, with a sketch, a prototype, a film or a proof. A first attempt is enough.</p>
 </div>
 <div>
 <form id="solution" autocomplete="off">
 <label for="v-asked">The better question <span>How would you ask it? For example, “Why is the 11 always full?” becomes “Why does everyone have to go home at the same time?”</span></label>
 <textarea id="v-asked" required maxlength="160" rows="2"></textarea>
-<label for="v-text">Your answer <span>Add links to films, prototypes or files</span></label>
-<textarea id="v-text" required maxlength="3000" rows="8"></textarea>
+<label for="v-text">Your answer <span>Optional. Add links to films, prototypes or files</span></label>
+<textarea id="v-text" maxlength="3000" rows="8"></textarea>
+<div id="v-guest">
+<p class="soft">We invite people to become wizards by what they post here. <a href="#join">Sign up</a> first if you want it to count as yours.</p>
 <label for="v-from">Your name <span>Optional and public</span></label>
 <input id="v-from" maxlength="60">
-<label for="v-mail">Email <span>Optional and never public. Only the wizards see it, and we need it to invite you</span></label>
+<label for="v-mail">Email <span>Optional and never public, so that we can reach you</span></label>
 <input id="v-mail" type="email" maxlength="120">
-<p class="soft">Your answer becomes public once it has been checked.</p>
+</div>
+<p id="v-as" hidden></p>
+<p class="soft">What you post becomes public once it has been checked.</p>
 <button class="cta rule-bottom rule-link">Post it<svg class="arw" width="30" height="14" viewBox="0 0 30 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M0 7h29M23 1l6 6-6 6"/></svg></button>
 </form>
 <div id="solved" role="status" tabindex="-1"></div>
@@ -134,6 +146,6 @@
 </main>
 
 <footer class="rule-top foot"><span>Umwelt House, Zürich</span><a class="rule-bottom rule-link" href="#top">Back to top</a></footer>
-<script src="js/board.js?v=5"></script>
+<script src="js/board.js?v=6"></script>
 </body>
 </html>

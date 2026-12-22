@@ -109,6 +109,14 @@ async function deleteProofs(person: string) {
   if ((await paths(person)).length) throw new Error("files are still there");
 }
 async function deletePerson(person: string) {
+  // Somebody who has signed up keeps that; only the request to vote goes.
+  const { data: member, error: failed } = await admin.from("members").select("id").eq("id", person).maybeSingle();
+  if (failed) throw failed;
+  if (member) {
+    const { error } = await admin.from("people").delete().eq("id", person);
+    if (error) throw error;
+    return;
+  }
   const { error } = await admin.auth.admin.deleteUser(person); // takes people and reviews with it
   if (error && error.status !== 404) throw error;
 }
