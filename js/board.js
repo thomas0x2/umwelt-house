@@ -294,6 +294,13 @@ document.addEventListener('submit', (event) => {
   forms[event.target.id](event.target, event.submitter);
 });
 
+// A sentence typed on the homepage is already in the form (see js/home.js).
+try {
+  const typed = sessionStorage.getItem('umwelt-problem');
+  sessionStorage.removeItem('umwelt-problem');
+  if (typed) byId('f-title').value = typed;
+} catch { /* storage is off */ }
+
 let wasOpen = false;
 function go() {
   const open = !!find(location.hash.slice(1));

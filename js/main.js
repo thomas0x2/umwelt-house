@@ -1,6 +1,6 @@
 // What each of the twelve notices about the tram. Music is also written into
-// index.html and pitch.html, so change it there too. The names also label the
-// numerals of the clock in both pages.
+// index.html, house.html and pitch.html, so change it there too. The names also
+// label the numerals of the clock on these pages.
 const MAJORS = [
 [
 "Mathematics",
@@ -77,8 +77,8 @@ function pickMajor(picked) {
 }
 nodes.forEach((node, i) => node.addEventListener('click', () => pickMajor(i)));
 
-// The logo shrinks gradually over the first stretch of scrolling. Only the
-// homepage has it; pitch.html uses this file for the tram alone.
+// The logo shrinks gradually over the first stretch of scrolling. Only
+// index.html and house.html have it; pitch.html uses this file for the tram alone.
 const SHRINK_OVER = 700; // pixels
 const brand = document.querySelector('.brand');
 function shrinkLogo() {

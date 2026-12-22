@@ -1,0 +1,92 @@
+/* The homepage. Shares style.css with the other pages. */
+* { box-sizing: border-box }
+body { color: #eef0f0; font: 300 20px/1.5 'IBM Plex Mono', 'Courier New', monospace; overflow-x: clip }
+[hidden] { display: none !important }
+h1, h2 {
+  margin: 0;
+  font-family: 'Noto Serif Display', Didot, 'Times New Roman', serif;
+  font-stretch: 62.5%;
+  font-weight: 200;
+  line-height: 1.05;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+h1 { line-height: 1 }
+h2 { font-size: clamp(38px, 4.1vw, 60px) }
+p { margin: 0 }
+section:not(.hero), .hero > header, .hero-copy {
+  padding: 64px max(clamp(20px, 4vw, 56px), calc((100% - 1480px) / 2)) 72px;
+}
+.cta { display: inline-flex; align-items: center; gap: 14px; padding: 10px 0 8px; font-size: 22px }
+.arw { display: block; flex: none }
+nav { display: flex; flex-wrap: wrap; gap: 0 32px }
+nav a { padding: 10px 0 }
+
+.hero {
+  position: relative;
+  min-height: max(900px, 56vw);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+.hero > header {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 40px;
+  padding-block: 28px;
+}
+.hero-copy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+  padding-block: 24px 56px;
+}
+.hero-copy p { max-width: 520px; line-height: 1.45 }
+.ask { width: 100%; max-width: 520px }
+.ask label { display: block; margin-bottom: 6px; font-size: 17px; color: #c3c7c6 }
+.ask input {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  margin-bottom: 14px;
+  padding: 11px 13px;
+  font: inherit;
+  color: inherit;
+  background: #000;
+  border: 1px solid #737875;
+  border-radius: 0;
+}
+.ask input:focus { outline: 1px solid #4fd46a; border-color: #4fd46a }
+.ask button { font-family: inherit; font-weight: inherit; color: inherit; background: none; border: 0; cursor: pointer }
+.ask button:hover { color: #4fd46a }
+
+.pair { display: flex; flex-wrap: wrap; align-items: center; gap: 32px 72px }
+.pair > * { flex: 1 1 400px; min-width: 0 }
+.copy { display: flex; flex-direction: column; align-items: flex-start; gap: 24px }
+.copy p { max-width: 560px; color: #c3c7c6 }
+.tram-intro { color: #c3c7c6 }
+
+#path { display: grid; gap: 56px }
+#path .pair { align-items: flex-start }
+dl { margin: 0 }
+dl > div { display: flex; flex-wrap: wrap; gap: 2px 24px; padding: 14px 0 }
+dt { flex: 0 0 110px; color: #a9acac }
+dd { flex: 1 1 200px; margin: 0 }
+
+#latest ul { list-style: none; margin: 32px 0; padding: 0 }
+#latest li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 40px; padding: 20px 0; overflow-wrap: anywhere }
+#latest li a { flex: 1 1 400px; min-width: 0; text-decoration: none }
+#latest li span { font-size: 17px; color: #a9acac }
+
+.city { margin: 0; width: auto }
+footer .name { display: flex; align-items: center; gap: 14px }
+@media (max-width: 640px) {
+  .pair > * { flex-basis: 100% }
+  footer { grid-template-columns: 1fr !important; gap: 24px !important }
+  footer .people { grid-column: 1 !important }
+}

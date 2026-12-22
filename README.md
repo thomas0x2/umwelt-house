@@ -1,6 +1,6 @@
 # Umwelt homepage
 
-The homepage of Umwelt, a residency in Zürich for people who think in systems.
+The website of Umwelt. The homepage asks people to bring a problem and leads them to the problem board.
 
 It is a plain static site with no build step and no dependencies.
 
@@ -16,7 +16,8 @@ Then go to http://localhost:8000.
 
 ## Files
 
-- `index.html`: the page and most of its text
+- `index.html`: the homepage and most of its text, with `css/home.css` and `js/home.js`. The sentence typed there is handed to the form of the problem board, and the newest checked problems are listed.
+- `house.html`: the earlier homepage, about the residency
 - `css/style.css`: background, hover states and the phone and tablet layouts
 - `js/main.js`: the tram section with its twelve texts, and the floating logo
 - `js/atom.js` draws the animated atom on the vision page using WebGL 2, with a CRT television look. The still picture `assets/atom.webp` is shown if WebGL 2 is missing. The animation pauses off screen and stands still if reduced motion is enabled.
@@ -51,6 +52,6 @@ The fonts are Noto Serif Display and IBM Plex Mono, loaded from Google Fonts.
 
 ## Still to fill in
 
-The "Apply by email" link has no address yet. Add it right after `mailto:`.
+The "Apply by email" link in `house.html` has no address yet. Add it right after `mailto:`.
 
-When you change a file in `css/` or `js/`, raise the `?v=` number behind it in `index.html`. Otherwise browsers can combine the new page with an old saved copy of that file.
+When you change a file in `css/` or `js/`, raise the `?v=` number behind it in every page that uses it. Otherwise browsers can combine the new page with an old saved copy of that file.
