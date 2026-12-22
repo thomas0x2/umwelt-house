@@ -52,7 +52,7 @@ body {
 .split { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: calc(var(--u) * 5) }
 .wide-copy { grid-template-columns: 1.25fr 1fr }
 /* The conveyor belt comes in from the left edge of the screen */
-.wide-art { grid-template-columns: 1.35fr 1fr }
+.wide-art { grid-template-columns: 1.2fr 1fr }
 .copy h3 { text-wrap: balance }
 .labs { --side: max(var(--edge), calc((100vw - 165 * var(--u)) / 2)); display: block; width: calc(100% + var(--side)); max-width: calc(var(--u) * 56); height: auto; margin-left: calc(-1 * var(--side)) }
 .art { display: block; justify-self: center; width: auto; max-width: 100%; height: auto; max-height: calc(var(--u) * 42) }
@@ -126,6 +126,9 @@ body {
 .facts > div { display: flex; flex-wrap: wrap; gap: 2px 24px; padding: calc(var(--u) * 1) 0 }
 .facts dt { flex: 0 0 5em; color: #a9acac }
 .facts dd { margin: 0; flex: 1 1 200px }
+.inputs > div { flex-wrap: nowrap; padding: calc(var(--u) * .55) 0 }
+.inputs dt { flex-basis: 8.5em }
+.inputs dd { flex-basis: 0 }
 
 .close { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center }
 .close #atom { position: relative; width: min(100%, calc(var(--u) * 46)) }
@@ -196,6 +199,7 @@ body {
   .number { font-size: 22vw }
   .cells { gap: 10px }
   .facts > div { padding: 14px 0 }
+  .inputs > div { padding: 10px 0; column-gap: 12px }
   .close #atom { width: 100% }
   .close .copy { max-width: 620px }
   .tree-view { grid-template-columns: minmax(0, 1fr); gap: 20px }
