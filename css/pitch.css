@@ -30,6 +30,24 @@ body {
 .copy { display: flex; flex-direction: column; gap: calc(var(--u) * 2) }
 .source { font-size: max(14px, calc(var(--u) * 1.1)); line-height: 1.4; color: #a9acac; text-underline-offset: 3px }
 
+/* Chapters: the outline after the opening, a line above the first section of
+   each one, and the marker at the edge that js/chapters.js keeps up to date */
+.roman, .where a { font-family: 'Noto Serif Display', Didot, 'Times New Roman', serif; font-stretch: 62.5%; font-weight: 200 }
+.outline { list-style: none; margin: 0; padding: 0 }
+.outline a { display: grid; grid-template-columns: 4.5em .8fr 1.5fr; align-items: center; padding: calc(var(--u) * 1.05) 0; color: #c3c7c6; text-decoration: none }
+.outline .roman { font-size: calc(var(--u) * 2.9); line-height: 1; color: #4fd46a }
+.outline strong { color: #eef0f0; font: 200 calc(var(--u) * 2.9)/1.1 'Noto Serif Display', Didot, 'Times New Roman', serif; font-stretch: 62.5%; text-transform: uppercase }
+.outline a:hover strong { color: #4fd46a }
+.screen .chapter { position: absolute; top: calc(var(--u) * 2); left: max(var(--edge), calc((100vw - 165 * var(--u)) / 2)); display: flex; align-items: center; gap: .8em; color: #eef0f0 }
+.chapter .roman { display: grid; place-items: center; width: 2.1em; aspect-ratio: 1; border: 2px solid; border-radius: 50%; font-size: 1.35em; line-height: 1; -webkit-text-stroke: .5px; filter: url(#letterpress) }
+.where { position: fixed; z-index: 9; top: 50%; right: 0; width: min(var(--edge), 56px); transform: translateY(-50%); display: flex; flex-direction: column; align-items: center }
+.where[hidden] { display: none }
+.where a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-width: 40px; min-height: 34px; color: #a9acac; font-size: 18px; line-height: 1; text-decoration: none }
+.where a:hover { color: #eef0f0 }
+.where [aria-current] { padding-block: 10px; color: #4fd46a }
+.where .name { display: none; writing-mode: vertical-rl; color: #c3c7c6; font: 300 14px/1 'IBM Plex Mono', 'Courier New', monospace }
+.where [aria-current] .name { display: block }
+
 /* Words on one side, a picture on the other */
 .split { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: calc(var(--u) * 5) }
 .wide-copy { grid-template-columns: 1.25fr 1fr }
@@ -121,6 +139,7 @@ body {
 .presenting { overflow: hidden }
 .presenting .screen { display: none; --edge: calc(var(--u) * 5.5); min-height: 100vh; padding-block: calc(var(--u) * 4.5); font-size: max(13px, calc(var(--u) * 1.6)) }
 .presenting .screen.shown { display: flex; flex-direction: column; justify-content: center; animation: slide-in .45s ease-out }
+.presenting .screen:has(.chapter) { padding-top: calc(var(--u) * 7) }
 .presenting .split.shown { display: grid; align-content: center }
 .presenting .cover.shown { justify-content: space-between }
 .presenting .screen::before, .presenting #present { display: none }
@@ -147,6 +166,15 @@ body {
   .copy { gap: 20px }
   .split, .head { grid-template-columns: minmax(0, 1fr); gap: 32px }
   .stack { gap: 40px }
+  .screen .chapter { position: static }
+  .outline a { grid-template-columns: 3em 1fr; gap: 4px 0; padding: 14px 0 }
+  .outline .roman, .outline strong { font-size: 27px }
+  .outline a > :last-child { grid-column: 2 }
+  .where { top: auto; bottom: 0; left: 0; width: auto; transform: none; flex-direction: row; justify-content: space-between; padding: 0 calc(var(--edge) - 12px); background: #0c0c0c; border-top: 1px solid #3a3d3c }
+  .where a { flex-direction: row; gap: 10px; min-height: 44px }
+  .where [aria-current] { padding: 0 8px }
+  .where .name { writing-mode: horizontal-tb }
+  .close { padding-bottom: 108px }
   .split .copy { order: 1 }
   .split .sphere, .split .art, .split .labs, .split .city { order: 2 }
   .art { max-height: none; width: min(100%, 460px) }

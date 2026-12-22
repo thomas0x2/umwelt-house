@@ -41,6 +41,7 @@
     count.textContent = `${index + 1} / ${slides.length}`;
     back.disabled = index === 0;
     on.disabled = index === slides.length - 1 && step === steps() - 1;
+    if (changed) document.dispatchEvent(new Event('slidechange'));
   }
   function next() {
     if (step < steps() - 1) show(current, step + 1);
@@ -79,8 +80,15 @@
     slides.forEach((slide) => { slide.classList.remove('shown'); slide.style.removeProperty('--u'); });
     window.techTree?.release();
     slides[current].scrollIntoView();
+    document.dispatchEvent(new Event('slidechange'));
     if (document.fullscreenElement) document.exitFullscreen();
   }
+
+  // For js/chapters.js
+  window.presentation = {
+    slide: () => (presenting ? slides[current] : null),
+    open: (slide) => show(slides.indexOf(slide)),
+  };
 
   start.addEventListener('click', enter);
   back.addEventListener('click', previous);
