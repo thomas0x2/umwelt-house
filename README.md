@@ -36,3 +36,5 @@ The fonts are Noto Serif Display and IBM Plex Mono, loaded from Google Fonts.
 ## Still to fill in
 
 The "Apply by email" link has no address yet. Add it right after `mailto:`.
+
+When you change a file in `css/` or `js/`, raise the `?v=` number behind it in `index.html`. Otherwise browsers can combine the new page with an old saved copy of that file.

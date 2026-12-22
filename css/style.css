@@ -41,7 +41,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #4fd46a;outline-offset:3p
 .rule-top:nth-child(3n)::before { transform: scaleY(-1) }
 .rule-link { text-decoration: none }
 nav .rule-link::after, footer .rule-link::after { bottom: 9px }
-.line-art, .cell, .arw, .connections, .node::before {
+.line-art, .cell, .arw, .connections, .node::before, .numeral {
   filter: url(#letterpress);
 }
 .node {
@@ -60,6 +60,8 @@ nav .rule-link::after, footer .rule-link::after { bottom: 9px }
   z-index: -1;
   pointer-events: none;
 }
+.numeral { -webkit-text-stroke: .6px currentColor } /* makes up for the ink the texture removes */
+.node .numeral { display: block; padding: 4px } /* room for the rough edge */
 .node { background: #0c0c0c }
 .node.selected {
   color: #0b0b0b;
