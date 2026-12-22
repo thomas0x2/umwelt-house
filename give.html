@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Umwelt: one franc for the first twelve</title>
+<meta name="description" content="Twelve volunteers, one month of problems, Zürich, spring 2027. We are collecting CHF 1,500 for their tools, from one franc.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,500;1,300&amp;family=Noto+Serif+Display:wdth,wght@62.5,200&amp;display=swap">
+<link rel="stylesheet" href="css/style.css?v=22">
+<link rel="stylesheet" href="css/board.css?v=1">
+<link rel="stylesheet" href="css/give.css?v=1">
+</head>
+<body class="black">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<filter id="letterpress" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency=".44" numOctaves="3" seed="12" result="paper"/>
+<feDisplacementMap in="SourceGraphic" in2="paper" scale="1.15" xChannelSelector="R" yChannelSelector="G" result="edge"/>
+<feColorMatrix in="paper" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.65 0.03" result="grain"/>
+<feComposite in="edge" in2="grain" operator="in"/>
+</filter></defs></svg>
+
+
+<header class="bar">
+<a class="home" href="./" aria-label="Umwelt, homepage"><img src="assets/logo.png" alt="" width="54" height="54"></a>
+<nav aria-label="Main"><a class="rule-bottom rule-link" href="board.html">Problems</a><a class="rule-bottom rule-link" href="#give">Give</a></nav>
+</header>
+
+<main id="top">
+<section class="intro">
+<div class="copy">
+<h1>Give one franc. Or more.</h1>
+<p>We are planning one month in Zürich in spring 2027. Twelve people will work, unpaid, on problems that others have sent in. We are collecting CHF 1,500 for their tools.</p>
+<a class="rule-bottom rule-link cta" href="#give">Give with TWINT<svg class="arw" width="30" height="14" viewBox="0 0 30 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M0 7h29M23 1l6 6-6 6"/></svg></a>
+</div>
+<div class="count">
+<div class="twelve" aria-hidden="true"><div class="six"><img src="assets/people.webp" alt="" width="1500" height="471"><i></i></div><div class="six"><img src="assets/people.webp" alt="" width="1500" height="471"><i></i></div></div>
+<p id="amount" role="status">Goal: CHF 1,500</p>
+<p class="soft">The twelve turn green as the money comes in.</p>
+</div>
+</section>
+
+<section class="rule-top two">
+<h2>What it pays for</h2>
+<dl class="rule-bottom">
+<div class="rule-top"><dt>CHF 1,100</dt><dd>Twelve AI subscriptions for one month, about CHF 95 per person.</dd></div>
+<div class="rule-top"><dt>CHF 400</dt><dd>Material, and the last demo night, where the twelve show what they made.</dd></div>
+<div class="rule-top"><dt>CHF 0</dt><dd>Pay. All twelve are volunteers, about ten hours a week.</dd></div>
+</dl>
+</section>
+
+<section id="give" class="rule-top two">
+<div class="copy">
+<h2>From one franc</h2>
+<p>You choose the amount.</p>
+<p class="soft">The twelve are not chosen yet, and the exact dates are open. Before we take the first franc, this page will say who receives the money and what happens to it if the month doesn’t take place.</p>
+<p class="soft">Umwelt House has no charitable status, so you can’t deduct your gift from your taxes.</p>
+</div>
+<!-- The TWINT code replaces the text inside .code, as an <img>. On a phone nobody can scan
+     their own screen, so put TWINT's payment link below it as a .cta. -->
+<div class="code"><p>The TWINT code will be here soon.</p></div>
+</section>
+</main>
+
+<footer class="rule-top foot"><span>Umwelt House, Zürich</span><a class="rule-bottom rule-link" href="#top">Back to top</a></footer>
+<script src="js/give.js?v=1"></script>
+</body>
+</html>

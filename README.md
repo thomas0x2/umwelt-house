@@ -54,6 +54,10 @@ Who may vote is in `database/voters.sql`. People sign in and show proof that the
 
 `join.html` asks for twelve volunteers for one month and has the application form. It uses `css/board.css`, `css/join.css` and `js/join.js`. Applications go into the table `applications` of the same Supabase project, described in `database/applications.sql`. They are personal: the page can only add one, and they are read in the Supabase dashboard.
 
+## Fundraising page
+
+`give.html` collects CHF 1,500 for the first twelve. It is marked `noindex` and no other page links to it. The page can't see TWINT payments: the amount raised is the number in `raised.txt`, in whole francs. Change it there and the page follows within about ten minutes. The goal is in `js/give.js` and in the text of `give.html`. It uses `css/board.css`, `css/give.css` and `js/give.js`.
+
 The fonts are Noto Serif Display and IBM Plex Mono, loaded from Google Fonts.
 
 ## Still to fill in
