@@ -4,33 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Umwelt House: the vision</title>
-<meta name="description" content="Everyone sees a problem through their own field. Umwelt House puts those fields under one roof in Zürich.">
+<meta name="description" content="Everyone sees a problem through their own field. Umwelt brings those fields together on the questions people send in.">
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,500;1,300&amp;family=Noto+Serif+Display:wdth,wght@62.5,200&amp;display=swap">
 <link rel="stylesheet" href="css/style.css?v=22">
-<link rel="stylesheet" href="css/pitch.css?v=27">
-<script>
-// The story was one long page until December 2026. Links from then, such as
-// pitch.html#board, go to the page that now has the slide.
-const MOVED = {
-  'pitch-silo.html': 'silos world',
-  'pitch-integrator.html': 'tram divide integrators',
-  'pitch-need.html': 'tangled border orchestrate reasons objection',
-  'pitch-bet.html': 'commodity labs tree ask',
-  'pitch-house.html': 'house week teach place',
-  'pitch-invitation.html': 'question call board test invite join'
-};
-function follow() {
-  const id = location.hash.slice(1);
-  const page = Object.keys(MOVED).find((name) => MOVED[name].split(' ').includes(id));
-  if (page) location.replace(page + location.hash);
-}
-addEventListener('hashchange', follow);
-follow();
-</script>
+<link rel="stylesheet" href="css/pitch.css?v=29">
+<script src="js/moved.js?v=1"></script>
 </head>
 <body class="black">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -50,19 +32,20 @@ follow();
 <div class="top"><img class="mark" src="assets/logo-large.png" width="870" height="870" alt="Umwelt"><button type="button" id="present" class="rule-bottom rule-link">Present</button></div>
 <div class="copy">
 <h1>A place for<br>people who<br>think in systems</h1>
-<p>A residency in Zürich where you learn to go from question to answer as fast as possible.</p>
+<p>Anyone can ask a question. People from every field work on it together, and learn to go from question to answer as fast as possible.</p>
 </div>
 </section>
 
 <section id="outline" class="screen stack">
-<h2>The story in six chapters</h2>
+<h2>The story in seven chapters</h2>
 <ol class="outline rule-bottom">
 <li class="rule-top"><a href="pitch-silo.html"><span class="roman">I</span><strong>The silo</strong><span>Everyone sees only what their own field shows them.</span></a></li>
 <li class="rule-top"><a href="pitch-integrator.html"><span class="roman">II</span><strong>The integrator</strong><span>Some people carry ideas from one field to another.</span></a></li>
 <li class="rule-top"><a href="pitch-need.html"><span class="roman">III</span><strong>The need</strong><span>The big problems cut across every field.</span></a></li>
 <li class="rule-top"><a href="pitch-bet.html"><span class="roman">IV</span><strong>The bet</strong><span>When answers get cheap, the right question counts.</span></a></li>
-<li class="rule-top"><a href="pitch-house.html"><span class="roman">V</span><strong>The house</strong><span>Twelve worlds under one roof, and how a week works.</span></a></li>
-<li class="rule-top"><a href="pitch-invitation.html"><span class="roman">VI</span><strong>The invitation</strong><span>A question to take home and one to bring, a first test, and the way in.</span></a></li>
+<li class="rule-top"><a href="pitch-platform.html"><span class="roman">V</span><strong>The platform</strong><span>Anyone asks, volunteers answer, and society gets the result.</span></a></li>
+<li class="rule-top"><a href="pitch-community.html"><span class="roman">VI</span><strong>The community</strong><span>The people who answer show, teach and invite each other.</span></a></li>
+<li class="rule-top"><a href="pitch-house.html"><span class="roman">VII</span><strong>The house</strong><span>At last, twelve worlds under one roof.</span></a></li>
 </ol>
 </section>
 </main>
@@ -76,8 +59,9 @@ follow();
 <a href="pitch-integrator.html" title="The integrator"><span class="roman">II</span><span class="name">The integrator</span></a>
 <a href="pitch-need.html" title="The need"><span class="roman">III</span><span class="name">The need</span></a>
 <a href="pitch-bet.html" title="The bet"><span class="roman">IV</span><span class="name">The bet</span></a>
-<a href="pitch-house.html" title="The house"><span class="roman">V</span><span class="name">The house</span></a>
-<a href="pitch-invitation.html" title="The invitation"><span class="roman">VI</span><span class="name">The invitation</span></a>
+<a href="pitch-platform.html" title="The platform"><span class="roman">V</span><span class="name">The platform</span></a>
+<a href="pitch-community.html" title="The community"><span class="roman">VI</span><span class="name">The community</span></a>
+<a href="pitch-house.html" title="The house"><span class="roman">VII</span><span class="name">The house</span></a>
 </nav>
 
 <div class="present-bar" role="group" aria-label="Presentation" hidden>
