@@ -151,7 +151,6 @@ body {
 #invite { gap: calc(var(--u) * 3.4) }
 /* The executive summary: five drawings, each with a word and a short text */
 .five { grid-template-columns: repeat(5, 1fr); gap: calc(var(--u) * 3.6) }
-.five h3 { color: #4fd46a }
 .growth { grid-template-columns: repeat(6, 1fr); gap: calc(var(--u) * 2.4) }
 .way-in .art { width: 100%; max-width: calc(var(--u) * 19); margin-bottom: calc(var(--u) * 1) }
 .facts a, .steps a { text-underline-offset: 3px }
