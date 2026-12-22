@@ -1,12 +1,34 @@
 -- How somebody becomes a voter. Run after schema.sql.
 -- They sign in, give their name and proof that they exist. An agent reads it and
--- asks for more or passes it on; a wizard decides. The decision deletes the proof.
+-- asks for more or passes it on; a reviewer decides. The decision deletes the proof.
 -- What stays is the name (people) and the email address (auth.users).
 
 drop table public.people_private;
 drop function public.check_person(uuid, boolean);
 drop function public.ask_to_vote(text, text);
 alter table public.people drop column verified_by, drop column verified_at, drop column asked_at;
+
+-- Reviewers are the few wizards who may see proofs and applicants.
+alter table public.people add column reviewer boolean not null default false check (role = 'wizard' or not reviewer);
+create function private.is_reviewer() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.people where id = (select auth.uid()) and reviewer)
+$$;
+create function private.need_reviewer() returns void
+language plpgsql stable set search_path = '' as $$
+begin
+  if not private.is_reviewer() then raise exception 'Only reviewers can do this' using errcode = '42501'; end if;
+end $$;
+alter policy "verified people are public" on public.people
+  using (role <> 'waiting' or id = (select auth.uid()) or (select private.is_reviewer()));
+-- Wizards work in teams. They are picked from the voters, so they are verified too.
+create function public.make_wizard(person uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform private.need_reviewer();
+  update public.people p set role = 'wizard' where p.id = make_wizard.person and p.role = 'voter';
+  if not found then raise exception 'Only verified people can become wizards'; end if;
+end $$;
 
 create table public.reviews (
   id uuid primary key references public.people (id) on delete cascade,
@@ -41,15 +63,15 @@ begin
   update public.people p set name = btrim(ask_to_vote.name) where p.id = me and p.role = 'waiting';
 end $$;
 
--- Wizards: everything that has been sent in and not decided.
+-- Reviewers: everything that has been sent in and not decided.
 create function public.open_reviews() returns setof public.reviews
 language plpgsql stable security definer set search_path = '' as $$
 begin
-  perform private.need_wizard();
+  perform private.need_reviewer();
   return query select * from public.reviews r where r.state <> 'draft' order by r.updated_at;
 end $$;
 
-/* The files. Only wizards can open them, and only the function below deletes them. */
+/* The files. Only reviewers can open them, and only the function below deletes them. */
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
   values ('proofs', 'proofs', false, 3145728, '{image/jpeg,image/png,image/webp,application/pdf}');
 
@@ -61,8 +83,8 @@ language sql stable security definer set search_path = '' as $$
 $$;
 create policy "applicants add proofs" on storage.objects for insert to authenticated
   with check (bucket_id = 'proofs' and (storage.foldername(name))[1] = (select auth.uid())::text and private.may_upload());
-create policy "wizards open proofs" on storage.objects for select to authenticated
-  using (bucket_id = 'proofs' and (select private.is_wizard()));
+create policy "reviewers open proofs" on storage.objects for select to authenticated
+  using (bucket_id = 'proofs' and (select private.is_reviewer()));
 
 /* Steps of the function in verify-voter/, which runs with the secret key. */
 create function public.start_check(person uuid) returns table (name text, about text, question text)
@@ -110,7 +132,8 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 revoke execute on function public.ask_to_vote, public.open_reviews, public.start_check, public.finish_check,
-  public.close_review, public.approve_person, public.stale_proofs, private.may_upload from public, anon, authenticated;
-grant execute on function public.ask_to_vote, public.open_reviews, private.may_upload to authenticated;
+  public.close_review, public.approve_person, public.stale_proofs, public.make_wizard, private.may_upload, private.is_reviewer, private.need_reviewer from public, anon, authenticated;
+grant execute on function public.ask_to_vote, public.open_reviews, public.make_wizard, private.may_upload to authenticated;
+grant execute on function private.is_reviewer to anon, authenticated;
 grant execute on function public.start_check, public.finish_check, public.close_review, public.approve_person,
   public.stale_proofs to service_role;

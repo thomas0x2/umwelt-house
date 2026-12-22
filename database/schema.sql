@@ -118,7 +118,7 @@ language plpgsql security definer set search_path = '' as $$
 declare made uuid;
 begin
   if (select count(*) from public.problems p where p.sent_at > now() - interval '1 hour') >= 40 then
-    raise exception 'Too many problems at once. Please try again in an hour.';
+    raise exception 'Too many questions at once. Please try again in an hour.';
   end if;
   insert into public.problems (title, body, sender)
     values (btrim(send_problem.title), btrim(send_problem.body), nullif(btrim(send_problem.sender), '')) returning id into made;
@@ -147,7 +147,7 @@ begin
     raise exception 'Only verified people can vote' using errcode = '42501';
   end if;
   perform 1 from public.problems p where p.id = vote.problem and p.status = 'open' for share;
-  if not found then raise exception 'This problem is not open for votes'; end if;
+  if not found then raise exception 'This question is not open for votes'; end if;
   if vote.way = 0 then
     delete from public.votes v where v.problem = vote.problem and v.person = me;
   else
@@ -178,7 +178,7 @@ begin
   else
     delete from public.problems p where p.id = check_problem.problem and p.status = 'waiting';
   end if;
-  if not found then raise exception 'This problem is not waiting for a check'; end if;
+  if not found then raise exception 'This question is not waiting for a check'; end if;
 end $$;
 
 -- Wizards: choose a problem, put it back, publish the week.
@@ -187,9 +187,9 @@ language plpgsql security definer set search_path = '' as $$
 declare mine smallint := private.my_team();
 begin
   update public.problems p set status = 'taken', team = mine where p.id = take_problem.problem and p.status = 'open';
-  if not found then raise exception 'This problem is not open'; end if;
+  if not found then raise exception 'This question is not open'; end if;
 exception when unique_violation then
-  raise exception 'Your team is already working on a problem';
+  raise exception 'Your team is already working on a question';
 end $$;
 create function public.put_back(problem uuid) returns void
 language plpgsql security definer set search_path = '' as $$
@@ -197,14 +197,14 @@ declare mine smallint := private.my_team();
 begin
   update public.problems p set status = 'open', team = null
     where p.id = put_back.problem and p.status = 'taken' and p.team = mine;
-  if not found then raise exception 'Your team is not working on this problem'; end if;
+  if not found then raise exception 'Your team is not working on this question'; end if;
 end $$;
 create function public.publish_progress(problem uuid, body text, is_result boolean default false) returns void
 language plpgsql security definer set search_path = '' as $$
 declare mine smallint := private.my_team();
 begin
   perform 1 from public.problems p where p.id = publish_progress.problem and p.status = 'taken' and p.team = mine for update;
-  if not found then raise exception 'Your team is not working on this problem'; end if;
+  if not found then raise exception 'Your team is not working on this question'; end if;
   insert into public.progress (problem, week, team, body, is_result)
     select publish_progress.problem, coalesce(max(g.week), 0) + 1, mine, btrim(publish_progress.body), publish_progress.is_result
     from public.progress g where g.problem = publish_progress.problem;

@@ -16,7 +16,7 @@ Then go to http://localhost:8000.
 
 ## Files
 
-- `index.html`: the homepage and most of its text, with `css/home.css` and `js/home.js`. The sentence typed there is handed to the form of the problem board, and the newest checked problems are listed.
+- `index.html`: the homepage and most of its text, with `css/home.css` and `js/home.js`. The sentence typed there is handed to the form of the question board, and the newest checked questions are listed.
 - `house.html`: the earlier homepage, about the residency
 - `css/style.css`: background, hover states and the phone and tablet layouts
 - `js/main.js`: the tram section with its twelve texts, and the floating logo
@@ -42,13 +42,17 @@ The building mesh comes from [Stadt Zürich, Bauten – Dachmodell](https://data
 
 `assets/zurich.js` holds a base64-encoded gzip stream for local file compatibility. Its little-endian header gives the vertex and index counts (uint32). The next sections use signed 16-bit deltas for each coordinate axis in quarter metres, triangle indices, and each row of the 257 × 257 elevation grid. The final 2048 × 2048 bytes encode land cover and shading.
 
-## Problem board
+## Question board
 
-`board.html` is the page where anyone sends in a problem, verified people vote by name, and wizard teams choose one and publish their progress every week. It uses `css/board.css` and `js/board.js`. Keep its address, `/board`: it is printed on stickers.
+`board.html` is the page where anyone sends in a question, verified people vote by name, and wizard teams choose one and publish their progress every week. It uses `css/board.css` and `js/board.js`. Keep its address, `/board`: it is printed on stickers.
 
 The data is in a Supabase project. `database/schema.sql` describes the tables and who may do what; every rule is checked there, not in the page. The key in `js/board.js` is meant to be public. `database/test.sh` tries the rules in a throwaway PostgreSQL. If you change the schema, apply the same change to the Supabase project.
 
-Who may vote is in `database/voters.sql`. People sign in and show proof that they exist. The function in `database/verify-voter/` has Claude read it, which asks for more or leaves a note, and a wizard decides on the board. The decision deletes the proof; only the name and email address stay. `database/nightly.sql` deletes whatever is older than 30 days. The function runs in Supabase and needs the secret `ANTHROPIC_API_KEY` there; without it, the form is closed.
+The code and the database also call an answer a solution.
+
+Anyone can post an answer to an open question; `database/solutions.sql` holds those. Like questions, they are public once a wizard has checked them, and email addresses are only shown to wizards.
+
+Who may vote is in `database/voters.sql`. People sign in and show proof that they exist. The function in `database/verify-voter/` has Claude read it, which asks for more or leaves a note, and a reviewer decides on the board. Reviewers are the few wizards who may open proofs (`people.reviewer`, set in the Supabase dashboard). They also pick wizards from the verified people, so nobody works in a team unverified. The decision deletes the proof; only the name and email address stay. `database/nightly.sql` deletes whatever is older than 30 days. The function runs in Supabase and needs the secret `ANTHROPIC_API_KEY` there; without it, the form is closed.
 
 ## Call for twelve people
 

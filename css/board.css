@@ -1,4 +1,4 @@
-/* The problem board. Shares style.css with the other pages. */
+/* The question board. Shares style.css with the other pages. */
 * { box-sizing: border-box }
 body { color: #eef0f0; font: 300 18px/1.5 'IBM Plex Mono', 'Courier New', monospace; overflow-x: clip }
 [hidden] { display: none !important }
@@ -75,6 +75,7 @@ main section { padding-block: 64px 72px }
 
 .two { display: grid; grid-template-columns: 1fr 1.2fr; gap: 32px 72px }
 form { display: flex; flex-direction: column; align-items: flex-start }
+form.actions { flex-direction: row; align-items: center }
 label { margin: 0 0 6px }
 label span { display: block; font-size: 15px; color: #a9acac }
 input, textarea, select {
@@ -82,7 +83,7 @@ input, textarea, select {
   font: inherit; color: #eef0f0; background: #000; border: 1px solid #737875; border-radius: 0; resize: vertical;
 }
 input:focus, textarea:focus, select:focus { outline: 1px solid #4fd46a; border-color: #4fd46a }
-form .cta { margin-top: 18px }
+form .cta, #to-solve { margin-top: 18px }
 [role=status] { outline: 0 }
 [role=status] > * + * { margin-top: 16px }
 

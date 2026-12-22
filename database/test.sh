@@ -1,7 +1,7 @@
 #!/bin/bash
-# Runs schema.sql, applications.sql and voters.sql in a throwaway PostgreSQL that imitates Supabase's roles, and
+# Runs schema.sql, applications.sql, voters.sql and solutions.sql in a throwaway PostgreSQL that imitates Supabase's roles, and
 # tries what each group may and may not do.
-cd "$(dirname "$0")" && D=$(mktemp -d) && chmod 755 $D && cp schema.sql applications.sql voters.sql $D && chown -R postgres $D
+cd "$(dirname "$0")" && D=$(mktemp -d) && chmod 755 $D && cp schema.sql applications.sql voters.sql solutions.sql $D && chown -R postgres $D
 B=$(ls -d /usr/lib/postgresql/*/bin | tail -1)
 as() { su postgres -s /bin/bash -c "$1"; }
 as "$B/initdb -D $D/db -A trust >/dev/null && $B/pg_ctl -D $D/db -o '-k $D -p 5499 -h \"\"' -w -l $D/log start >/dev/null"
@@ -23,8 +23,8 @@ create function storage.foldername(name text) returns text[] language sql immuta
 alter table storage.objects enable row level security;
 grant select, insert, update, delete on storage.objects to anon, authenticated;
 S
-q -f $D/schema.sql && q -f $D/applications.sql && q -f $D/voters.sql || exit 1
-q -c "insert into people (id,name,role,team) values ('00000000-0000-0000-0000-000000000001','First Wizard','wizard',1),('00000000-0000-0000-0000-000000000002','Second Wizard','wizard',2)"
+q -f $D/schema.sql && q -f $D/applications.sql && q -f $D/voters.sql && q -f $D/solutions.sql || exit 1
+q -c "insert into people (id,name,role,team,reviewer) values ('00000000-0000-0000-0000-000000000001','First Wizard','wizard',1,true),('00000000-0000-0000-0000-000000000002','Second Wizard','wizard',2,false)"
 run() { q -c "set role $([ "$1" = 0 ] && echo anon || echo authenticated)" -c "set request.uid='$([ "$1" = 0 ] || echo 00000000-0000-0000-0000-00000000000$1)'" -c "$2"; }
 bad=0
 yes() { o=$(run "$2" "$3") && [ "$o" = "${4-$o}" ] && echo "ok   $1" || { echo "FAIL $1: $o"; bad=1; }; }
@@ -69,7 +69,11 @@ yes 'and the own request' 3 "select state from reviews" draft
 yes 'but nobody elses' 4 "select count(id) from reviews" 0
 no  'nor the note' 3 "select note from reviews" 'permission denied'
 no  'anyone reads requests' 0 "select id from reviews" 'permission denied'
-no  'applicant lists requests' 3 "select * from open_reviews()" 'Only wizards'
+no  'applicant lists requests' 3 "select * from open_reviews()" 'Only reviewers'
+no  'another wizard lists requests' 2 "select * from open_reviews()" 'Only reviewers'
+yes 'another wizard cannot open files' 2 "select count(*) from storage.objects" 0
+yes 'nor see who is waiting' 2 "select count(*) from people where role='waiting'" 0
+no  'waiting person made wizard' 1 "select make_wizard('$T')" 'Only verified'
 yes 'wizard sees no drafts' 1 "select count(*) from open_reviews()" 0
 no  'promotes self' 3 "update people set role='wizard'" 'permission denied'
 for f in "start_check('$T')" "finish_check('$T',null,'x')" "close_review('$T')" "approve_person('$T')" "stale_proofs()"; do
@@ -106,18 +110,42 @@ no  'team II publishes for team I' 2 "select publish_progress('$A','x')" 'not wo
 yes 'team I publishes week 1' 1 "select publish_progress('$A','first')"
 yes 'puts it back' 1 "select put_back('$A')"
 yes 'takes it again' 1 "select take_problem('$A')"
+no  'solution to nothing' 0 "select send_solution('00000000-0000-0000-0000-000000000009','x')" 'not open for answers'
+no  'empty solution' 0 "select send_solution('$A',' ')" 'violates check'
+yes 'anyone posts a solution' 0 "select send_solution('$A','build it','Ada','ada@example.com')"
+yes 'and a second' 3 "select send_solution('$BB','spam')"
+yes 'unchecked solutions are hidden' 0 "select count(*) from solutions" 0
+yes 'also from voters' 3 "select count(*) from solutions" 0
+no  'anyone reads their emails' 0 "select * from solution_contacts" 'permission denied'
+yes 'voters see no emails' 3 "select count(*) from solution_contacts" 0
+yes 'wizards see them' 1 "select email from solution_contacts" 'ada@example.com'
+no  'anyone checks a solution' 0 "select check_solution((select id from solutions limit 1),true)" 'permission denied'
+no  'a voter checks a solution' 3 "select check_solution('$A',true)" 'Only wizards'
+no  'anyone inserts a solution directly' 0 "insert into solutions (problem,body,checked) values ('$A','x',true)" 'permission denied'
+no  'anyone changes a solution' 3 "update solutions set checked=true" 'permission denied'
+yes 'wizard accepts one' 1 "select check_solution((select id from solutions where body='build it'),true)"
+yes 'wizard declines one' 1 "select check_solution((select id from solutions where body='spam'),false)"
+no  'no second check' 1 "select check_solution((select id from solutions where body='build it'),false)" 'not waiting'
+yes 'accepted solution is public' 0 "select string_agg(sender||body, ',') from solutions" 'Adabuild it'
 yes 'publishes the result' 1 "select publish_progress('$A','second',true)"
 yes 'progress is public and kept' 0 "select string_agg(week||body||is_result, ',' order by week) from progress" '1firstfalse,2secondtrue'
 no  'publishes after the end' 1 "select publish_progress('$A','x')" 'not working on'
+no  'solution after the end' 0 "select send_solution('$A','x')" 'not open for answers'
 yes 'team I is free again' 1 "select take_problem('$BB')"
 yes 'person 4 asks' 4 "select ask_to_vote('Late Person','x')"
 q -c "update reviews set updated_at = now() - interval '31 days'"
 [[ $(svc "select * from stale_proofs() where expired") == *'4|t' ]] && echo 'ok   old requests are found' || { echo FAIL old; bad=1; }
 no  'voter joins a team' 3 "select join_team(1)" 'Only wizards'
+no  'voter makes a wizard' 3 "select make_wizard('$T')" 'Only reviewers'
+no  'plain wizard makes a wizard' 2 "select make_wizard('$T')" 'Only reviewers'
+yes 'reviewer makes a voter a wizard' 1 "select make_wizard('$T')"
+yes 'who can then join a team' 3 "select join_team(1)"
 yes 'wizard changes team' 2 "select join_team(3)"
 yes 'team changed' 0 "select team from people where name='Second Wizard'" 3
 q -c "insert into problems (title,body) select 'spam','x' from generate_series(1,40)" >/dev/null
 no  'flood of problems' 0 "select send_problem('C','x')" 'Too many'
+q -c "insert into solutions (problem,body) select '$BB','x' from generate_series(1,40)" >/dev/null
+no  'flood of solutions' 0 "select send_solution('$BB','x')" 'Too many'
 yes 'anyone applies' 0 "select send_application(' Ada ','ada@example.com','maths','a machine','January')"
 no  'application without a real email' 0 "select send_application('Ada','ada','maths','x','now')" 'violates check'
 no  'application without a name' 0 "select send_application(' ','a@example.com','maths','x','now')" 'violates check'

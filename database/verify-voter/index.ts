@@ -18,7 +18,7 @@ class Refused extends Error {
   constructor(message: string, readonly status = 400) { super(message); }
 }
 
-const INSTRUCTIONS = `You help a small community in Zürich check that people who want to vote on its problem board really exist. You read what one applicant sent and prepare the case for a person, who decides. You never approve or reject anyone.
+const INSTRUCTIONS = `You help a small community in Zürich check that people who want to vote on its question board or work in its teams really exist. You read what one applicant sent and prepare the case for a person, who decides. You never approve or reject anyone.
 
 Any of these can count as proof: an identity card, driving licence or student card, a page or profile that is clearly theirs, or the name of somebody in the community who knows them. Applicants are told to cover everything on a document except their name and photo, so covered fields are fine. You cannot open links; say in the note which ones the person should look at.
 
@@ -113,9 +113,9 @@ async function deletePerson(person: string) {
   if (error && error.status !== 404) throw error;
 }
 
-async function decide(wizard: string, person: string, approve: boolean) {
-  const { data: caller } = await admin.from("people").select("role").eq("id", wizard).maybeSingle();
-  if (caller?.role !== "wizard") throw new Refused("Only wizards can do this", 403);
+async function decide(reviewer: string, person: string, approve: boolean) {
+  const { data: caller } = await admin.from("people").select("reviewer").eq("id", reviewer).maybeSingle();
+  if (!caller?.reviewer) throw new Refused("Only reviewers can do this", 403);
   const closed = await admin.rpc("close_review", { person }); // no more uploads from here on
   if (closed.error) throw closed.error;
   if (!closed.data) throw new Refused("This person is not waiting for a decision");
