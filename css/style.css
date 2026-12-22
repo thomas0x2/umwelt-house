@@ -106,11 +106,14 @@ html { scroll-padding-top: 24px }
   left: max(clamp(20px, 4vw, 56px), calc((100% - 1480px) / 2));
   width: var(--size);
   height: var(--size);
-  --size: clamp(104px, 13vw, 190px); /* full size until the page scrolls */
+  --size: clamp(124px, 13vw, 190px); /* full size until the page scrolls */
   border-radius: 50%;
   transition: transform .3s ease, width .3s ease, height .3s ease;
 }
-.brand img { position: relative; display: block; width: 100%; height: 100% }
+/* The fine globe is for large sizes, the bold one with fewer lines for small sizes. */
+.brand img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; transition: opacity .2s }
+.brand-small, .scrolled .brand-large { opacity: 0 }
+.scrolled .brand-small { opacity: 1 }
 .brand::before {
   content: "";
   position: absolute;
@@ -124,5 +127,5 @@ html { scroll-padding-top: 24px }
 .scrolled .brand { --size: 46px; transform: translateY(-16px) }
 .scrolled .brand::before { opacity: 1 }
 @media (prefers-reduced-motion: reduce) {
-  .brand, .brand::before { transition: none }
+  .brand, .brand::before, .brand img { transition: none }
 }
