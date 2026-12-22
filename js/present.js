@@ -1,9 +1,18 @@
 // Presentation mode for the vision page: each section becomes one slide.
 // Start it with the Present button or the P key. A click, Space or the right
 // arrow goes on, the left arrow goes back, Escape leaves.
+//
+// The story is spread over several pages, but opening another page would end the
+// full screen. So the presentation fetches the slides of the other pages and
+// runs through all of them here. Leaving it on such a slide opens its own page.
 (() => {
   const root = document.documentElement;
-  const slides = Array.from(document.querySelectorAll('.screen'));
+  const main = document.querySelector('main');
+  const marker = document.querySelector('.where');
+  const here = main.dataset.page;
+  const pages = ['pitch.html', ...Array.from(marker.children, (link) => link.getAttribute('href'))];
+  let slides = Array.from(document.querySelectorAll('.screen'));
+  for (const slide of slides) slide.dataset.page = here;
   const start = document.getElementById('present');
   const bar = document.querySelector('.present-bar');
   const count = bar.querySelector('span');
@@ -13,6 +22,8 @@
   let step = 0; // only the tech tree has more than one
   let presenting = false;
   let idle;
+  let gathering; // the other pages, once somebody presents
+  let complete = false;
 
   const steps = () => (slides[current].id === 'tree' && window.techTree ? treeSteps.length : 1);
 
@@ -38,18 +49,76 @@
       if (steps() > 1) window.techTree.set(atStep ? 1 : 0);
     }
     if (steps() > 1) window.techTree.play(treeSteps[step]);
-    count.textContent = `${index + 1} / ${slides.length}`;
-    back.disabled = index === 0;
-    on.disabled = index === slides.length - 1 && step === steps() - 1;
-    if (changed) document.dispatchEvent(new Event('slidechange'));
+    label();
+  }
+  function label() {
+    count.textContent = complete ? `${current + 1} / ${slides.length}` : '';
+    back.disabled = complete && current === 0;
+    on.disabled = complete && current === slides.length - 1 && step === steps() - 1;
+    mark(slides[current].dataset.page);
+  }
+  // The marker at the edge says which chapter this is
+  function mark(page) {
+    marker.hidden = page === pages[0]; // the opening comes before the first chapter
+    for (const link of marker.children) {
+      if (link.getAttribute('href') === page) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+  }
+
+  // Puts the slides of the other pages before and after the ones of this page
+  async function gather() {
+    const found = await Promise.all(pages.map(async (page) => {
+      if (page === here) return null;
+      const answer = await fetch(page);
+      if (!answer.ok) throw new Error(`${page}: ${answer.status}`);
+      return new DOMParser().parseFromString(await answer.text(), 'text/html');
+    }));
+    const own = slides[0];
+    const scripts = [];
+    found.forEach((other, i) => {
+      if (!other) return;
+      for (const slide of other.querySelectorAll('.screen')) {
+        slide.dataset.page = pages[i];
+        slide.classList.add('guest');
+        slide.querySelectorAll('img[loading=lazy]').forEach((image) => { image.loading = 'eager'; });
+        if (i < pages.indexOf(here)) own.before(slide);
+        else main.append(slide);
+      }
+      for (const script of other.querySelectorAll('body script[src]')) scripts.push(script.getAttribute('src'));
+    });
+    const loaded = Array.from(document.scripts, (script) => script.getAttribute('src'));
+    await Promise.all(scripts.filter((src) => !loaded.includes(src) && !src.includes('present.js')).map((src) => new Promise((done) => {
+      const script = document.createElement('script');
+      script.src = src;
+      script.onload = script.onerror = done;
+      document.body.append(script);
+    })));
+    const slide = slides[current];
+    slides = Array.from(document.querySelectorAll('.screen'));
+    current = slides.indexOf(slide);
+    complete = true;
+    if (presenting) label();
   }
   function next() {
     if (step < steps() - 1) show(current, step + 1);
     else if (current < slides.length - 1) show(current + 1);
+    else if (!complete) gathering.then(next, () => turnPage(1));
   }
   function previous() {
     if (step > 0) show(current, step - 1);
     else if (current > 0) show(current - 1, slides[current - 1].id === 'tree' && window.techTree ? treeSteps.length - 1 : 0);
+    else if (!complete) gathering.then(previous, () => turnPage(-1));
+  }
+  // Only if the other pages could not be fetched: go there as a reader would
+  function turnPage(by) {
+    const page = pages[pages.indexOf(here) + by];
+    if (page) location.href = page;
+  }
+  function open(page) {
+    const index = slides.findIndex((slide) => slide.dataset.page === page);
+    if (index >= 0) show(index);
+    else gathering.then(() => open(page), () => { location.href = page; });
   }
 
   // The bar and the pointer disappear while nobody moves the mouse
@@ -61,13 +130,18 @@
   function enter() {
     if (presenting) return;
     const middle = innerHeight / 2;
-    const seen = Math.max(0, slides.findIndex((slide) => slide.getBoundingClientRect().bottom > middle));
+    const seen = slides.findIndex((slide) => slide.getBoundingClientRect().bottom > middle);
+    const last = slides.findLastIndex((slide) => slide.dataset.page === here);
     presenting = true;
     root.classList.add('presenting');
     bar.hidden = false;
     // Hidden pictures would otherwise only load when their slide opens
     document.querySelectorAll('img[loading=lazy]').forEach((image) => { image.loading = 'eager'; });
-    show(seen);
+    show(seen < 0 ? last : seen); // below the last slide there are only links
+    if (!complete) {
+      gathering = gather();
+      gathering.catch((error) => console.warn('Presenting this page only.', error));
+    }
     wake();
     root.requestFullscreen?.().catch(() => {}); // without full screen it still works in the window
   }
@@ -79,16 +153,21 @@
     wake();
     slides.forEach((slide) => { slide.classList.remove('shown'); slide.style.removeProperty('--u'); });
     window.techTree?.release();
-    slides[current].scrollIntoView();
-    document.dispatchEvent(new Event('slidechange'));
     if (document.fullscreenElement) document.exitFullscreen();
+    mark(here);
+    const slide = slides[current];
+    if (slide.dataset.page === here) slide.scrollIntoView();
+    else location.href = `${slide.dataset.page}#${slide.id}`;
   }
 
-  // For js/chapters.js
-  window.presentation = {
-    slide: () => (presenting ? slides[current] : null),
-    open: (slide) => show(slides.indexOf(slide)),
-  };
+  // While presenting, the marker and the outline open slides instead of pages
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('.where a, .outline a');
+    if (!link || !presenting) return;
+    event.preventDefault();
+    link.blur();
+    open(link.getAttribute('href'));
+  });
 
   start.addEventListener('click', enter);
   back.addEventListener('click', previous);
@@ -97,7 +176,7 @@
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) exit(); });
   window.addEventListener('resize', () => { if (presenting) fit(); });
   window.addEventListener('pointermove', () => { if (presenting) wake(); });
-  document.querySelector('main').addEventListener('click', (event) => {
+  main.addEventListener('click', (event) => {
     // Links, the tram and the models you can turn keep their own clicks
     if (presenting && !event.target.closest('a, button, canvas[tabindex], .dial')) next();
   });

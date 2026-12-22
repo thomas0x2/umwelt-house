@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The silo · Umwelt House: the vision</title>
+<meta name="description" content="Everyone sees a problem through their own field. Umwelt House puts those fields under one roof in Zürich.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,500;1,300&amp;family=Noto+Serif+Display:wdth,wght@62.5,200&amp;display=swap">
+<link rel="stylesheet" href="css/style.css?v=22">
+<link rel="stylesheet" href="css/pitch.css?v=26">
+</head>
+<body class="black">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <filter id="letterpress" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".44" numOctaves="3" seed="12" result="paper"/>
+      <feDisplacementMap in="SourceGraphic" in2="paper" scale="1.15" xChannelSelector="R" yChannelSelector="G" result="edge"/>
+      <feColorMatrix in="paper" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.65 0.03" result="grain"/>
+      <feComposite in="edge" in2="grain" operator="in"/>
+    </filter>
+  </defs>
+</svg>
+
+<header class="pitch-top"><a href="pitch.html"><img src="assets/logo-large.png" width="870" height="870" alt="Umwelt, back to the start"></a><button type="button" id="present" class="rule-bottom rule-link">Present</button></header>
+
+<main data-page="pitch-silo.html">
+<section id="silos" class="screen stack">
+<p class="chapter"><span class="roman">I</span>The silo</p>
+<div class="head">
+<h2>Everyone is stuck in their own field</h2>
+<div><p>An architect is an architect. A computer scientist is a computer scientist. Knowledge has been splitting into narrower fields for decades, while the problems that matter most cut across those fields.</p>
+<p>These four figures are the same person. Only the grid around them changes, and with it what they can measure.</p></div>
+</div>
+<div class="silos">
+<figure><img src="assets/body-grid-1.webp" width="846" height="846" alt="A human figure on a square grid"></figure>
+<figure><img src="assets/body-grid-2.webp" width="846" height="845" alt="The same figure on a grid that opens to one side"></figure>
+<figure><img src="assets/body-grid-3.webp" width="1166" height="681" alt="The same figure on a bent grid"></figure>
+<figure><img src="assets/body-grid-4.webp" width="846" height="846" alt="The same figure on a swelling grid"></figure>
+</div>
+</section>
+
+<section id="world" class="screen split">
+<figure id="umwelt" class="sphere">
+  <img src="assets/person-in-sphere.png" width="1720" height="1720" alt="A green figure with one hand raised, standing inside a white spiked lattice sphere">
+  <canvas hidden tabindex="0" aria-label="3D figure inside a spiked lattice sphere. Drag or use the arrow keys to rotate it." aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home"></canvas>
+</figure>
+<div class="copy">
+<h2>What can you not see from where you stand?</h2>
+<p>Every animal lives inside the slice of the world it can sense. The biologist Jakob von Uexküll called that slice its umwelt.</p>
+<p>A profession is an umwelt too. The sphere around this person is everything their field has taught them to notice. From the inside, it looks like the whole world.</p>
+</div>
+</section>
+</main>
+
+<nav class="onward" aria-label="Go on">
+<a class="rule-link rule-bottom cta" href="pitch.html">Start</a>
+<a class="rule-link rule-bottom cta next" href="pitch-integrator.html"><span><span class="roman">II</span> The integrator</span><svg class="arw" width="30" height="14" viewBox="0 0 30 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M0 7h29M23 1l6 6-6 6"></path></svg></a>
+</nav>
+
+<nav class="where" aria-label="Chapters">
+<a href="pitch-silo.html" title="The silo" aria-current="page"><span class="roman">I</span><span class="name">The silo</span></a>
+<a href="pitch-integrator.html" title="The integrator"><span class="roman">II</span><span class="name">The integrator</span></a>
+<a href="pitch-need.html" title="The need"><span class="roman">III</span><span class="name">The need</span></a>
+<a href="pitch-bet.html" title="The bet"><span class="roman">IV</span><span class="name">The bet</span></a>
+<a href="pitch-house.html" title="The house"><span class="roman">V</span><span class="name">The house</span></a>
+<a href="pitch-invitation.html" title="The invitation"><span class="roman">VI</span><span class="name">The invitation</span></a>
+</nav>
+
+<div class="present-bar" role="group" aria-label="Presentation" hidden>
+<button type="button" aria-label="Back"><svg width="30" height="14" viewBox="0 0 30 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M30 7H1M7 1L1 7l6 6"/></svg></button>
+<span></span>
+<button type="button" aria-label="Next"><svg width="30" height="14" viewBox="0 0 30 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M0 7h29M23 1l6 6-6 6"/></svg></button>
+<button type="button" aria-label="Leave the presentation"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13"/></svg></button>
+</div>
+
+<script src="js/present.js?v=5"></script>
+<script src="js/sphere.js?v=2"></script>
+</body>
+</html>

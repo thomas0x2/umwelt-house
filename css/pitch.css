@@ -31,7 +31,7 @@ body {
 .source { font-size: max(14px, calc(var(--u) * 1.1)); line-height: 1.4; color: #a9acac; text-underline-offset: 3px }
 
 /* Chapters: the outline after the opening, a line above the first section of
-   each one, and the marker at the edge that js/chapters.js keeps up to date */
+   each one, and the marker at the edge with a link to every chapter */
 .roman, .where a { font-family: 'Noto Serif Display', Didot, 'Times New Roman', serif; font-stretch: 62.5%; font-weight: 200 }
 .outline { list-style: none; margin: 0; padding: 0 }
 .outline a { display: grid; grid-template-columns: 4.5em .8fr 1.5fr; align-items: center; padding: calc(var(--u) * 1.05) 0; color: #a3a7a6; text-decoration: none; transition: color .2s }
@@ -41,6 +41,16 @@ body {
 .outline a:is(:hover, :focus-visible) { color: #eef0f0 }
 @media (hover: none) { .outline a { color: #eef0f0 } }
 .screen .chapter { position: absolute; top: calc(var(--u) * 2); left: max(var(--edge), calc((100vw - 165 * var(--u)) / 2)); display: flex; align-items: center; gap: .8em; color: #eef0f0 }
+.pitch-top { display: flex; justify-content: space-between; align-items: flex-start; padding: calc(var(--u) * 2) max(var(--edge), calc((100vw - 165 * var(--u)) / 2)) 0 }
+.pitch-top img { display: block; width: calc(var(--u) * 6); min-width: 64px; height: auto }
+/* From one chapter to the next */
+.onward { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: calc(var(--u) * 4) max(var(--edge), calc((100vw - 165 * var(--u)) / 2)); font-size: max(18px, calc(var(--u) * 1.7)) }
+.onward::before { content: ""; position: absolute; top: -2px; left: 0; width: 100%; height: 4px; background: #737875; -webkit-mask: url(../assets/rule.svg) repeat-x 0 center / 317px 4px; mask: url(../assets/rule.svg) repeat-x 0 center / 317px 4px }
+.onward a { display: inline-flex; align-items: center; gap: 14px; padding: 10px 0 8px; color: #c3c7c6 }
+.onward a:hover { color: #eef0f0 }
+.onward .next { margin-left: auto; color: #eef0f0 }
+.onward .next > span { font: 200 calc(var(--u) * 2.9)/1.1 'Noto Serif Display', Didot, 'Times New Roman', serif; font-stretch: 62.5%; text-transform: uppercase }
+.onward .next .roman { margin-right: .3em; font-weight: inherit }
 .chapter .roman { display: grid; place-items: center; width: 2.1em; aspect-ratio: 1; border: 2px solid; border-radius: 50%; font-size: 1.35em; line-height: 1; -webkit-text-stroke: .5px; filter: url(#letterpress) }
 .where { position: fixed; z-index: 9; top: 50%; right: 0; width: min(var(--edge), 56px); transform: translateY(-50%); display: flex; flex-direction: column; align-items: center }
 .where[hidden] { display: none }
@@ -122,6 +132,10 @@ body {
 .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--u) * 4) }
 .steps li { display: flex; flex-direction: column; gap: calc(var(--u) * 1) }
 
+#invite { gap: calc(var(--u) * 3.4) }
+.way-in .art { width: 100%; max-width: calc(var(--u) * 19); margin-bottom: calc(var(--u) * 1) }
+.facts a { text-underline-offset: 3px }
+
 .people { display: block; width: 100%; max-width: calc(var(--u) * 78); height: auto; margin: 0 auto }
 
 .facts { margin: 0 }
@@ -137,7 +151,7 @@ body {
 .lab-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 2) calc(var(--u) * 3.6) }
 .lab-grid svg { display: block; width: 100%; height: auto; overflow: visible }
 .lab-grid text { font: 300 15px 'IBM Plex Mono', 'Courier New', monospace; fill: #dfe2e1 }
-.lab-grid .art, .wizards { fill: none; stroke: #eef0f0; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; filter: url(#letterpress) }
+.lab-grid .art, .way-in .art, .wizards { fill: none; stroke: #eef0f0; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; filter: url(#letterpress) }
 .wizards { width: 100% }
 .test text { font: 300 23px 'IBM Plex Mono', 'Courier New', monospace; fill: #c3c7c6; stroke: none }
 .art .thin { stroke-width: 1; stroke: #b9bdbc }
@@ -174,7 +188,7 @@ body {
 .presenting .screen:has(.chapter) { padding-top: calc(var(--u) * 7) }
 .presenting .split.shown { display: grid; align-content: center }
 .presenting .cover.shown { justify-content: space-between }
-.presenting .screen::before, .presenting #present { display: none }
+.presenting .screen::before, .presenting #present, .presenting .pitch-top, .presenting .onward, .screen.guest { display: none }
 .presenting .live { height: 100vh; padding-block: 0 }
 .presenting .source { font-size: max(11px, calc(var(--u) * 1.1)) }
 @keyframes slide-in { from { opacity: 0 } }
@@ -212,7 +226,13 @@ body {
   .where a { flex-direction: row; gap: 10px; min-height: 44px }
   .where [aria-current] { padding: 0 8px }
   .where .name { writing-mode: horizontal-tb }
-  .close { padding-bottom: 108px }
+  .onward { padding-block: 32px 92px } /* the marker is below it */
+  .onward { font-size: 16px; gap: 16px }
+  .onward a { white-space: nowrap; gap: 10px }
+  .onward .next > span { font-size: 25px }
+  .onward .prev > span { font-size: 0 }
+  .onward .prev .roman { font-size: 22px }
+  .pitch-top { padding-top: 20px }
   .split .copy { order: 1 }
   .split .sphere, .split .art, .split .labs, .split .city { order: 2 }
   .art { max-height: none; width: min(100%, 460px) }
