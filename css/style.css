@@ -162,7 +162,7 @@ html { scroll-padding-top: 24px }
   container-type: inline-size;
   padding: 72px max(clamp(20px, 4vw, 56px), calc((100% - 1480px) / 2));
 }
-.collage { position: relative; height: 132cqw }
+.collage { position: relative; height: 118cqw }
 .collage img { display: block; height: auto }
 .collage > *, .collage .grids img {
   position: absolute;
@@ -174,18 +174,17 @@ html { scroll-padding-top: 24px }
 .collage .dragonfly { --x: 32; --y: 0; --w: 35 }
 .collage .nautilus { --x: 8; --y: 1; --w: 16 }
 .collage .frame { --x: 73; --y: 0; --w: 26 }
-.collage .people { --x: 32; --y: 111; --w: 64 }
+.collage .people { --x: 16; --y: 96; --w: 68 }
 .collage .loop { --x: 52; --y: 18.5; --w: 26 }
 .collage .grid-1 { --x: 0; --y: 26; --w: 22 }
 .collage .grid-2 { --x: 24.5; --y: 18; --w: 22 }
 .collage .grid-3 { --x: 52; --y: 27.5; --w: 22 }
 .collage .grid-4 { --x: 77.5; --y: 22; --w: 22 }
-.collage .rings { --x: 1; --y: 50; --w: 26 }
-.collage .jellyfish { --x: 28; --y: 46; --w: 40 }
-.collage .orbit { --x: 73; --y: 45; --w: 26 }
-.collage .pavilion { --x: 1; --y: 68; --w: 25 }
-.collage .spark { --x: 3; --y: 110; --w: 21 }
-#atom { --x: 47; --y: 71; --w: 52 }
+.collage .rings { --x: 37; --y: 77; --w: 28 }
+.collage .orbit { --x: 74; --y: 45; --w: 25.5 }
+.collage .pavilion { --x: 1; --y: 50; --w: 23 }
+.collage .spark { --x: 76; --y: 73; --w: 21 }
+#atom { --x: 25.5; --y: 45; --w: 47 }
 #atom { aspect-ratio: 8 / 5; pointer-events: none }
 #atom img, #atom canvas:not([hidden]), #floating img, #floating canvas:not([hidden]) {
   position: absolute;
@@ -196,7 +195,7 @@ html { scroll-padding-top: 24px }
 }
 @media (max-width: 640px) {
   #plates { padding-block: 56px }
-  .collage { height: 502cqw }
+  .collage { height: 434cqw }
   .collage .dragonfly { --x: 0; --y: 0; --w: 50 }
   .collage .nautilus { --x: 64; --y: 0; --w: 28 }
   .collage .loop { --x: 35; --y: 40; --w: 62 }
@@ -207,11 +206,10 @@ html { scroll-padding-top: 24px }
   .collage .grid-1 { --x: 0; --y: 127; --w: 47 }
   .collage .grid-2 { --x: 53; --y: 173; --w: 47 }
   .collage .grid-3 { --x: 0; --y: 178; --w: 47 }
-  .collage .jellyfish { --x: 10; --y: 222; --w: 80 }
-  .collage .orbit { --x: 0; --y: 208; --w: 38 }
-  .collage .pavilion { --x: 19; --y: 403; --w: 62 }
-  .collage .spark { --x: 60; --y: 285; --w: 38 }
-  #atom { --x: 0; --y: 338; --w: 100 }
+  .collage .orbit { --x: 0; --y: 209; --w: 48 }
+  .collage .pavilion { --x: 19; --y: 335; --w: 62 }
+  .collage .spark { --x: 53; --y: 224; --w: 47 }
+  #atom { --x: 0; --y: 270; --w: 100 }
 }
 
 .sphere {
