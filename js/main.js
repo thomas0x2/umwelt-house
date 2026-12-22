@@ -1,6 +1,6 @@
 // What each of the twelve notices about the tram. Music is also written into
-// index.html, house.html and pitch.html, so change it there too. The names also
-// label the numerals of the clock on these pages.
+// house.html and pitch.html, so change it there too. The names also label the
+// numerals of the clock on both pages.
 const MAJORS = [
 [
 "Mathematics",
