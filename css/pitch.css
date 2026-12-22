@@ -161,16 +161,10 @@ body {
 .contact { display: inline-flex; align-items: center; gap: 14px; padding: 10px 0 8px; font-size: max(18px, calc(var(--u) * 1.7)) }
 .split .contact { align-self: start }
 
-/* A picture of the problem board: votes, problem, and who voted */
-.board { margin: 0 }
-.board figcaption { color: #a9acac; font-size: max(13px, calc(var(--u) * 1.2)); padding-bottom: calc(var(--u) * 1) }
-.board ol { list-style: none; margin: 0; padding: 0 }
-.board li { display: flex; gap: calc(var(--u) * 2.2); padding: calc(var(--u) * 1.5) 0 }
-.board .votes { display: flex; align-items: center; align-self: start; gap: .5em; flex: 0 0 4.2em; font-size: calc(var(--u) * 1.9); line-height: 1.2 }
-.board svg { width: .75em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; filter: url(#letterpress) }
-.board strong { display: block; font: 200 calc(var(--u) * 2.4)/1.15 'Noto Serif Display', Didot, 'Times New Roman', serif; font-stretch: 62.5%; text-transform: uppercase }
-.board .names { margin-top: .4em; font-size: max(13px, calc(var(--u) * 1.2)); line-height: 1.5; color: #a9acac }
-.board .taken .votes, .board .taken strong { color: #4fd46a }
+/* The problem board as a heads-up display: assets/board-hud.webp */
+.board { margin: 0; min-width: 0 }
+.board img { display: block; width: 100%; height: auto }
+.board figcaption { margin-top: calc(var(--u) * 1.6); color: #a9acac; font-size: max(13px, calc(var(--u) * 1.2)) }
 
 /* Presentation mode, run by js/present.js: one section fills the screen.
    --u and --edge are set again on each slide, so a tall one can shrink. */
@@ -241,10 +235,6 @@ body {
   .cells { gap: 10px }
   .facts > div { gap: 12px; padding: 12px 0 }
   .split .board { order: 2 }
-  .board figcaption { padding-bottom: 10px }
-  .board li { gap: 14px; padding: 14px 0 }
-  .board .votes { font-size: 18px; flex-basis: 3.4em }
-  .board strong { font-size: 23px }
   .close #atom { width: 100% }
   .close .copy { max-width: 620px }
   .tree-view { grid-template-columns: minmax(0, 1fr); gap: 20px }
