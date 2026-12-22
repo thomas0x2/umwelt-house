@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,500;1,300&amp;family=Noto+Serif+Display:wdth,wght@62.5,200&amp;display=swap">
-<link rel="stylesheet" href="css/style.css?v=19">
+<link rel="stylesheet" href="css/style.css?v=21">
 <link rel="stylesheet" href="css/pitch.css?v=7">
 </head>
 <body class="black">
@@ -254,7 +254,17 @@
 </div>
 <figure id="zurich" class="city" aria-label="Central Zürich">
   <img src="assets/zurich.webp" loading="lazy" width="1000" height="641" alt="A relief model of central Zürich with the Limmat winding through the old town to Lake Zürich.">
-  <canvas hidden tabindex="0" aria-label="3D model of central Zürich" aria-description="Drag or use the arrow keys to turn it, plus and minus to zoom, Home to reset and Space to pause." aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Home Space"></canvas>
+  <div class="city-stage" hidden>
+    <canvas tabindex="0" aria-label="3D model of central Zürich" aria-description="Drag or use the arrow keys to turn it, plus and minus to zoom, Home to reset and Space to pause." aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Home Space"></canvas>
+    <div class="landmark" hidden>
+      <button type="button" class="landmark-name" title="Next landmark">
+        <span></span><small></small>
+      </button>
+      <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+        <path class="leader" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
 </figure>
 </section>
 
@@ -290,7 +300,7 @@
 <script src="js/present.js?v=2"></script>
 <script src="js/figure.js?v=2"></script>
 <script src="js/sphere.js?v=2"></script>
-<script src="js/zurich.js?v=2"></script>
+<script src="js/zurich.js?v=3"></script>
 <script src="js/atom.js?v=5"></script>
 </body>
 </html>

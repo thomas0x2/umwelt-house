@@ -33,6 +33,8 @@ Drag the person and sphere to rotate and tilt the scene. With keyboard focus on 
 
 ## Zürich model
 
+The green callout highlights one of ten landmarks every 6.5 seconds. Select the name to advance manually. Pausing rotation also pauses the tour. Each anchor in `js/zurich.js` gives a roof's east and north offsets from the model centre and its height above lake level, all in metres. The overlay skips points outside the current view. It redraws the selected building in green with scan lines and a soft glow. Each `parts` entry stores a starting index and index count in the building mesh. Update these ranges if the mesh is regenerated.
+
 The view spans 2.36 km across the old town and lakefront, centred at 2683320 E, 1247090 N (LV95). The site loads the model only when the location section approaches the viewport. A static render in `assets/zurich.webp` stays visible until the model loads or if WebGL 2 or gzip decompression is unavailable. Heights are exaggerated 1.95 times for clarity. The terrain is interpolated from building bases and water levels.
 
 The building mesh comes from [Stadt Zürich, Bauten – Dachmodell](https://data.stadt-zuerich.ch/dataset/geo_bauten___dachmodell) (LoD2 CityGML). The road, park and water surfaces come from [Kanton Zürich, AV MOpublic Bodenbedeckung](https://data.stadt-zuerich.ch/dataset/ktzh_av_mopublic__bodenbedeckung__ogd_). Both data sets are CC0.

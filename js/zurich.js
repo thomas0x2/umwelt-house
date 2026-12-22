@@ -3,8 +3,67 @@
   const city = document.getElementById('zurich');
   const canvas = city.querySelector('canvas');
   const poster = city.querySelector('img');
+  const stage = city.querySelector('.city-stage');
   const radius = 1180;
   const grid = 257;
+  const elevationScale = 1.95;
+  const dwell = 6500;
+
+  // Roof anchors in local metres. Each [first index, count] selects a complete
+  // structure in assets/zurich.js, including separate station platform canopies.
+  const landmarks = [
+    {name: 'ETH Zürich', point: [464.25, 789.25, 91.5], parts: [[1846866, 12351]]},
+    {name: 'UZH', point: [481.75, 604.5, 101], parts: [[1865826, 14205]]},
+    {name: 'Zürich HB', point: [-144.75, 967.75, 27.5], parts: [[1914096, 9579], [1892646, 4944]]},
+    {name: 'Bellevue', point: [255.25, -252, 8.75], parts: [[490863, 840]]},
+    {name: 'Bahnhof Stadelhofen', detail: 'Santiago Calatrava', point: [507.5, -305.75, 19.5],
+      parts: [[1438866, 654], [714522, 1461]]},
+    {name: 'Fraumünster', point: [-26.5, 46.5, 78.75], parts: [[1176333, 1719]]},
+    {name: 'Paradeplatz', point: [-207.75, 35.25, 7.25], parts: [[632310, 1308]]},
+    {name: 'Kunsthaus Zürich', point: [469.75, 87.5, 41.5], parts: [[1570050, 2238]]},
+    {name: 'Opernhaus Zürich', point: [388.75, -499.75, 33.75], parts: [[1753662, 3546]]},
+    {name: 'Schauspielhaus Zürich', point: [601.25, 75.75, 39.5], parts: [[117063, 1095]]}
+  ];
+
+  function landmarkOverlay() {
+    const hud = stage.querySelector('.landmark');
+    const label = hud.querySelector('button');
+    const leader = hud.querySelector('.leader');
+    let active;
+    return (view, cosYaw, sinYaw, cosTilt, sinTilt, scale) => {
+      const width = canvas.clientWidth, height = canvas.clientHeight;
+      const top = canvas.offsetTop;
+      const px = scale * width / 2;
+      // Use exactly the same camera as the mesh. Skip cropped landmarks on zoom.
+      for (let i = 0; i < landmarks.length; i++) {
+        const index = (view.index+i) % landmarks.length;
+        const place = landmarks[index];
+        const [east,north,z] = place.point;
+        const x = width/2 + px*(east*cosYaw - north*sinYaw);
+        const y = top + height/2 - px*((east*sinYaw + north*cosYaw)*sinTilt + z*elevationScale*cosTilt);
+        if (x < 9 || x > width-9 || y < top+5 || y > top+height-9) continue;
+
+        if (active !== place) {
+          active = place;
+          view.index = index;
+          label.querySelector('span').textContent = place.name;
+          label.querySelector('small').textContent = place.detail || '';
+          label.setAttribute('aria-label', [place.name,place.detail,'Show next landmark'].filter(Boolean).join('. '));
+        }
+        if (hud.hidden) hud.hidden = false;
+        // Keep the label fixed and bend the leader 45° towards the roof.
+        const baseline = label.offsetHeight;
+        const end = label.offsetLeft + label.offsetWidth;
+        const limit = Math.min(60, y-baseline-5);
+        const elbow = Math.max(x-limit, Math.min(x+limit, end));
+        const knee = baseline + Math.abs(x-elbow);
+        leader.setAttribute('d',`M3 ${baseline}H${Math.max(end,elbow)}M${elbow} ${baseline}L${x} ${knee}V${y}`);
+        hud.style.opacity = view.fade;
+        return place;
+      }
+      hud.hidden = true;
+    };
+  }
 
   // The data script also works when index.html is opened from the filesystem.
   async function loadModel() {
@@ -64,22 +123,35 @@
     layout(location=0) in vec3 position;
     uniform vec4 rotation;
     uniform vec2 scale;
+    uniform highp int layer;
+    uniform vec2 pixel;
     out vec3 point;
     void main() {
       point = position * 0.25;
       vec2 p = mat2(rotation.x, rotation.y, -rotation.y, rotation.x) * point.xy;
-      float z = point.z * 1.95;
+      float z = point.z * ${elevationScale};
       gl_Position = vec4(vec2(p.x, p.y*rotation.w + z*rotation.z)*scale,
                          (p.y*rotation.z - z*rotation.w)/2000., 1.);
+      if (layer == 4) {
+        // Offset copies of the silhouette behind the building for a soft edge.
+        float angle = float(gl_InstanceID) * 1.04719755;
+        float spread = gl_InstanceID < 6 ? 1. : 2.25;
+        gl_Position.xy += vec2(cos(angle), sin(angle)) * pixel * spread;
+        gl_Position.z = .96 + .01 * spread;
+      }
     }`;
 
   const fragment = `#version 300 es
     precision highp float;
     in vec3 point;
-    uniform int layer;
+    uniform highp int layer;
     uniform sampler2D land;
     out vec4 color;
     void main() {
+      if (layer == 4) {
+        color = vec4(.04, 1., .01, 1.);
+        return;
+      }
       vec3 normal = normalize(cross(dFdx(point),dFdy(point)));
       vec2 uv = point.xy / 2360. + 0.5;
       float surface = texture(land, uv).r;
@@ -97,6 +169,12 @@
         ink = mix(.32,.64,roof) + max(0.,light)*.43;
       }
       color = vec4(vec3(ink + grain*.07),1.);
+      if (layer == 3) {
+        // Bright phosphor on lit roofs, deeper green on the facades.
+        float scan = cos(gl_FragCoord.y * 1.5707963);
+        vec3 green = mix(vec3(.015,.68,.07), vec3(.44,1.14,.16), smoothstep(.3,1.05,ink));
+        color.rgb = green * (1. + scan*.16 + grain*.14);
+      }
     }`;
 
   function renderer(gl, model) {
@@ -117,6 +195,7 @@
     gl.enable(gl.DEPTH_TEST);
     const rotation = gl.getUniformLocation(program, 'rotation');
     const scale = gl.getUniformLocation(program, 'scale');
+    const pixel = gl.getUniformLocation(program, 'pixel');
     const layer = gl.getUniformLocation(program, 'layer');
 
     // Decode the survey's land-cover classes before mipmapping the streets and water.
@@ -137,28 +216,44 @@
       return (id, start = 0, count = indices.length - start) => {
         gl.uniform1i(layer, id);
         gl.bindVertexArray(vao);
-        gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, start * 4);
+        if (id === 4) gl.drawElementsInstanced(gl.TRIANGLES, count, gl.UNSIGNED_INT, start * 4, 12);
+        else gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, start * 4);
       };
     }
     const ground = terrain(model.heights);
     const drawGround = mesh(ground);
     const drawBuildings = mesh(model);
-    return ({yaw, tilt, zoom}) => {
+    const overlay = landmarkOverlay();
+    return view => {
+      const {yaw, tilt, zoom} = view;
+      const c = Math.cos(yaw), s = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.uniform4f(rotation, Math.cos(yaw), Math.sin(yaw), Math.cos(tilt), Math.sin(tilt));
+      gl.uniform4f(rotation, c, s, ct, st);
       // Keep the far edge in view as the camera tilts overhead.
-      const fit = Math.min(.955, canvas.height / canvas.width / (Math.sin(tilt) + .15 * Math.cos(tilt)));
+      const fit = Math.min(.955, canvas.height / canvas.width / (st + .15 * ct));
       const size = fit * zoom / radius;
       gl.uniform2f(scale, size, size * canvas.width / canvas.height);
       drawGround(0, 0, ground.topCount);
       drawGround(1, ground.topCount);
       drawBuildings(2);
+      const place = overlay(view, c, s, ct, st, size);
+      if (!place || !view.fade) return;
+      // Draw the selected structure as a HUD layer, even behind taller neighbours.
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
+      gl.blendColor(0, 0, 0, view.fade);
+      for (const [first, count] of place.parts) drawBuildings(3, first, count);
+      gl.uniform2f(pixel, 2/canvas.clientWidth, 2/canvas.clientHeight);
+      gl.blendColor(0, 0, 0, .28 * view.fade);
+      for (const [first, count] of place.parts) drawBuildings(4, first, count);
+      gl.disable(gl.BLEND);
     };
   }
 
   function controls(draw) {
-    const start = {yaw: .42, tilt: .53, zoom: 1};
+    const start = {yaw: .42, tilt: .53, zoom: 1, index: 0, elapsed: 500, fade: 1};
     const view = {...start};
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const speed = 2 * Math.PI / 120000; // One turn in two minutes.
@@ -166,13 +261,14 @@
     let visible = false, rotating = !motion.matches, lastTime = null;
 
     function schedule() {
-      if (frame == null && visible && !document.hidden && !canvas.hidden) {
+      if (frame == null && visible && !document.hidden && !stage.hidden) {
         frame = requestAnimationFrame(render);
       }
     }
     function render(time) {
       frame = null;
-      if (!visible || document.hidden || canvas.hidden) return;
+      if (!visible || document.hidden || stage.hidden) return;
+      view.fade = 1;
       if (rotating && !drag && !resumeTimer) {
         schedule();
         // Cap automatic redraws at about 30 fps. Dragging stays at display speed.
@@ -180,6 +276,12 @@
           const elapsed = time - lastTime;
           if (elapsed < 32) return;
           view.yaw += speed * Math.min(elapsed, 100);
+          view.elapsed += elapsed;
+          if (view.elapsed >= dwell) {
+            view.index = (view.index+1) % landmarks.length;
+            view.elapsed %= dwell;
+          }
+          if (!motion.matches) view.fade = Math.min(1, view.elapsed/500, (dwell-view.elapsed)/500);
         }
         lastTime = time;
       }
@@ -191,12 +293,14 @@
     }
     function setRotation(on) {
       rotating = on;
+      view.elapsed = 500;
       clearTimeout(resumeTimer);
       resumeTimer = null;
       restartClock();
     }
     function pauseAfterInput() {
       if (!rotating) return;
+      view.elapsed = 500;
       clearTimeout(resumeTimer);
       resumeTimer = setTimeout(() => {
         resumeTimer = null;
@@ -228,6 +332,11 @@
       if (name === 'out') view.zoom /= 1.35;
       update();
     }
+    stage.querySelector('.landmark-name').addEventListener('click', () => {
+      view.index = (view.index+1) % landmarks.length;
+      view.elapsed = 500;
+      restartClock();
+    });
     canvas.addEventListener('pointerdown', e => {
       if (!e.isPrimary || e.button !== 0) return;
       canvas.setPointerCapture(e.pointerId);
@@ -268,7 +377,7 @@
     let draw = renderer(gl, model);
     function showInteractive(active) {
       poster.hidden = active;
-      canvas.hidden = !active;
+      stage.hidden = !active;
     }
     const action = controls(view => draw(view));
     showInteractive(true);
@@ -289,7 +398,7 @@
     observer.disconnect();
     init().catch(error => {
       poster.hidden = false;
-      canvas.hidden = true;
+      stage.hidden = true;
       console.warn('Unable to show Zürich', error);
     });
   }, {rootMargin: '650px'});
