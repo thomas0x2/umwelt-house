@@ -6,7 +6,7 @@ a{color:#eef0f0}a:hover{color:#4fd46a}
 .cta:hover .arw,.cta:focus-visible .arw{transform:translateX(10px)}
 @media (prefers-reduced-motion:reduce){
 .cta,.arw{transition:none}}
-a:focus-visible,button:focus-visible,#dragonfly:focus-visible{outline:2px solid #4fd46a;outline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid #4fd46a;outline-offset:3px}
 .black{background:#0c0c0c url(../assets/texture.jpg) 0 0/700px 700px}
 .hero-img{position:absolute;left:0;top:36px;width:100%;height:100%;object-fit:cover;object-position:35% 20%;-webkit-mask-image:linear-gradient(transparent,#000 70px,#000 90%,transparent);mask-image:linear-gradient(transparent,#000 70px,#000 90%,transparent)}
 .major:hover{color:#4fd46a!important}
@@ -157,7 +157,7 @@ html { scroll-padding-top: 24px }
   width: calc(var(--w) * 1cqw);
 }
 .collage .grids { position: static }
-#dragonfly { --x: 32; --y: 0; --w: 35 }
+.collage .dragonfly { --x: 32; --y: 0; --w: 35 }
 .collage .nautilus { --x: 8; --y: 1; --w: 16 }
 .collage .frame { --x: 73; --y: 0; --w: 26 }
 .collage .people { --x: 20; --y: 161; --w: 60 }
@@ -176,22 +176,6 @@ html { scroll-padding-top: 24px }
 .collage .pavilion { --x: 1; --y: 92.5; --w: 26 }
 .collage .spark { --x: 4; --y: 137; --w: 21 }
 #floating { --x: 27; --y: 105; --w: 45 }
-#dragonfly {
-  aspect-ratio: 1224 / 1204;
-  -webkit-tap-highlight-color: transparent;
-}
-/* the wings swing out past the drawing; js/dragonfly.js has the same measures */
-#dragonfly canvas:not([hidden]) {
-  position: absolute;
-  left: -3.268%;
-  top: -11.628%;
-  display: block;
-  width: 106.536%;
-  height: 111.628%;
-  pointer-events: none;
-}
-#dragonfly img { width: 100% }
-#dragonfly.live img { visibility: hidden }
 #floating { aspect-ratio: 172 / 210; pointer-events: none }
 #floating img, #floating canvas:not([hidden]) {
   position: absolute;
@@ -203,7 +187,7 @@ html { scroll-padding-top: 24px }
 @media (max-width: 640px) {
   #plates { padding-block: 56px }
   .collage { height: 707cqw }
-  #dragonfly { --x: 0; --y: 0; --w: 50 }
+  .collage .dragonfly { --x: 0; --y: 0; --w: 50 }
   .collage .nautilus { --x: 64; --y: 0; --w: 28 }
   .collage .loop { --x: 35; --y: 40; --w: 62 }
   .collage .people { --x: 0; --y: 58; --w: 100 }
