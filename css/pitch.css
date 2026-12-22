@@ -164,7 +164,6 @@ body {
 /* The problem board as a heads-up display: assets/board-hud.webp */
 .board { margin: 0; min-width: 0 }
 .board img { display: block; width: 100%; height: auto }
-.board figcaption { margin-top: calc(var(--u) * 1.6); color: #a9acac; font-size: max(13px, calc(var(--u) * 1.2)) }
 
 /* Presentation mode, run by js/present.js: one section fills the screen.
    --u and --edge are set again on each slide, so a tall one can shrink. */
