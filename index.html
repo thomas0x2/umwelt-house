@@ -48,7 +48,15 @@
 <li class="rule-top rule-bottom" style="padding: 14px 0">You finish things: code, paintings, proofs, films, furniture.</li>
 </ul>
 </div>
-<div style="flex: 1.15 1 420px; min-width: 0"><img src="assets/person-in-sphere.png" alt="A green figure with one hand raised, standing inside a white spiked lattice sphere" style="display: block; width: 100%; max-width: 740px; margin: 0 auto"><p style="margin: 0; text-wrap: balance; font-size: 17px; line-height: 1.35; color: #c3c7c6; text-align: center">Fig. 1. A person inside their own world.</p></div>
+<figure id="umwelt" class="sphere">
+  <img src="assets/person-in-sphere.png" width="1720" height="1720" alt="A green figure with one hand raised, standing inside a white spiked lattice sphere">
+  <canvas hidden tabindex="0" aria-label="3D figure inside a spiked lattice sphere" aria-describedby="sphere-help" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home"></canvas>
+  <figcaption>Fig. 1. A person inside their own world.</figcaption>
+  <div class="sphere-tools" hidden>
+    <span id="sphere-help">Drag to rotate</span>
+    <button type="button" title="Reset view" aria-label="Reset figure view"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8.2 8.2 0 1 1 .8 6M4 3v7h7"/></svg></button>
+  </div>
+</figure>
 </section>
 
 <section id="majors" class="rule-top" style="padding: 64px max(clamp(20px, 4vw, 56px), calc((100% - 1480px) / 2)) 72px; display: flex; flex-direction: column; gap: 32px">
@@ -197,6 +205,7 @@ Philosophy</p></div></div>
 <footer class="rule-top" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 40px; padding: 24px max(clamp(20px, 4vw, 56px), calc((100% - 1480px) / 2)); font-size: 17px; color: #c3c7c6"><span>Umwelt House, Zürich</span><a class="rule-bottom rule-link" href="#top" style="padding: 10px 0">Back to top</a></footer>
 </div>
 <script src="js/main.js"></script>
+<script src="js/sphere.js"></script>
 <script src="js/zurich.js"></script>
 </body>
 </html>
