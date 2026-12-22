@@ -148,7 +148,7 @@ html { scroll-padding-top: 24px }
   container-type: inline-size;
   padding: 72px max(clamp(20px, 4vw, 56px), calc((100% - 1480px) / 2));
 }
-.collage { position: relative; height: 58cqw }
+.collage { position: relative; height: 65cqw }
 .collage img { display: block; height: auto }
 .collage > *, .collage .grids img {
   position: absolute;
@@ -160,13 +160,13 @@ html { scroll-padding-top: 24px }
 #dragonfly { --x: 32; --y: 0; --w: 35 }
 .collage .nautilus { --x: 8; --y: 1; --w: 16 }
 .collage .frame { --x: 73; --y: 0; --w: 26 }
-.collage .people { --x: 24; --y: 23; --w: 23 }
+.collage .people { --x: 34; --y: 45.5; --w: 58 }
 .collage .loop { --x: 52; --y: 18.5; --w: 26 }
-.collage .grid-1 { --x: 0; --y: 28; --w: 22 }
-.collage .grid-2 { --x: 24.5; --y: 34.5; --w: 22 }
+.collage .grid-1 { --x: 0; --y: 26; --w: 22 }
+.collage .grid-2 { --x: 24.5; --y: 18; --w: 22 }
 .collage .grid-3 { --x: 52; --y: 27.5; --w: 22 }
-.collage .grid-4 { --x: 77.5; --y: 26; --w: 22 }
-.collage .rings { --x: 49; --y: 42.5; --w: 26 }
+.collage .grid-4 { --x: 77.5; --y: 22; --w: 22 }
+.collage .rings { --x: 1; --y: 50; --w: 26 }
 #dragonfly {
   aspect-ratio: 1224 / 1204;
   -webkit-tap-highlight-color: transparent;
@@ -185,17 +185,17 @@ html { scroll-padding-top: 24px }
 #dragonfly.live img { visibility: hidden }
 @media (max-width: 640px) {
   #plates { padding-block: 56px }
-  .collage { height: 188cqw }
+  .collage { height: 220cqw }
   #dragonfly { --x: 0; --y: 0; --w: 50 }
   .collage .nautilus { --x: 64; --y: 0; --w: 28 }
   .collage .loop { --x: 35; --y: 40; --w: 62 }
-  .collage .people { --x: 0; --y: 58; --w: 52 }
-  .collage .frame { --x: 57; --y: 59; --w: 43 }
-  .collage .rings { --x: 0; --y: 78; --w: 50 }
-  .collage .grid-4 { --x: 53; --y: 88; --w: 47 }
-  .collage .grid-1 { --x: 0; --y: 112; --w: 47 }
-  .collage .grid-2 { --x: 53; --y: 138; --w: 47 }
-  .collage .grid-3 { --x: 0; --y: 161; --w: 47 }
+  .collage .people { --x: 0; --y: 58; --w: 100 }
+  .collage .frame { --x: 57; --y: 94; --w: 43 }
+  .collage .rings { --x: 0; --y: 94; --w: 50 }
+  .collage .grid-4 { --x: 53; --y: 123; --w: 47 }
+  .collage .grid-1 { --x: 0; --y: 127; --w: 47 }
+  .collage .grid-2 { --x: 53; --y: 173; --w: 47 }
+  .collage .grid-3 { --x: 0; --y: 178; --w: 47 }
 }
 
 .sphere {
