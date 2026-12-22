@@ -67,6 +67,8 @@ nav a { padding: 10px 0 }
 
 .pair { display: flex; flex-wrap: wrap; align-items: center; gap: 32px 72px }
 .pair > * { flex: 1 1 400px; min-width: 0 }
+/* Side by side, the twelve stand to the left; stacked, the words come first. */
+@media (min-width: 950px) { #join .count { order: -1 } }
 .copy { display: flex; flex-direction: column; align-items: flex-start; gap: 24px }
 .copy p { max-width: 560px; color: #c3c7c6 }
 
