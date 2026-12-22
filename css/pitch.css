@@ -34,10 +34,12 @@ body {
    each one, and the marker at the edge that js/chapters.js keeps up to date */
 .roman, .where a { font-family: 'Noto Serif Display', Didot, 'Times New Roman', serif; font-stretch: 62.5%; font-weight: 200 }
 .outline { list-style: none; margin: 0; padding: 0 }
-.outline a { display: grid; grid-template-columns: 4.5em .8fr 1.5fr; align-items: center; padding: calc(var(--u) * 1.05) 0; color: #c3c7c6; text-decoration: none }
-.outline .roman { font-size: calc(var(--u) * 2.9); line-height: 1; color: #4fd46a }
-.outline strong { color: #eef0f0; font: 200 calc(var(--u) * 2.9)/1.1 'Noto Serif Display', Didot, 'Times New Roman', serif; font-stretch: 62.5%; text-transform: uppercase }
-.outline a:hover strong { color: #4fd46a }
+.outline a { display: grid; grid-template-columns: 4.5em .8fr 1.5fr; align-items: center; padding: calc(var(--u) * 1.05) 0; color: #a3a7a6; text-decoration: none; transition: color .2s }
+.outline .roman { font-size: calc(var(--u) * 2.9); line-height: 1 }
+.outline .roman::after { content: "." }
+.outline strong { font: 200 calc(var(--u) * 2.9)/1.1 'Noto Serif Display', Didot, 'Times New Roman', serif; font-stretch: 62.5%; text-transform: uppercase }
+.outline a:is(:hover, :focus-visible) { color: #eef0f0 }
+@media (hover: none) { .outline a { color: #eef0f0 } }
 .screen .chapter { position: absolute; top: calc(var(--u) * 2); left: max(var(--edge), calc((100vw - 165 * var(--u)) / 2)); display: flex; align-items: center; gap: .8em; color: #eef0f0 }
 .chapter .roman { display: grid; place-items: center; width: 2.1em; aspect-ratio: 1; border: 2px solid; border-radius: 50%; font-size: 1.35em; line-height: 1; -webkit-text-stroke: .5px; filter: url(#letterpress) }
 .where { position: fixed; z-index: 9; top: 50%; right: 0; width: min(var(--edge), 56px); transform: translateY(-50%); display: flex; flex-direction: column; align-items: center }
