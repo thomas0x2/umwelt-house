@@ -148,7 +148,7 @@ html { scroll-padding-top: 24px }
   container-type: inline-size;
   padding: 72px max(clamp(20px, 4vw, 56px), calc((100% - 1480px) / 2));
 }
-.collage { position: relative; height: 65cqw }
+.collage { position: relative; height: 135cqw }
 .collage img { display: block; height: auto }
 .collage > *, .collage .grids img {
   position: absolute;
@@ -160,13 +160,20 @@ html { scroll-padding-top: 24px }
 #dragonfly { --x: 32; --y: 0; --w: 35 }
 .collage .nautilus { --x: 8; --y: 1; --w: 16 }
 .collage .frame { --x: 73; --y: 0; --w: 26 }
-.collage .people { --x: 34; --y: 45.5; --w: 58 }
+.collage .people { --x: 41; --y: 113; --w: 58 }
 .collage .loop { --x: 52; --y: 18.5; --w: 26 }
 .collage .grid-1 { --x: 0; --y: 26; --w: 22 }
 .collage .grid-2 { --x: 24.5; --y: 18; --w: 22 }
 .collage .grid-3 { --x: 52; --y: 27.5; --w: 22 }
 .collage .grid-4 { --x: 77.5; --y: 22; --w: 22 }
 .collage .rings { --x: 1; --y: 50; --w: 26 }
+.collage .jellyfish { --x: 30; --y: 46; --w: 40 }
+.collage .lichen { --x: 29.5; --y: 44.5; --w: 13 }
+.collage .orbit { --x: 73; --y: 45; --w: 26 }
+.collage .graph { --x: 62; --y: 72.5; --w: 38 }
+.collage .crab { --x: 3; --y: 67; --w: 22 }
+.collage .band { --x: 0; --y: 93; --w: 27 }
+.collage .spark { --x: 17; --y: 111; --w: 22 }
 #dragonfly {
   aspect-ratio: 1224 / 1204;
   -webkit-tap-highlight-color: transparent;
@@ -185,7 +192,7 @@ html { scroll-padding-top: 24px }
 #dragonfly.live img { visibility: hidden }
 @media (max-width: 640px) {
   #plates { padding-block: 56px }
-  .collage { height: 220cqw }
+  .collage { height: 536cqw }
   #dragonfly { --x: 0; --y: 0; --w: 50 }
   .collage .nautilus { --x: 64; --y: 0; --w: 28 }
   .collage .loop { --x: 35; --y: 40; --w: 62 }
@@ -196,6 +203,13 @@ html { scroll-padding-top: 24px }
   .collage .grid-1 { --x: 0; --y: 127; --w: 47 }
   .collage .grid-2 { --x: 53; --y: 173; --w: 47 }
   .collage .grid-3 { --x: 0; --y: 178; --w: 47 }
+  .collage .lichen { --x: 2; --y: 209; --w: 30 }
+  .collage .jellyfish { --x: 10; --y: 222; --w: 80 }
+  .collage .crab { --x: 62; --y: 285; --w: 38 }
+  .collage .graph { --x: 0; --y: 341; --w: 100 }
+  .collage .orbit { --x: 0; --y: 446; --w: 52 }
+  .collage .spark { --x: 54; --y: 444; --w: 46 }
+  .collage .band { --x: 42; --y: 496; --w: 58 }
 }
 
 .sphere {
