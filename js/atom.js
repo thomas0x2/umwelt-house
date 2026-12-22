@@ -76,18 +76,34 @@
         float y = p.y * C + front * S;
         float gap = front - second;
         float crease = exp(-gap * 42.) + .35 * exp(-gap * 13.);
-        vec3 green = vec3(.2, .56, .11), deep = vec3(.04, .14, .026), pale = vec3(.8, .97, .7);
+        vec3 green = vec3(.2, .56, .11), deep = vec3(.045, .16, .03), pale = vec3(.8, .97, .7);
 
         // Below the plane: a translucent cell with its nuclei showing through.
-        float light = smoothstep(-.8, .95, n.x * .75 + n.y * .1 + p.x * .75);
-        vec3 solid = mix(deep, green, light * light * .95 + .04);
+// Light falls from the upper right. Each cell has a dark side, and shades its neighbours.
+        vec3 sun = normalize(vec3(.86, .3, .34)), at = vec3(p, front);
+        float shade = 1.;
+        for (int i = 0; i < ${COUNT}; i++) {
+          if (i == hit) continue;
+          vec3 to = cell[i].xyz - at;
+          float along = dot(to, sun), miss = length(to - sun * along), r = cell[i].w;
+          shade *= 1. - .5 * smoothstep(r * 1.05, r * .6, miss) * smoothstep(.12, .55, along);
+        }
+        float light = smoothstep(-.15, .95, dot(n, sun)) * shade;
+        light *= mix(.45, 1., smoothstep(-1.1, .1, p.x));
+        vec3 solid = mix(deep, green * .92, light);
         vec2 q = p - cell[hit].xy;
         float r = cell[hit].w, e = 1.2 * 2000. / size.x / 420.;
-        float discs = smoothstep(e, -e, length(q - nucleus[hit].xy) - r * .46)
-                    + smoothstep(e, -e, length(q - nucleus[hit].zw) - r * .40);
-        solid += green * discs * .2 * (.6 + light * .7);
-        solid += pale * pow(1. - n.z, 7.) * smoothstep(-.1, .8, n.x) * .55;
-        solid = mix(solid, pale, clamp(crease * smoothstep(-1.1, .3, p.x), 0., 1.) * .95);
+        for (int k = 0; k < 2; k++) { // the nuclei have a lit and a dark side too
+          vec2 to = q - (k == 0 ? nucleus[hit].xy : nucleus[hit].zw);
+          float size = r * (k == 0 ? .46 : .4);
+          float side = smoothstep(-.5, .7, dot(to / size, vec2(.94, .34)));
+          solid += green * smoothstep(e, -e, length(to) - size) * mix(.2, .46, side) * mix(.75, 1., light);
+        }
+        // Light passing through collects in a crescent at the lower right rim.
+        float bow = smoothstep(.965, .985, length(q / r - vec2(-.13, .17)));
+        solid += green * bow * .5 * smoothstep(-.1, .5, n.x) * smoothstep(.15, -.35, n.y);
+        solid += pale * pow(1. - n.z, 7.) * smoothstep(-.1, .8, n.x) * .3;
+        solid = mix(solid, pale, clamp(crease * smoothstep(-1.1, .3, p.x), 0., 1.) * mix(.35, .95, smoothstep(0., .45, max(light, n.x + .2))));
 
         // Above it: thin horizontal slices, wider where the surface is flat.
         float steps = 14.5, z = max(n.z, .04);
@@ -249,7 +265,7 @@
 
     const cellData = new Float32Array(COUNT * 4), nucleusData = new Float32Array(COUNT * 4);
     cells.forEach((cell, i) => {
-      const split = cell.r * (0.2 + 0.16 * Math.sin(cell.phase));
+      const split = cell.r * (0.3 + 0.1 * Math.sin(cell.phase));
       const x = Math.cos(cell.phase) * split, y = Math.sin(cell.phase) * split;
       cellData.set([cell.x, cell.y, cell.z, cell.r], i * 4);
       nucleusData.set([x, y, -x, -y], i * 4);

@@ -102,10 +102,11 @@ html { scroll-padding-top: 24px }
   z-index: 10;
   top: 34px;
   left: max(clamp(20px, 4vw, 56px), calc((100% - 1480px) / 2));
-  width: 54px;
-  height: 54px;
+  width: var(--size);
+  height: var(--size);
+  --size: clamp(104px, 13vw, 190px); /* full size until the page scrolls */
   border-radius: 50%;
-  transition: transform .25s ease-out;
+  transition: transform .3s ease, width .3s ease, height .3s ease;
 }
 .brand img { position: relative; display: block; width: 100%; height: 100% }
 .brand::before {
@@ -118,7 +119,7 @@ html { scroll-padding-top: 24px }
   opacity: 0;
   transition: opacity .25s;
 }
-.scrolled .brand { transform: translateY(-20px) scale(.86) }
+.scrolled .brand { --size: 46px; transform: translateY(-16px) }
 .scrolled .brand::before { opacity: 1 }
 @media (prefers-reduced-motion: reduce) {
   .brand, .brand::before { transition: none }
