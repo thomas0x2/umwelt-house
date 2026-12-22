@@ -26,6 +26,8 @@ Then go to http://localhost:8000.
 - `js/zurich.js` renders the central Zürich model using WebGL 2. It rotates once every two minutes while visible and starts paused if reduced motion is enabled. Drag horizontally to rotate, drag vertically to tilt, or focus the model and use the arrow keys. Use + and − to zoom, Home to reset and Space to pause or resume. Automatic rotation resumes three seconds after manual adjustments unless paused.
 - `assets/` contains the images, the ink texture for dividers and the compressed city model.
 
+Every page has `og:` tags in its head for the preview in chats and on social media. They repeat the page's title and description, so change both together. The picture is `assets/preview-dark.jpg`. Apps keep old previews, so give a changed picture a new file name.
+
 ## Figure 1
 
 Drag the person and sphere to rotate and tilt the scene. With keyboard focus on the model, use the arrow keys to rotate and Home to restore the opening view. The original illustration stays visible while the geometry loads and on browsers without WebGL 2 or gzip decompression.
