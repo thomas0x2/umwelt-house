@@ -70,13 +70,13 @@
         } else second = max(second, d);
       }
 
-      vec3 back = vec3(.034 * smoothstep(100., 1300., px.x)) + vec3(.05, .16, .03) * exp(-max(glow, 0.) * 7.) * .3;
+      vec3 back = vec3(.034 * smoothstep(100., 1300., px.x)) + vec3(.037, .12, .022) * exp(-max(glow, 0.) * 7.) * .3;
       vec3 c = back;
       if (hit >= 0) {
         float y = p.y * C + front * S;
         float gap = front - second;
         float crease = exp(-gap * 42.) + .35 * exp(-gap * 13.);
-        vec3 green = vec3(.29, .76, .16), deep = vec3(.055, .19, .035), pale = vec3(.8, .97, .7);
+        vec3 green = vec3(.2, .56, .11), deep = vec3(.04, .14, .026), pale = vec3(.8, .97, .7);
 
         // Below the plane: a translucent cell with its nuclei showing through.
         float light = smoothstep(-.8, .95, n.x * .75 + n.y * .1 + p.x * .75);
@@ -94,12 +94,12 @@
         float slope = length(vec2(n.x / z * S, C - n.y / z * S)) * steps * 2000. / size.x / 420.;
         float f = fract(y * steps - time * 2.6), w = .27; // the rings run upwards
         float line = clamp((w * .5 - abs(f - .5)) / slope + .5, 0., 1.) * min(1., w / slope + .35);
-        vec3 sliced = vec3(.022, .062, .016) + vec3(.5, .82, .38) * line * mix(.6, 1., smoothstep(-.7, .5, p.x));
+        vec3 sliced = vec3(.022, .062, .016) + vec3(.37, .65, .28) * line * mix(.6, 1., smoothstep(-.7, .5, p.x));
         sliced += vec3(.25, .45, .18) * crease * .6;
 
         float above = smoothstep(-.006, .006, y - plane);
         c = mix(solid, sliced, above);
-        c += vec3(.55, .9, .4) * exp(-abs(y - plane) * 95.) * .45;
+        c += vec3(.42, .72, .3) * exp(-abs(y - plane) * 95.) * .45;
         c = mix(back, c, clamp(-glow * 420. * size.x / 2000. + .3, 0., 1.));
       }
 
@@ -169,11 +169,11 @@
       float lines = size.y / thick;
       float line = floor(uv.y * lines), within = fract(uv.y * lines) - .5;
 
-      // Bad sync: a constant tremble, and a short tear every few seconds.
+      // Bad sync: a constant tremble, and a short tear a few times a minute at most.
       float beat = floor(time * 24.);
       float shift = (hash(line * 1.3 + beat) - .5) * .0011 + sin(line * .07 + time * 5.) * .0005;
-      float spell = floor(time / 3.2), into = time - spell * 3.2;
-      float burst = step(into, .28) * step(.3, hash(spell + 4.));
+      float spell = floor(time / 14.), into = time - spell * 14.;
+      float burst = step(into, .28) * step(.5, spell) * step(.3, hash(spell + 4.));
       float torn = step(.62, hash(floor(line / 9.) + beat * 3.1));
       shift += burst * torn * (hash(floor(line / 9.) * 5.7 + beat) - .5) * .07;
       vec2 at = vec2(uv.x + shift, (line + .5) / lines);
