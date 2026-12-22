@@ -134,7 +134,7 @@ body {
 
 #invite { gap: calc(var(--u) * 3.4) }
 .way-in .art { width: 100%; max-width: calc(var(--u) * 19); margin-bottom: calc(var(--u) * 1) }
-.facts a { text-underline-offset: 3px }
+.facts a, .steps a { text-underline-offset: 3px }
 
 .people { display: block; width: 100%; max-width: calc(var(--u) * 78); height: auto; margin: 0 auto }
 
