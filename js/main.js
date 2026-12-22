@@ -1,5 +1,6 @@
 // What each of the twelve notices about the tram. Music is also written into
-// index.html, so change it in both places.
+// index.html and pitch.html, so change it there too. The names also label the
+// numerals of the clock in both pages.
 const MAJORS = [
 [
 "Mathematics",
@@ -50,8 +51,6 @@ const MAJORS = [
 "The cars that are not there. The biggest effect of the tram is the part you cannot photograph."
 ]
 ];
-const GREEN = '#4fd46a';
-const WHITE = '#eef0f0';
 
 const all = (selector) => Array.from(document.querySelectorAll(selector));
 const byId = (id) => document.getElementById(id);
@@ -62,15 +61,11 @@ const points = MAJORS.map((_, i) => {
   return [400 + 270 * Math.sin(angle), 400 - 270 * Math.cos(angle)];
 });
 const nodes = all('.node');
-const majorButtons = all('.major');
 
 function pickMajor(picked) {
   nodes.forEach((node, i) => {
     node.classList.toggle('selected', i === picked);
-  });
-  majorButtons.forEach((button, i) => {
-    button.setAttribute('aria-pressed', i === picked);
-    button.style.color = i === picked ? GREEN : WHITE;
+    node.setAttribute('aria-pressed', i === picked);
   });
   const [x, y] = points[picked];
   byId('rays').setAttribute('d', points
@@ -81,7 +76,6 @@ function pickMajor(picked) {
   byId('major-sees').textContent = MAJORS[picked][1];
 }
 nodes.forEach((node, i) => node.addEventListener('click', () => pickMajor(i)));
-majorButtons.forEach((button, i) => button.addEventListener('click', () => pickMajor(i)));
 
 // The logo shrinks gradually over the first stretch of scrolling. Only the
 // homepage has it; pitch.html uses this file for the tram alone.

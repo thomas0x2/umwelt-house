@@ -8,7 +8,6 @@ a{color:#eef0f0}a:hover{color:#4fd46a}
 .cta,.arw{transition:none}}
 a:focus-visible,button:focus-visible{outline:2px solid #4fd46a;outline-offset:3px}
 .black{background:#0c0c0c url(../assets/texture.jpg) 0 0/700px 700px}
-.major:hover{color:#4fd46a!important}
 @media (max-width:1100px){
 .hero{min-height:0!important}
 .hero-copy{padding-top:82vw!important}
@@ -184,7 +183,9 @@ html { scroll-padding-top: 24px }
   .tram-intro { order: 2; margin-top: -16px !important }
   .tram-figure { order: 3 }
   .tram-sees { order: 4 }
-  .tram-list { order: 5 }
+}
+@media (min-width: 1001px) {
+  .tram-side + .tram-side { justify-content: center } /* beside the clock */
 }
 @media (min-width: 641px) and (max-width: 1000px) {
   .tram-sees { min-height: 110px !important }

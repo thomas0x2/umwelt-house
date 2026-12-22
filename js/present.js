@@ -91,7 +91,7 @@
   window.addEventListener('pointermove', () => { if (presenting) wake(); });
   document.querySelector('main').addEventListener('click', (event) => {
     // Links, the tram and the models you can turn keep their own clicks
-    if (presenting && !event.target.closest('a, button, canvas[tabindex]')) next();
+    if (presenting && !event.target.closest('a, button, canvas[tabindex], .dial')) next();
   });
 
   const KEYS = {
