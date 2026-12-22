@@ -68,7 +68,7 @@ The newsletter form (`#letter` at the end of the homepage, sent by `js/letter.js
 
 ## Shop page
 
-`give.html` is the shop page for clothes, jewellery and posters, whose profit pays for the first month. Orders are paid through Stripe Payment Links, so the site itself stores nothing. The page is marked `noindex`; the homepage has a section that links to it. Both use `css/give.css`, so raise its `?v=` number in both. A comment in `give.html` lists what has to be on the page before the shop opens.
+`give.html` is the shop page for clothes and jewellery, whose profit pays for the first month. Orders are paid through Stripe Payment Links, so the site itself stores nothing. The page is marked `noindex`; the homepage has a section that links to it. Both use `css/give.css`, so raise its `?v=` number in both. A comment in `give.html` lists what has to be on the page before the shop opens.
 
 The fonts are Noto Serif Display and IBM Plex Mono, loaded from Google Fonts.
 
