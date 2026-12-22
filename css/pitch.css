@@ -206,6 +206,12 @@ body {
   .close .copy { max-width: 620px }
   .tree-view { grid-template-columns: minmax(0, 1fr); gap: 20px }
   .live { padding-block: 0 }
-  .live .tree-view { grid-template-rows: auto minmax(0, 1fr); padding-block: 40px 16px; box-sizing: border-box }
+  .live .tree-view { grid-template-rows: auto minmax(0, 1fr); padding-block: 32px 52px; box-sizing: border-box } /* the marker is below it */
   .tree-steps { margin-top: 16px }
+}
+/* Small phones: leave the tech tree enough room under its words */
+@media (max-width: 820px) and (max-aspect-ratio: 1/1) and (max-height: 720px) {
+  .live .tree-view { padding-top: 20px; gap: 8px }
+  .live h2 { font-size: 30px }
+  .live .tree-steps { margin-top: 10px; font-size: 15px; line-height: 1.4 }
 }
