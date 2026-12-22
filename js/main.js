@@ -58,7 +58,7 @@ const byId = (id) => document.getElementById(id);
 
 // Twelve people look at the same tram
 const points = MAJORS.map((_, i) => {
-  const angle = (Math.PI * i) / 6;
+  const angle = (Math.PI * (i + 1)) / 6; // as on a clock, with the twelfth on top
   return [400 + 270 * Math.sin(angle), 400 - 270 * Math.cos(angle)];
 });
 const nodes = all('.node');
