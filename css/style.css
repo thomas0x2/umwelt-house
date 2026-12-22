@@ -184,3 +184,46 @@ html { scroll-padding-top: 24px }
   #plates .wide { grid-column: 1 / -1 }
   #plates .grids { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 }
+
+.sphere {
+  flex: 1.15 1 420px;
+  min-width: 0;
+  margin: 0;
+  text-align: center;
+  color: #c3c7c6;
+  font-size: 17px;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.sphere img:not([hidden]), .sphere canvas:not([hidden]) {
+  display: block;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 740px;
+  height: auto;
+  aspect-ratio: 1;
+}
+.sphere canvas { cursor: grab; touch-action: pan-y pinch-zoom }
+.sphere canvas:active { cursor: grabbing }
+.sphere canvas:focus-visible { outline: 2px solid #4fd46a; outline-offset: 2px }
+.sphere-tools:not([hidden]) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  color: #a9acac;
+  font-size: 15px;
+}
+.sphere-tools button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+  color: #eef0f0;
+  background: transparent;
+}
+.sphere-tools button:hover { color: #4fd46a }
+.sphere-tools svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 2; filter: url(#letterpress) }

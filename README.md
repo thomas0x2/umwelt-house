@@ -24,6 +24,12 @@ Then go to http://localhost:8000.
 - `js/zurich.js` renders the central Zürich model using WebGL 2. It rotates once every two minutes while visible and starts paused if reduced motion is enabled. Drag horizontally to rotate, drag vertically to tilt, or focus the model and use the arrow keys. Use + and − to zoom, Home to reset and Space to pause or resume. Automatic rotation resumes three seconds after manual adjustments unless paused.
 - `assets/` contains the images, the ink texture for dividers and the compressed city model.
 
+## Figure 1
+
+Drag the person and sphere to rotate and tilt the scene. With keyboard focus on the model, use the arrow keys to rotate and Home to restore the opening view. The original illustration stays visible while the geometry loads and on browsers without WebGL 2 or gzip decompression.
+
+`js/sphere.js` draws the green contours on the body surface and builds the white lattice from the dual of a subdivided icosahedron. The posed figure in `assets/sphere-data.js` is adapted from the [MakeHuman base mesh and default skeleton](https://github.com/makehumancommunity/makehuman/tree/master/makehuman/data) under [CC0](https://www.makehumancommunity.org/about/license.html). The asset stores a gzip-compressed array of 16-bit integers with five counts followed by body positions and contour coordinates, triangle indices, shell points, edges and spike anchors.
+
 ## Zürich model
 
 The view spans 2.36 km across the old town and lakefront, centred at 2683320 E, 1247090 N (LV95). The site loads the model only when the location section approaches the viewport. A static render in `assets/zurich.webp` stays visible until the model loads or if WebGL 2 or gzip decompression is unavailable. Heights are exaggerated 1.95 times for clarity. The terrain is interpolated from building bases and water levels.

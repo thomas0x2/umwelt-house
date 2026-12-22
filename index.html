@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,500;1,300&amp;family=Noto+Serif+Display:wdth,wght@62.5,200&amp;display=swap">
-<link rel="stylesheet" href="css/style.css?v=10">
+<link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -44,7 +44,15 @@
 <p style="margin: 0; max-width: 560px; color: #c3c7c6">Every animal lives inside the slice of the world it can sense. The biologist Jakob von Uexküll called that slice its umwelt.</p>
 <p style="margin: 0; max-width: 560px; color: #c3c7c6">Yours has an edge too. We look for people who have found it and want to know what is on the other side.</p>
 </div>
-<div style="flex: 1.15 1 420px; min-width: 0"><img src="assets/person-in-sphere.png" alt="A green figure with one hand raised, standing inside a white spiked lattice sphere" style="display: block; width: 100%; max-width: 740px; margin: 0 auto"><p style="margin: 0; text-wrap: balance; font-size: 17px; line-height: 1.35; color: #c3c7c6; text-align: center">Fig. 1. A person inside their own world.</p></div>
+<figure id="umwelt" class="sphere">
+  <img src="assets/person-in-sphere.png" width="1720" height="1720" alt="A green figure with one hand raised, standing inside a white spiked lattice sphere">
+  <canvas hidden tabindex="0" aria-label="3D figure inside a spiked lattice sphere" aria-describedby="sphere-help" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home"></canvas>
+  <figcaption>Fig. 1. A person inside their own world.</figcaption>
+  <div class="sphere-tools" hidden>
+    <span id="sphere-help">Drag to rotate</span>
+    <button type="button" title="Reset view" aria-label="Reset figure view"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8.2 8.2 0 1 1 .8 6M4 3v7h7"/></svg></button>
+  </div>
+</figure>
 </section>
 
 <section id="majors" class="rule-top" style="padding: 64px max(clamp(20px, 4vw, 56px), calc((100% - 1480px) / 2)) 72px; display: flex; flex-direction: column; gap: 32px">
@@ -120,6 +128,8 @@
 <img class="small" src="assets/nautilus.webp" loading="lazy" width="678" height="892" alt="A nautilus shell cut open to show its chambers">
 <img class="small wide" src="assets/loop.webp" loading="lazy" width="1266" height="296" alt="A loop: a person makes work, the work changes the house, and what comes back changes the person">
 <img class="small wide" src="assets/frame.webp" loading="lazy" width="727" height="458" alt="A curved frame of crossing lines carrying one load">
+<img class="small wide" src="assets/people.webp" loading="lazy" width="1500" height="471" alt="Six people, walking and standing, three facing right and three facing left">
+<img class="small wide" src="assets/rings.webp" loading="lazy" width="1248" height="735" alt="A closed loop drawn as a tube of thin rings">
 <div class="grids" role="img" aria-label="One cluster of cells drawn on four different grids: square, opening to one side, bent and swelling">
 <img src="assets/grid-1.webp" loading="lazy" width="760" height="761" alt="">
 <img src="assets/grid-2.webp" loading="lazy" width="760" height="759" alt="">
@@ -132,6 +142,7 @@
 </div>
 <script src="js/main.js?v=3"></script>
 <script src="js/atom.js?v=4"></script>
+<script src="js/sphere.js?v=1"></script>
 <script src="js/dragonfly.js?v=1"></script>
 <script src="js/zurich.js?v=2"></script>
 </body>
