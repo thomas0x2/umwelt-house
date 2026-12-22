@@ -71,23 +71,21 @@ body {
 .silos img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain }
 
 /* The tram circle from the homepage; js/main.js makes it work */
-.dial { position: relative; width: min(100%, calc(var(--u) * 41)); aspect-ratio: 1; justify-self: center }
+.dial { position: relative; width: min(100%, calc(var(--u) * 38)); aspect-ratio: 1; justify-self: center }
 .dial svg { position: absolute; inset: 0; width: 100%; height: 100% }
 .dial .node { position: absolute; width: 11%; aspect-ratio: 1; padding: 0; transform: translate(-50%, -50%); font: 200 max(17px, calc(var(--u) * 2))/1 'Noto Serif Display', Didot, 'Times New Roman', serif; font-stretch: 62.5%; cursor: pointer }
 .dial .numeral { padding: 0 }
+/* What the tram shows, across both columns */
+.conclusion { grid-column: 1 / -1; display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: calc(var(--u) * 5); padding-top: calc(var(--u) * 3) }
+.conclusion h3 { font-size: calc(var(--u) * 4.2); line-height: 1.05; text-wrap: balance }
+.conclusion a { color: inherit; text-underline-offset: 3px }
+.conclusion a:hover { color: #4fd46a }
 .sees { min-height: 9.2em }
 #major-name { margin-bottom: .4em; color: #4fd46a }
 #major-sees { color: #eef0f0; font-size: max(20px, calc(var(--u) * 2)); line-height: 1.35 }
 .majors { display: flex; flex-wrap: wrap; gap: 0 1.6em; margin-top: calc(var(--u) * -1) }
 .major { padding: .35em 0; border: 0; background: none; color: #eef0f0; font: inherit; font-size: max(15px, calc(var(--u) * 1.25)); cursor: pointer }
 
-.rows { width: 100%; border-collapse: collapse; text-align: left }
-.rows th, .rows td { box-sizing: border-box; padding: calc(var(--u) * 1.3) calc(var(--u) * 2) calc(var(--u) * 1.3) 0; vertical-align: baseline; line-height: 1.4 }
-.rows tbody tr { background: linear-gradient(#5c605e, #5c605e) 0 0 / 100% 1px no-repeat }
-.rows thead th { padding-block: 0 calc(var(--u) * .8); font-weight: 300; color: #a9acac }
-.rows tbody th { width: 26%; font: 200 calc(var(--u) * 2.7)/1.1 'Noto Serif Display', Didot, 'Times New Roman', serif; font-stretch: 62.5%; text-transform: uppercase }
-.rows td + td { width: 41% }
-.rows .source { display: block; margin-top: 4px }
 
 .single { grid-template-columns: minmax(0, 1fr); max-width: calc(var(--u) * 62) }
 .cells { display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; gap: calc(var(--u) * 4); margin-block: calc(var(--u) * 2) }
@@ -160,14 +158,10 @@ body {
   .steps li { gap: 10px }
   .split .dial { order: 2; width: min(100%, 460px) }
   .sees { min-height: 8.5em }
+  .conclusion { order: 3; grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: 32px }
+  .conclusion h3 { font-size: clamp(32px, 8vw, 60px) }
   .majors { margin-top: 0 }
   .major { min-height: 44px; font-size: 16px }
-  .rows, .rows tbody, .rows tr, .rows tbody th, .rows td { display: block; width: auto !important }
-  .rows thead { display: none }
-  .rows tr { padding: 18px 0 }
-  .rows th, .rows td { padding: 0 }
-  .rows tbody th { font-size: clamp(27px, 5.4vw, 40px) }
-  .rows td + td { margin-top: 8px; color: #4fd46a }
   .reasons, .two { grid-template-columns: minmax(0, 1fr); gap: 36px }
   .reasons li { gap: 10px; padding-top: 20px }
   .number { font-size: 22vw }
