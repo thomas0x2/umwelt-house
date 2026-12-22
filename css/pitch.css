@@ -149,7 +149,7 @@ body {
 .art .dash, .art .waste { stroke-dasharray: 3 5 }
 .art .green { stroke: #4fd46a; stroke-width: 1.9 }
 .art .full { fill: #4fd46a }
-.desks .green { stroke-width: 2.4 }
+.desks .floor { stroke-width: 2.4; fill: #4fd46a24 }
 .lab-grid h3 { margin-top: calc(var(--u) * .8); font-size: calc(var(--u) * 2.3) }
 .lab-grid p { margin-top: calc(var(--u) * .4); font-size: max(13px, calc(var(--u) * 1.3)); line-height: 1.4 }
 .screen .lab-sum { font-size: calc(var(--u) * 3.6) }
