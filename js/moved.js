@@ -5,8 +5,8 @@ const SLIDES = {
   'pitch-integrator.html': 'tram divide integrators',
   'pitch-need.html': 'tangled border orchestrate reasons objection',
   'pitch-bet.html': 'commodity labs tree ask',
-  'pitch-platform.html': 'call board better test',
-  'pitch-community.html': 'community question teach invite',
+  'pitch-platform.html': 'call board better evening test',
+  'pitch-community.html': 'community question teach invite twelve',
   'pitch-house.html': 'house week place join',
 };
 function followSlide() {
