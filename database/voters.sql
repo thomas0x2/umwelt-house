@@ -27,7 +27,7 @@ language plpgsql security definer set search_path = '' as $$
 begin
   perform private.need_reviewer();
   update public.people p set role = 'wizard' where p.id = make_wizard.person and p.role = 'voter';
-  if not found then raise exception 'Only verified people can become wizards'; end if;
+  if not found then raise exception 'Only verified people can become integrators'; end if;
 end $$;
 
 create table public.reviews (

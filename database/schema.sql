@@ -77,7 +77,7 @@ $$;
 create function private.need_wizard() returns void
 language plpgsql stable set search_path = '' as $$
 begin
-  if not private.is_wizard() then raise exception 'Only wizards can do this' using errcode = '42501'; end if;
+  if not private.is_wizard() then raise exception 'Only integrators can do this' using errcode = '42501'; end if;
 end $$;
 -- The caller's team, for the steps that a team takes.
 create function private.my_team() returns smallint

@@ -158,7 +158,7 @@ function drawBoard() {
   byId('members').innerHTML = active.map((m) => `<li class="row rule-top"><div></div>
     <div><h3 class="text">${esc(m.name)}, ${esc(m.city)}</h3><p class="by text">${tally(m.posts)}, ${mail(m.email)}</p>
     ${m.posts.map((s) => `<p class="post text"><span class="green-text">${esc(s.asked)}</span>${s.body ? ` <span class="soft">${linked(s.body)}</span>` : ''} <span class="by">To <a href="#${s.problem}">${esc(s.title)}</a>${s.checked ? '' : ', not checked yet'}</span></p>`).join('')}</div>
-    <div class="side">${m.candidate ? '<span class="green-text">Wizard candidate</span><br>' : ''}<button type="button" class="link" data-do="mark" data-id="${m.id}" data-on="${m.candidate ? '' : 1}">${m.candidate ? 'Take back' : 'Make a wizard candidate'}</button></div></li>`).join('');
+    <div class="side">${m.candidate ? '<span class="green-text">Integrator candidate</span><br>' : ''}<button type="button" class="link" data-do="mark" data-id="${m.id}" data-on="${m.candidate ? '' : 1}">${m.candidate ? 'Take back' : 'Make a candidate'}</button></div></li>`).join('');
 
   const names = new Map(people.map((v) => [v.id, v.name]));
   byId('check-people').hidden = !isWizard() || !reviews.length;
@@ -217,7 +217,7 @@ function keepDrawn(id, state, html) {
 // Signing up is separate from the check for voters below.
 function drawJoin() {
   byId('account').textContent = session ? 'You' : 'Sign up';
-  const why = copy('Sign up', 'We invite people to become wizards by the questions and answers they post. Sign up, and what you post counts as yours. Reading, asking and answering also work without it.');
+  const why = copy('Sign up', 'We invite people to become integrators by the questions and answers they post. Sign up, and what you post counts as yours. Reading, asking and answering also work without it.');
   keepDrawn('join', `${!!session} ${member?.name} ${member?.city}`, !session ? `${why}<div><form id="sign-in"><label for="s-mail">Email <span>Never public. We send you a link to sign in</span></label>
       <input id="s-mail" type="email" required maxlength="120" autocomplete="email"><button class="cta rule-bottom rule-link">Send me the link${ARROW}</button></form></div>`
     : !member ? `${why}<div><form id="sign-up"><label for="m-name">Your full name <span>Public, next to what you post</span></label>
@@ -233,7 +233,7 @@ function drawVote() {
   const sent = review && !['draft', 'more'].includes(review.state);
   const rules = copy('Want to vote?', 'Voters are real people we have verified. Your name stands next to every vote you give. If we have invited you to work in a team, this is your way in too.');
   keepDrawn('vote', `${me?.reviewer && people.filter((p) => p.role === 'voter').length} ${me?.name} ${me?.role} ${me?.team} ${review?.state} ${review?.question} ${checking} ${member?.name}`, !session ? ''
-    : isWizard() ? `${copy('Your team', 'You are a wizard. You can check what comes in, choose questions for your team and vote.')}<div>${teamPick()}${me.reviewer ? wizardPick() : ''}</div>`
+    : isWizard() ? `${copy('Your team', 'You are an integrator. You can check what comes in, choose questions for your team and vote.')}<div>${teamPick()}${me.reviewer ? wizardPick() : ''}</div>`
     : me && me.role !== 'waiting' ? copy('You can vote', `You are verified as ${esc(me.name)}.`)
     : sent ? copy('Almost there', 'We have what you sent. A person here looks at it and decides. Come back to this page to see what they say.')
     : !checking ? copy('Want to vote?', 'Voters are real people we have verified. The check is not open yet. Please come back soon.')
@@ -244,8 +244,8 @@ const teamPick = () => `<div class="actions"><label for="team" style="margin:0">
 // Only verified people can work in a team: a reviewer picks them from the voters.
 function wizardPick() {
   const voters = people.filter((p) => p.role === 'voter').sort((a, b) => a.name.localeCompare(b.name));
-  if (!voters.length) return '<p class="soft" style="margin:16px 0">Once somebody is verified, you can make them a wizard here.</p>';
-  return `<form id="promote" class="actions"><label for="voter" style="margin:0">Make a wizard</label><select id="voter" required><option value="">Choose a verified person</option>${voters.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select><button class="link">Do it</button></form>`;
+  if (!voters.length) return '<p class="soft" style="margin:16px 0">Once somebody is verified, you can make them an integrator here.</p>';
+  return `<form id="promote" class="actions"><label for="voter" style="margin:0">Make an integrator</label><select id="voter" required><option value="">Choose a verified person</option>${voters.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select><button class="link">Do it</button></form>`;
 }
 
 function wizardTools(p) {
@@ -401,7 +401,7 @@ const forms = {
     if (!await step(() => rpc('send_problem', { title: value('f-title'), body: value('f-text'), sender: value('f-from'), email: value('f-mail') }), button)) return;
     form.reset();
     form.hidden = true;
-    byId('thanks').innerHTML = `<h3>Thank you. A wizard looks at it before it goes on the board.</h3>
+    byId('thanks').innerHTML = `<h3>Thank you. An integrator looks at it before it goes on the board.</h3>
       <button type="button" class="link" id="another">Send in another one</button>`;
     byId('thanks').focus();
   },
@@ -414,7 +414,7 @@ const forms = {
     if (!await step(() => rpc('send_solution', { problem: form.dataset.id, asked: value('v-asked'), body: value('v-text'), sender: value('v-from'), email: value('v-mail') }), button)) return;
     form.reset();
     form.hidden = true;
-    byId('solved').innerHTML = '<h3>Thank you. A wizard looks at it before it goes on the board.</h3>';
+    byId('solved').innerHTML = '<h3>Thank you. An integrator looks at it before it goes on the board.</h3>';
     byId('solved').focus();
   },
   async 'sign-in'(form, button) {

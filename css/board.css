@@ -40,7 +40,7 @@ main section { padding-block: 64px 72px }
 .intro { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 32px 72px; padding-block: 16px 56px !important }
 .intro .copy, .two .copy { display: flex; flex-direction: column; align-items: flex-start; gap: 24px }
 .intro p { font-size: 20px; max-width: 32em }
-.wizards { display: block; justify-self: center; width: 100%; max-width: 640px; fill: none; stroke: #eef0f0; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; filter: url(#letterpress) }
+.circle { display: block; justify-self: center; width: 100%; max-width: 540px; fill: none; stroke: #eef0f0; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; filter: url(#letterpress) }
 .art .thin { stroke-width: 1; stroke: #b9bdbc }
 .art .thick { stroke-width: 2.6 }
 .art .dots { stroke-width: 1.3 }

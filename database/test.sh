@@ -41,7 +41,7 @@ no  'anyone reads contacts' 0 "select * from problem_contacts" 'permission denie
 yes 'signed-in person sees no contacts' 3 "select count(*) from problem_contacts" 0
 yes 'wizard sees contacts' 1 "select email from problem_contacts" 'n@example.com'
 no  'anyone checks a problem' 0 "select check_problem('$A',true)" 'permission denied'
-no  'signed-in person checks a problem' 3 "select check_problem('$A',true)" 'Only wizards'
+no  'signed-in person checks a problem' 3 "select check_problem('$A',true)" 'Only integrators'
 no  'vote before the check' 1 "select vote('$A',1)" 'not open'
 yes 'wizard accepts A' 1 "select check_problem('$A',true)"
 yes 'wizard accepts B' 1 "select check_problem('$BB',true)"
@@ -101,7 +101,7 @@ no  'double weight' 3 "select vote('$A',5)" 'violates check'
 no  'inserts a vote directly' 3 "insert into votes values ('$A','00000000-0000-0000-0000-000000000001',1)" 'permission denied'
 yes 'takes the vote back' 3 "select vote('$A',0)"
 yes 'no votes left' 0 "select count(*) from votes" 0
-no  'voter takes a problem' 3 "select take_problem('$A','Asked better')" 'Only wizards'
+no  'voter takes a problem' 3 "select take_problem('$A','Asked better')" 'Only integrators'
 no  'team without its own question' 1 "select take_problem('$A',' ')" 'violates check'
 no  'answer without its own question' 0 "select send_solution('$A','','x')" 'violates check'
 yes 'team I takes A' 1 "select take_problem('$A','Asked better')"
@@ -122,7 +122,7 @@ no  'anyone reads their emails' 0 "select * from solution_contacts" 'permission 
 yes 'voters see no emails' 3 "select count(*) from solution_contacts" 0
 yes 'wizards see them' 1 "select email from solution_contacts" 'ada@example.com'
 no  'anyone checks a solution' 0 "select check_solution((select id from solutions limit 1),true)" 'permission denied'
-no  'a voter checks a solution' 3 "select check_solution('$A',true)" 'Only wizards'
+no  'a voter checks a solution' 3 "select check_solution('$A',true)" 'Only integrators'
 no  'anyone inserts a solution directly' 0 "insert into solutions (problem,asked,body,checked) values ('$A','x','x',true)" 'permission denied'
 no  'anyone changes a solution' 3 "update solutions set checked=true" 'permission denied'
 yes 'wizard accepts one' 1 "select check_solution((select id from solutions where body='build it'),true)"
@@ -158,7 +158,7 @@ yes 'team I is free again' 1 "select take_problem('$BB','Asked better')"
 yes 'person 4 asks' 4 "select ask_to_vote('Late Person','x')"
 q -c "update reviews set updated_at = now() - interval '31 days'"
 [[ $(svc "select * from stale_proofs() where expired") == *'4|t' ]] && echo 'ok   old requests are found' || { echo FAIL old; bad=1; }
-no  'voter joins a team' 3 "select join_team(1)" 'Only wizards'
+no  'voter joins a team' 3 "select join_team(1)" 'Only integrators'
 no  'voter makes a wizard' 3 "select make_wizard('$T')" 'Only reviewers'
 no  'plain wizard makes a wizard' 2 "select make_wizard('$T')" 'Only reviewers'
 yes 'reviewer makes a voter a wizard' 1 "select make_wizard('$T')"

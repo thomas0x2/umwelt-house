@@ -44,17 +44,19 @@ The building mesh comes from [Stadt Zürich, Bauten – Dachmodell](https://data
 
 ## Question board
 
-`board.html` is the page where anyone sends in a question, verified people vote by name, and wizard teams choose one and publish their progress every week. It uses `css/board.css` and `js/board.js`. Keep its address, `/board`: it is printed on stickers.
+`board.html` is the page where anyone sends in a question, verified people vote by name, and teams of integrators choose one and publish their progress every week. It uses `css/board.css` and `js/board.js`. Keep its address, `/board`: it is printed on stickers.
 
 The data is in a Supabase project. `database/schema.sql` describes the tables and who may do what; every rule is checked there, not in the page. The key in `js/board.js` is meant to be public. `database/test.sh` tries the rules in a throwaway PostgreSQL. If you change the schema, apply the same change to the Supabase project.
 
 The code and the database also call an answer a solution.
 
-Anyone can write down how they would ask an open question better (`asked`), with or without an answer; `database/solutions.sql` holds those. Like questions, they are public once a wizard has checked them. A team does the same when it takes a question.
+Anyone can write down how they would ask an open question better (`asked`), with or without an answer; `database/solutions.sql` holds those. Like questions, they are public once an integrator has checked them. A team does the same when it takes a question.
 
-People can sign up with their name, email address and city (`database/members.sql`), so that what they post counts as theirs. Reviewers see on the board who posted what, and mark wizard candidates. Nobody else sees cities, email addresses or candidates.
+People can sign up with their name, email address and city (`database/members.sql`), so that what they post counts as theirs. Reviewers see on the board who posted what, and mark candidates. Nobody else sees cities, email addresses or candidates.
 
-Who may vote is in `database/voters.sql`. People sign in and show proof that they exist. The function in `database/verify-voter/` has Claude read it, which asks for more or leaves a note, and a reviewer decides on the board. Reviewers are the few wizards who may open proofs (`people.reviewer`, set in the Supabase dashboard). They also pick wizards from the verified people, so nobody works in a team unverified. The decision deletes the proof; only the name and email address stay. `database/nightly.sql` deletes whatever is older than 30 days. The function runs in Supabase and needs the secret `ANTHROPIC_API_KEY` there; without it, the form is closed.
+The people who work on questions are called integrators; the code and the database still say `wizard`.
+
+Who may vote is in `database/voters.sql`. People sign in and show proof that they exist. The function in `database/verify-voter/` has Claude read it, which asks for more or leaves a note, and a reviewer decides on the board. Reviewers are the few integrators who may open proofs (`people.reviewer`, set in the Supabase dashboard). They also pick wizards from the verified people, so nobody works in a team unverified. The decision deletes the proof; only the name and email address stay. `database/nightly.sql` deletes whatever is older than 30 days. The function runs in Supabase and needs the secret `ANTHROPIC_API_KEY` there; without it, the form is closed.
 
 ## Call for twelve people
 
