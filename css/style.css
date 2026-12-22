@@ -219,24 +219,3 @@ html { scroll-padding-top: 24px }
 .sphere canvas { cursor: grab; touch-action: pan-y pinch-zoom }
 .sphere canvas:active { cursor: grabbing }
 .sphere canvas:focus-visible { outline: 2px solid #4fd46a; outline-offset: 2px }
-.sphere-tools:not([hidden]) {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 4px;
-  color: #a9acac;
-  font-size: 15px;
-}
-.sphere-tools button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: none;
-  cursor: pointer;
-  color: #eef0f0;
-  background: transparent;
-}
-.sphere-tools button:hover { color: #4fd46a }
-.sphere-tools svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 2; filter: url(#letterpress) }

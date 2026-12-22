@@ -3,8 +3,6 @@
   const figure = document.getElementById('umwelt');
   const canvas = figure.querySelector('canvas');
   const image = figure.querySelector('img');
-  const tools = figure.querySelector('.sphere-tools');
-  const help = figure.querySelector('#sphere-help');
 
   const sub = (a,b) => a.map((x,i) => x-b[i]);
   const cross = ([a,b,c],[d,e,f]) => [b*f-c*e, c*d-a*f, a*e-b*d];
@@ -226,7 +224,6 @@
       });
     }
     function reset() { view(0,.09) }
-    tools.querySelector('button').addEventListener('click',reset);
     canvas.addEventListener('pointerdown', e => {
       if (!e.isPrimary || e.button!==0) return;
       canvas.setPointerCapture(e.pointerId);
@@ -250,10 +247,6 @@
       }
       e.preventDefault();
     });
-    canvas.addEventListener('focus', () => {
-      if (canvas.matches(':focus-visible')) help.textContent='Arrow keys to rotate';
-    });
-    canvas.addEventListener('blur', () => {help.textContent='Drag to rotate'});
     new ResizeObserver(() => {
       const size=Math.min(2048,Math.round(canvas.clientWidth*Math.max(2,window.devicePixelRatio)));
       if (!size) return;
@@ -264,7 +257,7 @@
 
   function interactive(on) {
     image.hidden=on;
-    canvas.hidden=tools.hidden=!on;
+    canvas.hidden=!on;
   }
   async function init() {
     const gl=canvas.getContext('webgl2',{alpha:true,antialias:true});

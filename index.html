@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,500;1,300&amp;family=Noto+Serif+Display:wdth,wght@62.5,200&amp;display=swap">
-<link rel="stylesheet" href="css/style.css?v=12">
+<link rel="stylesheet" href="css/style.css?v=13">
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -46,12 +46,8 @@
 </div>
 <figure id="umwelt" class="sphere">
   <img src="assets/person-in-sphere.png" width="1720" height="1720" alt="A green figure with one hand raised, standing inside a white spiked lattice sphere">
-  <canvas hidden tabindex="0" aria-label="3D figure inside a spiked lattice sphere" aria-describedby="sphere-help" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home"></canvas>
+  <canvas hidden tabindex="0" aria-label="3D figure inside a spiked lattice sphere. Drag or use the arrow keys to rotate it." aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home"></canvas>
   <figcaption>Fig. 1. A person inside their own world.</figcaption>
-  <div class="sphere-tools" hidden>
-    <span id="sphere-help">Drag to rotate</span>
-    <button type="button" title="Reset view" aria-label="Reset figure view"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8.2 8.2 0 1 1 .8 6M4 3v7h7"/></svg></button>
-  </div>
 </figure>
 </section>
 
@@ -144,7 +140,7 @@
 </div>
 <script src="js/main.js?v=3"></script>
 <script src="js/atom.js?v=4"></script>
-<script src="js/sphere.js?v=1"></script>
+<script src="js/sphere.js?v=2"></script>
 <script src="js/dragonfly.js?v=2"></script>
 <script src="js/zurich.js?v=2"></script>
 </body>
