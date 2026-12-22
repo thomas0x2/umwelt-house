@@ -1,5 +1,6 @@
 // The dragonfly at the end of the page. It rests, and every few seconds beats
-// its wings. Pointing at it gives a short buzz, a click or tap a longer one. The drawing is split into wings, body and a mask of the body.
+// its wings. Pointing at it gives a short buzz, a click or tap a longer one. The drawing is split into legs, wings, body and a mask of
+// the body, drawn in that order: the legs lie under the wings.
 // Each wing is a mesh that swings around its hinge at the thorax, with the
 // motion measured on free-flying dragonflies:
 // - stroke angles, a stroke plane 48 to 50 degrees from the body axis, and hind
@@ -65,6 +66,14 @@
       p *= 1. / (1. - arm.z / 2600.);              // closer to the viewer looks larger
       gl_Position = place(p + vec2(612., 300. - lift));
     }`;
+  const VEIL = 0.8; // how much of the legs a wing hides
+  const wingVeil = `#version 300 es
+    precision highp float;
+    in vec2 at;
+    uniform sampler2D ink;
+    uniform float share;
+    out vec4 color;
+    void main() { color = vec4(0., 0., 0., share * texture(ink, vec2(at.x / 1224., (at.y - 170.) / 296.)).a); }`;
   const wingInk = `#version 300 es
     precision highp float;
     in vec2 at;
@@ -91,16 +100,18 @@
     uniform sampler2D ink;
     out vec4 color;
     void main() {
-      vec2 uv = (at - vec2(300., 170.)) / vec2(624., 296.);
-      if (uv != clamp(uv, 0., 1.)) discard;
-      color = vec4(0., 0., 0., texture(ink, uv).r);
+      color = vec4(0., 0., 0., texture(ink, at / vec2(1224., 1204.)).r);
     }`;
   const bodyInk = `#version 300 es
     precision highp float;
     in vec2 at;
     uniform sampler2D ink;
+    uniform float height;  // of the picture; the legs' one stops above the tail
     out vec4 color;
-    void main() { color = vec4(vec3(.933, .941, .941), 1.) * texture(ink, at / vec2(1224., 1204.)).r; }`;
+    void main() {
+      if (at.y > height) discard;
+      color = vec4(vec3(.933, .941, .941), 1.) * texture(ink, at / vec2(1224., height)).r;
+    }`;
 
   function program(gl, ...sources) {
     const result = gl.createProgram();
@@ -117,9 +128,9 @@
   }
 
   function renderer(gl, pictures) {
-    const wing = program(gl, vertex, wingInk), hide = program(gl, plain, maskInk), body = program(gl, plain, bodyInk);
+    const veil = program(gl, vertex, wingVeil), wing = program(gl, vertex, wingInk), hide = program(gl, plain, maskInk), body = program(gl, plain, bodyInk);
     const finer = gl.getExtension('EXT_texture_filter_anisotropic');
-    const [wings, solid, mask] = pictures.map((picture) => {
+    const [wings, solid, mask, legs] = pictures.map((picture) => {
       const texture = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, texture);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
@@ -149,33 +160,45 @@
       const steps = power > 0 ? BLUR_STEPS : 1;
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.blendFunc(gl.ONE, gl.ONE);
-      gl.useProgram(wing.result);
-      gl.bindVertexArray(mesh);
-      gl.bindTexture(gl.TEXTURE_2D, wings);
-      gl.uniform1f(wing.at('share'), (1 + (speed === 1 ? 1.2 : 0.6) * power) / steps); // keeps the blurred lines readable
-      gl.uniform1f(wing.at('power'), power);
-      gl.uniform1f(wing.at('lift'), lift);
-      gl.uniform1f(wing.at('lead'), lead);
-      for (let i = 0; i < steps; i++) {
-        gl.uniform1f(wing.at('beat'), (time - (EXPOSURE * speed * i) / steps) * BEATS * 2 * Math.PI);
-        for (const hind of [0, 1]) for (const side of [-1, 1]) {
-          gl.uniform1f(wing.at('hind'), hind);
-          gl.uniform1f(wing.at('side'), side);
-          gl.drawArrays(gl.TRIANGLES, 0, points.length / 2);
+      const ink = (picture, height) => {
+        gl.bindVertexArray(none);
+        gl.useProgram(body.result);
+        gl.uniform1f(body.at('lift'), lift);
+        gl.uniform1f(body.at('height'), height);
+        gl.bindTexture(gl.TEXTURE_2D, picture);
+        gl.blendFunc(gl.ONE, gl.ONE);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      };
+      const beatWings = (look, count, share) => {
+        gl.useProgram(look.result);
+        gl.bindVertexArray(mesh);
+        gl.bindTexture(gl.TEXTURE_2D, wings);
+        gl.uniform1f(look.at('share'), share);
+        gl.uniform1f(look.at('power'), power);
+        gl.uniform1f(look.at('lift'), lift);
+        gl.uniform1f(look.at('lead'), lead);
+        for (let i = 0; i < count; i++) {
+          gl.uniform1f(look.at('beat'), (time - (EXPOSURE * speed * i) / count) * BEATS * 2 * Math.PI);
+          for (const hind of [0, 1]) for (const side of [-1, 1]) {
+            gl.uniform1f(look.at('hind'), hind);
+            gl.uniform1f(look.at('side'), side);
+            gl.drawArrays(gl.TRIANGLES, 0, points.length / 2);
+          }
         }
-      }
+      };
+      ink(legs, 345);
+      const veils = Math.ceil(steps / 4);
+      gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA);
+      beatWings(veil, veils, 1 - (1 - VEIL) ** (1 / veils));
+      gl.blendFunc(gl.ONE, gl.ONE);
+      beatWings(wing, steps, (1 + (speed === 1 ? 1.2 : 0.6) * power) / steps); // brighter, so the blurred lines stay readable
       gl.bindVertexArray(none);
-      gl.useProgram(hide.result); // the wings pass behind the body and the legs
+      gl.useProgram(hide.result); // the wings pass behind the body
       gl.uniform1f(hide.at('lift'), lift);
       gl.bindTexture(gl.TEXTURE_2D, mask);
       gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      gl.useProgram(body.result);
-      gl.uniform1f(body.at('lift'), lift);
-      gl.bindTexture(gl.TEXTURE_2D, solid);
-      gl.blendFunc(gl.ONE, gl.ONE);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      ink(solid, 1204);
     };
   }
 
@@ -226,11 +249,11 @@
   }
 
   async function load() {
-    const names = ['wings', 'body', 'mask'];
+    const names = ['wings', 'body', 'mask', 'legs'];
     try {
       const pictures = await Promise.all(names.map(async (name) => {
         const picture = new Image();
-        picture.src = `assets/dragonfly-${name}.webp`;
+        picture.src = `assets/dragonfly-${name}.webp?v=2`;
         await picture.decode();
         return picture;
       }));
