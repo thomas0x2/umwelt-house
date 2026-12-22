@@ -56,7 +56,7 @@ Who may vote is in `database/voters.sql`. People sign in and show proof that the
 
 ## Fundraising page
 
-`give.html` collects CHF 2,700 for the first twelve. It is marked `noindex`. The homepage has a section about it that uses the same `css/give.css` and `js/give.js`, so raise their `?v=` numbers in both pages. The page can't see TWINT payments: the amount raised is the number in `raised.txt`, in whole francs. Change it there and the page follows within about ten minutes. The goal is in `js/give.js` and in the text of `give.html`. It uses `css/board.css`, `css/give.css` and `js/give.js`.
+`give.html` explains what the CHF 3,000 for the first twelve pay for. The money is collected on wemakeit, which also shows the total, so neither page repeats it. `give.html` is marked `noindex`; the homepage has a section that links to it. Both use `css/give.css`, so raise its `?v=` number in both. When the campaign opens, a comment in each page says what to change.
 
 The fonts are Noto Serif Display and IBM Plex Mono, loaded from Google Fonts.
 
