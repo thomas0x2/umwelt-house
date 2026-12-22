@@ -1,6 +1,6 @@
 # Umwelt homepage
 
-The website of Umwelt. The homepage asks people to bring a problem and leads them to the problem board.
+The website of Umwelt. The homepage asks people to bring a question and leads them to the board. The code and the database still call a question a problem.
 
 It is a plain static site with no build step and no dependencies.
 
