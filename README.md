@@ -48,6 +48,8 @@ The building mesh comes from [Stadt Zürich, Bauten – Dachmodell](https://data
 
 The data is in a Supabase project. `database/schema.sql` describes the tables and who may do what; every rule is checked there, not in the page. The key in `js/board.js` is meant to be public. `database/test.sh` tries the rules in a throwaway PostgreSQL. If you change the schema, apply the same change to the Supabase project.
 
+Who may vote is in `database/voters.sql`. People sign in and show proof that they exist. The function in `database/verify-voter/` has Claude read it, which asks for more or leaves a note, and a wizard decides on the board. The decision deletes the proof; only the name and email address stay. `database/nightly.sql` deletes whatever is older than 30 days. The function runs in Supabase and needs the secret `ANTHROPIC_API_KEY` there; without it, the form is closed.
+
 ## Call for twelve people
 
 `join.html` asks for twelve volunteers for one month and has the application form. It uses `css/board.css`, `css/join.css` and `js/join.js`. Applications go into the table `applications` of the same Supabase project, described in `database/applications.sql`. They are personal: the page can only add one, and they are read in the Supabase dashboard.

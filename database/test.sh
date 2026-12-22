@@ -1,7 +1,7 @@
 #!/bin/bash
-# Runs schema.sql and applications.sql in a throwaway PostgreSQL that imitates Supabase's roles, and
+# Runs schema.sql, applications.sql and voters.sql in a throwaway PostgreSQL that imitates Supabase's roles, and
 # tries what each group may and may not do.
-cd "$(dirname "$0")" && D=$(mktemp -d) && chmod 755 $D && cp schema.sql applications.sql $D && chown -R postgres $D
+cd "$(dirname "$0")" && D=$(mktemp -d) && chmod 755 $D && cp schema.sql applications.sql voters.sql $D && chown -R postgres $D
 B=$(ls -d /usr/lib/postgresql/*/bin | tail -1)
 as() { su postgres -s /bin/bash -c "$1"; }
 as "$B/initdb -D $D/db -A trust >/dev/null && $B/pg_ctl -D $D/db -o '-k $D -p 5499 -h \"\"' -w -l $D/log start >/dev/null"
@@ -15,7 +15,15 @@ alter default privileges in schema public grant all on tables to anon, authentic
 alter default privileges in schema public grant all on functions to anon, authenticated;
 insert into auth.users select ('00000000-0000-0000-0000-00000000000' || n)::uuid, 'p' || n || '@example.com', now() from generate_series(1, 4) n;
 S
-q -f $D/schema.sql && q -f $D/applications.sql || exit 1
+q <<'S' || exit 1
+create role service_role; create schema storage; grant usage on schema storage to authenticated, anon;
+create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+create table storage.objects (bucket_id text, name text, primary key (bucket_id, name));
+create function storage.foldername(name text) returns text[] language sql immutable as $$ select (string_to_array(name, '/'))[1:1] $$;
+alter table storage.objects enable row level security;
+grant select, insert, update, delete on storage.objects to anon, authenticated;
+S
+q -f $D/schema.sql && q -f $D/applications.sql && q -f $D/voters.sql || exit 1
 q -c "insert into people (id,name,role,team) values ('00000000-0000-0000-0000-000000000001','First Wizard','wizard',1),('00000000-0000-0000-0000-000000000002','Second Wizard','wizard',2)"
 run() { q -c "set role $([ "$1" = 0 ] && echo anon || echo authenticated)" -c "set request.uid='$([ "$1" = 0 ] || echo 00000000-0000-0000-0000-00000000000$1)'" -c "$2"; }
 bad=0
@@ -39,16 +47,49 @@ yes 'wizard accepts A' 1 "select check_problem('$A',true)"
 yes 'wizard accepts B' 1 "select check_problem('$BB',true)"
 no  'anyone votes' 0 "select vote('$A',1)" 'permission denied'
 no  'unknown person votes' 3 "select vote('$A',1)" 'Only verified'
+T=00000000-0000-0000-0000-000000000003
 no  'anyone asks to vote' 0 "select ask_to_vote('Real Person','x')" 'permission denied'
-yes 'person 3 asks to vote' 3 "select ask_to_vote('Real Person','page')"
+no  'upload before asking' 3 "insert into storage.objects values ('proofs','$T/a.jpg')" 'row-level security'
+yes 'person 3 asks to vote' 3 "select ask_to_vote('Real Person','my page')"
+yes 'and corrects it' 3 "select ask_to_vote('Real Person','my other page')"
+yes 'uploads proof' 3 "insert into storage.objects values ('proofs','$T/a.jpg')"
+no  'uploads into another folder' 3 "insert into storage.objects values ('proofs','00000000-0000-0000-0000-000000000004/a.jpg')" 'row-level security'
+no  'anyone uploads' 0 "insert into storage.objects values ('proofs','$T/b.jpg')" 'row-level security'
+yes 'four more files' 3 "insert into storage.objects values ('proofs','$T/b'); insert into storage.objects values ('proofs','$T/c'); insert into storage.objects values ('proofs','$T/d'); insert into storage.objects values ('proofs','$T/e')"
+no  'but not a sixth' 3 "insert into storage.objects values ('proofs','$T/f')" 'row-level security'
+yes 'applicant cannot open files' 3 "select count(*) from storage.objects" 0
+yes 'nor can others' 4 "select count(*) from storage.objects" 0
+yes 'nor anyone' 0 "select count(*) from storage.objects" 0
+yes 'nobody deletes files' 1 "with d as (delete from storage.objects returning 1) select count(*) from d" 0
+yes 'wizard opens files' 1 "select count(*) from storage.objects" 5
 no  'waiting person votes' 3 "select vote('$A',1)" 'Only verified'
 yes 'waiting person is not public' 0 "select count(*) from people where role='waiting'" 0
 yes 'waiting person sees self' 3 "select role from people where id=auth.uid()" waiting
-no  'verifies self' 3 "select check_person('00000000-0000-0000-0000-000000000003',true)" 'Only wizards'
+yes 'and the own request' 3 "select state from reviews" draft
+yes 'but nobody elses' 4 "select count(id) from reviews" 0
+no  'nor the note' 3 "select note from reviews" 'permission denied'
+no  'anyone reads requests' 0 "select id from reviews" 'permission denied'
+no  'applicant lists requests' 3 "select * from open_reviews()" 'Only wizards'
+yes 'wizard sees no drafts' 1 "select count(*) from open_reviews()" 0
 no  'promotes self' 3 "update people set role='wizard'" 'permission denied'
-yes 'proof hidden' 3 "select count(*) from people_private" 0
-yes 'wizard reads proof' 1 "select proof from people_private" page
-yes 'wizard verifies' 1 "select check_person('00000000-0000-0000-0000-000000000003',true)"
+for f in "start_check('$T')" "finish_check('$T',null,'x')" "close_review('$T')" "approve_person('$T')" "stale_proofs()"; do
+  no "wizard calls $f directly" 1 "select $f" 'permission denied'
+done
+svc() { q -c "set role service_role" -c "$1"; }
+svc "select start_check('$T')" >/dev/null
+no  'upload while it is read' 3 "insert into storage.objects values ('proofs','$T/a2')" 'row-level security'
+no  'change while it is read' 3 "select ask_to_vote('Other Name','x')" 'already being looked at'
+svc "select finish_check('$T','Which page?','no idea')" >/dev/null
+yes 'applicant sees the question' 3 "select state||question from reviews" 'moreWhich page?'
+svc "select start_check('$T')" >/dev/null; svc "select finish_check('$T',null,'looks fine')" >/dev/null
+yes 'wizard sees the note' 1 "select state||note from open_reviews()" 'readylooks fine'
+svc "select close_review('$T')" >/dev/null
+[[ $(svc "select approve_person('$T')") == *'not deleted yet'* ]] && echo 'ok   no approval while files exist' || { echo FAIL files; bad=1; }
+q -c "delete from storage.objects"; svc "select approve_person('$T')" >/dev/null
+yes 'request is gone' 1 "select count(*) from open_reviews()" 0
+no  'no uploads afterwards' 3 "insert into storage.objects values ('proofs','$T/z')" 'row-level security'
+q -c "insert into storage.objects values ('proofs','stray/x')"
+[ "$(svc "select * from stale_proofs()")" = 'stray|f' ] && echo 'ok   stray files are found' || { echo FAIL stray; bad=1; }
 yes 'verified person votes' 3 "select vote('$A',1)"
 yes 'and changes the vote' 3 "select vote('$A',-1)"
 yes 'one vote, public, with name' 0 "select p.name, v.way from votes v join people p on p.id=v.person" 'Real Person|-1'
@@ -69,8 +110,9 @@ yes 'publishes the result' 1 "select publish_progress('$A','second',true)"
 yes 'progress is public and kept' 0 "select string_agg(week||body||is_result, ',' order by week) from progress" '1firstfalse,2secondtrue'
 no  'publishes after the end' 1 "select publish_progress('$A','x')" 'not working on'
 yes 'team I is free again' 1 "select take_problem('$BB')"
-yes 'person 4 asks' 4 "select ask_to_vote('Fake Person','x')"
-yes 'wizard declines' 1 "select check_person('00000000-0000-0000-0000-000000000004',false)"
+yes 'person 4 asks' 4 "select ask_to_vote('Late Person','x')"
+q -c "update reviews set updated_at = now() - interval '31 days'"
+[[ $(svc "select * from stale_proofs() where expired") == *'4|t' ]] && echo 'ok   old requests are found' || { echo FAIL old; bad=1; }
 no  'voter joins a team' 3 "select join_team(1)" 'Only wizards'
 yes 'wizard changes team' 2 "select join_team(3)"
 yes 'team changed' 0 "select team from people where name='Second Wizard'" 3

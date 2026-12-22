@@ -14,19 +14,20 @@ function keep(next) {
     if (session) localStorage.setItem(STORE, JSON.stringify(session)); else localStorage.removeItem(STORE);
   } catch { /* storage is off */ }
 }
-const linked = new URLSearchParams(location.hash.slice(1));
+const returned = new URLSearchParams(location.hash.slice(1));
 let linkFailed = false;
-if (linked.has('access_token')) keep(Object.fromEntries(linked));
-if (linked.has('error')) linkFailed = true;
-if (linked.has('access_token') || linkFailed) history.replaceState(null, '', `${location.pathname}#join`);
+if (returned.has('access_token')) keep(Object.fromEntries(returned));
+if (returned.has('error')) linkFailed = true;
+if (returned.has('access_token') || linkFailed) history.replaceState(null, '', `${location.pathname}#join`);
 const myId = () => session && JSON.parse(atob(session.access.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub;
 
 async function call(path, body, headers = {}) {
   const answer = await fetch(API + path, {
     method: body ? 'POST' : 'GET',
-    headers: { apikey: KEY, ...(body && { 'Content-Type': 'application/json' }), ...headers },
-    body: body && JSON.stringify(body),
+    headers: { apikey: KEY, ...(body && { 'Content-Type': body.type || 'application/json' }), ...headers },
+    body: body && (body instanceof Blob ? body : JSON.stringify(body)),
   });
+  if (answer.ok && path.startsWith('/storage/v1/object/authenticated/')) return answer.blob();
   const text = await answer.text();
   const data = text ? JSON.parse(text) : null;
   if (!answer.ok) {
@@ -45,10 +46,10 @@ async function asMe(path, body) {
 }
 const rpc = (name, args) => asMe(`/rest/v1/rpc/${name}`, args);
 // Supabase returns at most 1000 rows at a time.
-async function rows(table, order) {
+async function rows(table, order, columns = '*') {
   const found = [];
   for (;;) {
-    const page = await asMe(`/rest/v1/${table}?select=*&order=${order}&limit=1000&offset=${found.length}`);
+    const page = await asMe(`/rest/v1/${table}?select=${columns}&order=${order}&limit=1000&offset=${found.length}`);
     found.push(...page);
     if (page.length < 1000) return found;
   }
@@ -58,6 +59,10 @@ let teams = [];
 let people = [];
 let problems = null;
 let me = null;
+let review = null; // my own request to vote
+let reviews = []; // for wizards: everybody's
+let checking = false; // whether the agent that reads proofs is switched on
+const proofs = {}; // files a wizard has opened, by person
 const view = { show: 'all', order: 'votes' };
 const drafts = {};
 
@@ -65,11 +70,13 @@ async function load() {
   const [t, p, q, v, g] = await Promise.all([rows('teams', 'id'), rows('people', 'id'), rows('problems', 'id'),
     rows('votes', 'problem,person'), rows('progress', 'problem,week')]);
   me = p.find((x) => x.id === myId()) || null;
-  let proofs = [];
   let contacts = [];
-  if (me?.role === 'wizard') [proofs, contacts] = await Promise.all([rows('people_private', 'id'), rows('problem_contacts', 'problem')]);
+  if (me?.role === 'wizard') [reviews, contacts] = await Promise.all([rpc('open_reviews', {}), rows('problem_contacts', 'problem')]);
+  if (session && (!me || me.role === 'waiting')) {
+    [[review = null], { open: checking }] = await Promise.all([rows('reviews', 'id', 'id,about,state,question'), call('/functions/v1/verify-voter')]);
+  }
   teams = t;
-  people = p.map((x) => ({ ...x, ...proofs.find((y) => y.id === x.id) }));
+  people = p;
   const name = new Map(p.map((x) => [x.id, x.name]));
   problems = q.map((x) => ({
     ...x,
@@ -90,6 +97,7 @@ const score = (p) => p.votes.reduce((sum, v) => sum + v.way, 0);
 const signed = (n) => (n < 0 ? `−${-n}` : String(n));
 const byline = (p) => `${p.sender ? `From ${esc(p.sender)}, ` : ''}${date(p.sent_at)}`;
 const mail = (address) => `<a href="mailto:${esc(address)}">${esc(address)}</a>`;
+const linked = (text) => esc(text).replace(/https?:\/\/[^\s<>&]+/g, (url) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`);
 const ARROW = '<svg class="arw" width="30" height="14" viewBox="0 0 30 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M0 7h29M23 1l6 6-6 6"/></svg>';
 
 function votes(p) {
@@ -114,12 +122,16 @@ function drawBoard() {
     <div class="side"><button type="button" class="link" data-do="accept" data-id="${p.id}">Put on the board</button><br>
     <button type="button" class="link" data-do="decline" data-id="${p.id}">Decline and delete</button></div></li>`).join('');
 
-  const asking = people.filter((v) => v.role === 'waiting' && v.id !== me?.id);
-  byId('check-people').hidden = !isWizard() || !asking.length;
-  byId('people').innerHTML = asking.map((v) => `<li class="row rule-top"><div></div>
-    <div><h3 class="text">${esc(v.name)}</h3><p class="soft text">${esc(v.proof || '')}</p><p class="by text">${v.email ? `${mail(v.email)}, ` : ''}${date(v.asked_at)}</p></div>
-    <div class="side"><button type="button" class="link" data-do="verify" data-id="${v.id}">Met them, they are real</button><br>
-    <button type="button" class="link" data-do="refuse" data-id="${v.id}">Decline</button></div></li>`).join('');
+  const names = new Map(people.map((v) => [v.id, v.name]));
+  byId('check-people').hidden = !isWizard() || !reviews.length;
+  byId('people').innerHTML = reviews.map((v) => `<li class="row rule-top"><div></div>
+    <div><h3 class="text">${esc(names.get(v.id))}</h3><p class="text">${esc(v.note || 'The agent is reading what they sent.')}</p>
+    ${v.state === 'more' ? `<p class="soft text">It asked: ${esc(v.question)}</p>` : ''}
+    ${v.about ? `<p class="soft text">${linked(v.about)}</p>` : ''}<p class="by text">${mail(v.email)}</p>
+    <div class="proofs">${proofs[v.id] ? proofs[v.id].map((f, i) => `<a href="${f.url}" target="_blank" rel="noopener">${f.image ? `<img src="${f.url}" alt="File ${i + 1}">` : `File ${i + 1}, PDF`}</a>`).join('') || '<span class="soft">No files, only the text above.</span>'
+    : `<button type="button" class="link" data-do="openProofs" data-id="${v.id}">Show the files</button>`}</div></div>
+    <div class="side"><button type="button" class="link" data-do="verify" data-id="${v.id}">They exist, let them vote</button><br>
+    <button type="button" class="link" data-do="refuse" data-id="${v.id}">Reject</button></div></li>`).join('');
 
   const shown = problems
     .filter((p) => p.status !== 'waiting' && (view.show === 'all' || p.status === view.show))
@@ -146,20 +158,32 @@ function drawBoard() {
 const copy = (title, text) => `<div class="copy"><h2>${title}</h2><p class="soft">${text}</p></div>`;
 const signOut = '<button type="button" class="link" data-do="signOut">Sign out</button>';
 let joinState = '';
+function askForm() {
+  const more = review?.state === 'more';
+  return `<form id="ask">${more ? `<p class="green-text text" style="margin-bottom:26px">${esc(review.question)}</p>` : ''}
+    <label for="j-name">Your full name <span>Public, next to your votes</span></label>
+    <input id="j-name" required minlength="3" maxlength="80" autocomplete="name" value="${esc(me?.name || '')}">
+    <label for="j-files">${more ? 'Add files' : 'Proof that you exist'} <span>A photo of an ID, driving licence or student card. Cover everything except your name and your photo. Up to five pictures or PDFs</span></label>
+    <input id="j-files" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf">
+    <label for="j-about">Links and people <span>Your profiles, a page about you, or somebody here who knows you. This can also replace a document</span></label>
+    <textarea id="j-about" rows="3" maxlength="1000">${esc(review?.about || '')}</textarea>
+    <p class="soft">An AI service, Claude by Anthropic, reads what you send. Then a person here decides. After that we delete it, and keep only your name and email address. Anthropic deletes its copy within 30 days, unless it is flagged for misuse or the law requires more.</p>
+    <button class="cta rule-bottom rule-link">${more ? 'Send it' : 'Ask to vote'}${ARROW}</button></form>`;
+}
 function drawJoin() {
   byId('account').textContent = session ? 'You' : 'Vote';
-  const next = !session ? 'out' : !me ? 'new' : `${me.role} ${me.team}`;
+  const next = !session ? 'out' : `${me?.role} ${me?.team} ${review?.state} ${review?.question} ${checking}`;
   if (next === joinState) return; // keeps what somebody is typing
   joinState = next;
   const rules = copy('Want to vote?', 'Voters are real people we have verified. Your name stands next to every vote you give.');
+  const sent = review && !['draft', 'more'].includes(review.state);
   byId('join').innerHTML = !session ? `${rules}<div><form id="sign-in"><label for="s-mail">Email <span>Never shown. We send you a link to sign in</span></label>
       <input id="s-mail" type="email" required maxlength="120" autocomplete="email"><button class="cta rule-bottom rule-link">Send me the link${ARROW}</button></form></div>`
-    : !me ? `${rules}<div><form id="ask"><label for="j-name">Your full name <span>Public, next to your votes</span></label><input id="j-name" required minlength="3" maxlength="80" autocomplete="name">
-      <label for="j-proof">Where can we see that you exist? <span>A university or work page, a profile, or somebody here who knows you. Never shown</span></label>
-      <input id="j-proof" required maxlength="200"><button class="cta rule-bottom rule-link">Ask to vote${ARROW}</button></form>${signOut}</div>`
-    : me.role === 'waiting' ? `${copy('Almost there', 'We write to you to arrange a short video call. After that you can vote.')}<div><p>${esc(me.name)}</p>${signOut}</div>`
-    : `${copy('You', isWizard() ? 'You are a wizard. You can check what comes in, choose problems for your team and vote.' : 'You are verified and can vote.')}
-      <div><p>${esc(me.name)}</p>${isWizard() ? teamPick() : ''}${signOut}</div>`;
+    : me && me.role !== 'waiting' ? `${copy('You', isWizard() ? 'You are a wizard. You can check what comes in, choose problems for your team and vote.' : 'You are verified and can vote.')}
+      <div><p>${esc(me.name)}</p>${isWizard() ? teamPick() : ''}${signOut}</div>`
+    : sent ? `${copy('Almost there', 'We have what you sent. A person here looks at it and decides. Come back to this page to see whether you can vote.')}<div><p>${esc(me.name)}</p>${signOut}</div>`
+    : !checking ? `${copy('Not open yet', 'You are signed in, but we can’t check who exists yet. Please come back soon.')}<div>${signOut}</div>`
+    : `${review?.state === 'more' ? copy('One more thing', 'We need a little more before a person can decide.') : rules}<div>${askForm()}${signOut}</div>`;
 }
 const teamPick = () => `<div class="actions"><label for="team" style="margin:0">Your team</label><select id="team">${me.team ? '' : '<option value="">Choose</option>'}${teams.map((t) => `<option value="${t.id}"${t.id === me.team ? ' selected' : ''}>Team ${esc(t.name)}</option>`).join('')}</select></div>`;
 
@@ -233,15 +257,39 @@ async function step(work, button) {
   }
 }
 
+const verifier = (body) => asMe('/functions/v1/verify-voter', body);
+async function decide(id, approve) {
+  await verifier({ action: 'decide', person: id, approve });
+  for (const f of proofs[id] || []) URL.revokeObjectURL(f.url);
+  delete proofs[id];
+}
+// Pictures are made smaller, which also removes the place and time a phone writes into them.
+async function prepare(file) {
+  if (file.type === 'application/pdf') return file;
+  const picture = await createImageBitmap(file).catch(() => { throw refusal('One of the pictures can’t be read. Please use JPEG, PNG or PDF.') });
+  const scale = Math.min(1, 2000 / Math.max(picture.width, picture.height));
+  const canvas = Object.assign(document.createElement('canvas'), { width: Math.round(picture.width * scale), height: Math.round(picture.height * scale) });
+  canvas.getContext('2d').drawImage(picture, 0, 0, canvas.width, canvas.height);
+  return new Promise((done) => { canvas.toBlob(done, 'image/jpeg', .85) });
+}
+const refusal = (message) => Object.assign(new Error(message), { status: 400 });
+
 const actions = {
   vote: (id, b) => rpc('vote', { problem: id, way: mine(find(id)) === Number(b.dataset.way) ? 0 : Number(b.dataset.way) }),
   accept: (id) => rpc('check_problem', { problem: id, accept: true }),
   decline: (id) => rpc('check_problem', { problem: id, accept: false }),
-  verify: (id) => rpc('check_person', { person: id, is_real: true }),
-  refuse: (id) => rpc('check_person', { person: id, is_real: false }),
+  verify: (id) => decide(id, true),
+  refuse: (id) => decide(id, false),
+  async openProofs(id) {
+    const found = await asMe('/storage/v1/object/list/proofs', { prefix: id, limit: 20 });
+    proofs[id] = await Promise.all(found.map(async ({ name }) => {
+      const file = await asMe(`/storage/v1/object/authenticated/proofs/${id}/${name}`);
+      return { url: URL.createObjectURL(file), image: file.type.startsWith('image/') };
+    }));
+  },
   take: (id) => rpc('take_problem', { problem: id }),
   back: (id) => rpc('put_back', { problem: id }),
-  signOut: async () => { await asMe('/auth/v1/logout?scope=local', {}).catch(() => {}); keep(null) },
+  signOut: async () => { await asMe('/auth/v1/logout?scope=local', {}).catch(() => {}); keep(null); review = null; reviews = [] },
 };
 document.addEventListener('click', (event) => {
   const b = event.target.closest('button');
@@ -258,6 +306,7 @@ document.addEventListener('input', (event) => {
   if (event.target.id === 'entry-text') drafts[event.target.form.dataset.id] = event.target.value;
 });
 
+const uploaded = new WeakSet();
 const forms = {
   async form(form, button) {
     const value = (id) => byId(id).value.trim();
@@ -280,7 +329,23 @@ const forms = {
     form.innerHTML = '<h3 tabindex="-1">We have sent you a link. Open it on this device.</h3>';
     form.firstChild.focus();
   },
-  ask: (form, button) => step(() => rpc('ask_to_vote', { name: byId('j-name').value.trim(), proof: byId('j-proof').value.trim() }), button),
+  ask: (form, button) => step(async () => {
+    const about = byId('j-about').value.trim();
+    const chosen = [...byId('j-files').files];
+    if (!chosen.length && !about) throw refusal('Add a file, a link or the name of somebody who knows you.');
+    if (chosen.length > 5) throw refusal('Please choose at most five files.');
+    const ready = await Promise.all(chosen.filter((f) => !uploaded.has(f)).map(async (f) => [f, await prepare(f)]));
+    if (ready.some(([, blob]) => blob.size > 3e6)) throw refusal('One of the files is too large. PDFs can have up to 3 MB.');
+    await rpc('ask_to_vote', { name: byId('j-name').value.trim(), about });
+    for (const [file, blob] of ready) {
+      const end = blob.type === 'application/pdf' ? 'pdf' : 'jpg';
+      await asMe(`/storage/v1/object/proofs/${myId()}/${crypto.randomUUID()}.${end}`, blob);
+      uploaded.add(file); // so that a second try doesn't send it twice
+    }
+    const label = button.innerHTML;
+    button.textContent = 'Reading what you sent';
+    try { await verifier({ action: 'submit' }) } finally { button.innerHTML = label }
+  }, button),
   entry: (form, button) => {
     const id = form.dataset.id;
     return step(async () => {
