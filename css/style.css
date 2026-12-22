@@ -141,3 +141,27 @@ html { scroll-padding-top: 24px }
 @media (min-width: 641px) and (max-width: 1000px) {
   .tram-sees { min-height: 110px !important }
 }
+
+/* Artworks at the end of the page */
+#plates {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
+  gap: clamp(32px, 6vw, 96px);
+  padding: 88px max(clamp(20px, 4vw, 56px), calc((100% - 1480px) / 2)) 96px;
+}
+#plates img { display: block; width: 100%; height: auto; max-height: 460px; object-fit: contain }
+#plates .grids {
+  grid-column: 1 / -1;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(20px, 3vw, 48px);
+}
+@media (max-width: 640px) {
+  #plates { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block: 56px 64px }
+  #plates > img:first-child { grid-column: 1 / -1 }
+  #plates .grids { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
