@@ -6,7 +6,7 @@ const SLIDES = {
   'pitch-need.html': 'tangled border orchestrate reasons objection',
   'pitch-bet.html': 'commodity labs tree ask',
   'pitch-platform.html': 'call board better evening test',
-  'pitch-community.html': 'community question teach invite twelve',
+  'pitch-community.html': 'community question teach invite twelve hubs',
   'pitch-house.html': 'house week place join',
 };
 function followSlide() {
