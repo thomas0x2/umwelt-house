@@ -30,6 +30,7 @@
     oat, sph, hub, gallery, ipz, airport,
     ['RAI Institute', -771, -4890, 'Elias-Canetti-Strasse · Oerlikon', 'The Robotics and AI Institute studies how robots can learn to move, manipulate objects and work with people.', 'rai'],
     ['Disney Research', -593, -1328, 'Stampfenbachstrasse', 'Disney Research Studios develops tools for filmmaking, from facial animation to visual effects.', 'disney'],
+    ['On', -3208, -2630, 'Förrlibuckstrasse · Zürich West', 'At the headquarters of On, robots make the upper part of running shoes. Each one sprays it in a single piece, in about three minutes.'],
     ['NVIDIA', -1427, -1113, 'Europaallee · Zürich', 'NVIDIA’s Zürich team develops simulation tools that let robots learn tasks in virtual environments before trying them in the physical world.', 'nvidia'],
     ['OpenAI', -1277, -384, 'Talstrasse · Registered address', 'OpenAI has a research team in Zürich. This building is the Swiss company’s registered address. Its research office may be elsewhere.', 'openai'],
     ['Anthropic', -709, -24, 'Fraumünsterpost · Planned move', 'Anthropic plans to move its Zürich team into the former post office beside the Limmat. The building shown is its future office.', 'anthropic'],
@@ -47,7 +48,8 @@
     ['Robotics startups',gallery,'Across the Zürich region','ANYbotics builds four-legged inspection robots, Flexion software for humanoids, Gravis Robotics excavators that work on their own, Forgis software that connects factory machines, Dream Machines robot arms that learn by being shown, Enact robots with a sense of touch, and Black Forest Labs Robotics, formerly mimic, robot hands.'],
     ['AI startups',eth,'Across the Zürich region','LatticeFlow AI tests whether AI systems are safe and follow the rules. Seldon makes training data and tests for AI labs. DeepJudge builds AI search for law firms, Jua weather models, EthonAI software that finds faults in factories, Unique agents for banks. Invariant Labs, now part of Snyk, and Lakera, bought by Check Point, protect AI agents from attacks.'],
     ['ELLIS',oat,'European research network','The ETH AI Center hosts the Zürich unit of the European Laboratory for Learning and Intelligent Systems.'],
-    ['Tecan',eth,'Laboratory automation · Männedorf','Tecan builds robots that handle liquids and automate lab work. They let researchers run the same experiment across hundreds of samples.'],
+    ['Established companies',eth,'Across the Zürich region','Tecan builds lab robots, Mettler-Toledo lab instruments, ABB Robotics robot arms and Hexagon a humanoid for factories. Sensirion and Kistler make sensors, Hitachi Energy transformers for power grids.'],
+    ['IBM Research',eth,'Research lab · Rüschlikon','IBM’s lab in Rüschlikon works on quantum computers and on AI that simulates physics for engineers. It also built a robot lab that makes molecules from recipes written by AI.'],
     ['CSCS',oat,'Swiss National Supercomputing Centre · Lugano','CSCS worked with ETH Zürich and EPFL on Apertus, providing the computing power to train open models.'],
     ['EUAIS',club,'European student network','In this scenario the ETH AI Club connects students at Open Frontier with AI societies across Europe through EUAIS.']
   ]
@@ -240,7 +242,7 @@
     } else if(site===startup) {
       block(-7,-5,6,8,8)
       block(1,-2,6,8,6)
-    } else block(-5,-4,10,8,7)
+    } else block(-3,-2,6,5,4)
     ink.shadowBlur=0
   }
 
