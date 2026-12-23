@@ -198,15 +198,56 @@ circle.zero{fill:#4fd46a}.zero{animation:zero 9s infinite both}@keyframes zero{0
 .frame .disk{inset:auto;transform:translate(-50%,-50%);border-radius:50%;background:#272727;box-shadow:0 1px #999,0 5px #313131,0 6px #888,0 11px #333,0 12px #777,0 17px #252525,0 18px #666}
 .frame canvas[tabindex]{cursor:grab;touch-action:pan-y;pointer-events:auto}
 .frame canvas[tabindex]:active{cursor:grabbing}
-#model .network-links button{position:absolute;top:0;padding:10px 4px;color:#75ea8b;letter-spacing:.04em;font-size:clamp(11px,2.7vw,14px);white-space:nowrap;line-height:20px}
-#model .network-links button:nth-child(1){left:3%}
-#model .network-links button:nth-child(2){left:50%;transform:translateX(-50%)}
-#model .network-links button:nth-child(3){right:3%}
-#model .network-links button:nth-child(n+4){top:auto;bottom:6px}
-#model .network-links button:nth-child(4){right:2%}
-#model .network-links button:nth-child(5){right:18%}
-#model .network-links button:nth-child(6){left:3%}
-#model .network-links button[aria-pressed=true]{color:white;text-decoration:underline;text-underline-offset:5px}
+.landmark {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: #88ff48;
+  /* The display grid stays fixed as the line moves across the city. */
+  mask: radial-gradient(circle, #000 42%, #0009 72%) 0 0 / 2px 2px;
+}
+.landmark svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 1px #002505) drop-shadow(0 0 2px #1cff00) drop-shadow(0 0 5px #25ff0066);
+}
+#model .landmark-name {
+  position: absolute;
+  top: 0;
+  left: 3px;
+  height: 44px;
+  padding: 0 20px 5px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: none;
+  color: inherit;
+  border: none;
+  font: inherit;
+  font-size: clamp(16px, 1.25vw, 18px);
+  font-weight: 500;
+  line-height: 1.25;
+  text-shadow: 0 0 2px #5fff21, 0 0 7px #34ff00a8;
+  text-align: left;
+  pointer-events: auto;
+  cursor: pointer;
+}
+#model .landmark-name::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  bottom: .7em;
+  width: 2px;
+  height: 2px;
+  background: currentColor;
+  box-shadow: -2px -2px, -4px -4px, -2px 2px, -4px 4px;
+  filter: drop-shadow(0 0 2px #38ff00);
+}
+#model .landmark-name small { font-size: 12px; font-weight: 500 }
+#model .landmark-name:hover { color: #caff99 }
 .zoom{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);display:flex}
 #model .zoom button,#model .browse>button{font-size:22px;width:42px;height:42px}
 #model .story{max-width:74ch;margin:18px auto 0;text-align:center;text-wrap:pretty;color:#e3e7e5}
@@ -409,9 +450,12 @@ new IntersectionObserver(e=>{const v=e[e.length-1].isIntersecting;if(v&&!on){on=
 <p class="story"></p>
 <div class="frame">
 <noscript><img src="assets/from-below/model/still.webp" alt="A round model of Zürich with the lake and the places named below"></noscript><div class="disk"></div><canvas class="ground" aria-hidden="true"></canvas>
-<canvas class="city" tabindex="0" aria-label="Zürich from above. Drag or use arrow keys to turn, plus or minus to zoom, Home to reset."></canvas>
+<canvas class="city" tabindex="0" aria-label="Zürich from above. Drag or use arrow keys to turn, plus or minus to zoom, Home to reset, Space to pause."></canvas>
 <canvas class="routes" aria-hidden="true"></canvas>
-<div class="network-links" role="group" aria-label="Outside connections"></div>
+<div class="landmark" hidden>
+<button type="button" class="landmark-name" title="Next stop"><span></span><small></small></button>
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path class="leader" stroke-linejoin="round"/></svg>
+</div>
 <div class="zoom"><button aria-label="Zoom out">−</button><button aria-label="Zoom in">+</button><button aria-label="Reset map">↺</button></div>
 </div>
 <div class="browse">

@@ -12,15 +12,16 @@
   // Locations are east / south of LV95 2684000 E, 1247000 N.
   const hub = ['J Floor + Bluelion Hub', -2304, -2060, 'Hardbrücke · Josefstrasse', 'Bluelion’s converted laundry is a home for founders. We group J Floor with Bluelion here to show the connection between student projects and new companies.', 'hub']
   const sph = ['SPH', -259, -1040, 'Student Project House', 'The former ETH heating plant houses Student Project House (SPH). Students prototype ideas here and find collaborators in its workshops.', 'sph']
-  const club = ['ETH AI Club', -3400, -4360, 'Hönggerberg · Open Frontier', 'In 2028 we imagine the club preparing a workshop in HWS, the planned home of ETH’s computer science department. ETH expects construction to finish in 2032.']
+  const club = ['ETH AI Club', -3400, -4360, 'Hönggerberg · Open Frontier', 'At Hönggerberg, students and staff build tools to automate research and design. In the Open Frontier workshop, they test those tools on questions from Umwelt House.']
   const house = ['Umwelt House', 295, 1140, 'Seefeld · A villa near the lake', 'Imagine twelve people living together in Seefeld. They bring questions from art, science and public life to the students building research tools at the club. The villa is fictional.']
-  const lab = ['CERN for AI', 4220, -4170, 'Dübendorf · A shared research centre', 'Imagine scaling up the collaboration behind Apertus. Universities, labs and computing centres pool their resources, then publish the models and experimental results for everyone to use.']
-  const startup = ['Startups', -3200, -1840, 'Zürich West', 'Founders from J Floor and Student Project House build companies on the centre’s open research. A model for discovering materials, for example, could become a tool for designing batteries.']
+  const lab = ['People at CERN for AI', 4220, -4170, 'Dübendorf', 'An ETH AI Club engineer and an urban planner from Umwelt House work side by side. They ask which streets could stay cool in a heatwave, run thousands of simulations and publish the results.']
+  const startup = ['Research spinouts', -3200, -1840, 'Zürich West', 'Founders from J Floor, Bluelion Hub and SPH build a company around the centre’s heat simulations. Their tool lets cities compare trees, shade and paving before rebuilding a street.']
+  const studio = ['Creative work', -4280, -390, 'Altstetten · Artists’ studio', 'Filmmakers and sound artists turn the same simulations into a film projected onto Zürich’s façades. Neighbours watch their own street live through two different summers, then vote on a redesign.']
   const oat = ['ETH AI Center', -338, -4953, 'Andreasturm · Oerlikon', 'Researchers here connect ETH to a wider network. Together, ETH Zürich, EPFL and the Swiss National Supercomputing Centre developed Apertus, a family of open AI models.', 'oat']
   const eth = ['ETH Zürich', -234, -879, 'Hauptgebäude · Rämistrasse', 'The main building overlooks the old town. A short walk connects its lecture halls to UZH and the student workshops at SPH.', 'eth']
   const gallery = ['The Gallery', 529, -6261, 'Glattpark · Opfikon', 'Robotics founders and engineering teams share a building between Oerlikon and the airport, with space to prototype and test hardware.', 'gallery']
   const airport = ['The Circle', 976, -9082, 'Kloten · Zürich Airport', 'Novo Nordisk, Microsoft and Oracle have offices in the same airport complex. Microsoft’s Spatial AI Lab is a separate site on the lakeshore in Wollishofen.', 'circle']
-  const ipz = ['IPZ · ETH Robotics Club', 6058, -4246, 'ETH Hangar · Dübendorf', 'The ETH Robotics Club builds robots and drones in Hangar 3 at Innovation Park Zürich (IPZ). The airfield gives student teams space to build and test full-sized machines.', 'ipz']
+  const ipz = ['IPZ · ETH Robotics Club', 6058, -4246, 'ETH Hangar · Dübendorf', 'The ETH Robotics Club, ARIS, AMZ Racing, CRATER, IVY Robotics, Project Daedalus and others work at Innovation Park Zürich (IPZ). The airfield gives these student teams space to build and test full-sized machines.', 'ipz']
   const today = [
     eth,
     ['University of Zürich', -191, -698, 'Kollegiengebäude · Rämistrasse', 'Across from ETH, the University of Zürich brings researchers from medicine, the sciences and the humanities into the city’s AI community.', 'uzh'],
@@ -36,7 +37,8 @@
     ['Apple', -1139, -684, 'Löwenstrasse · Apple Switzerland', 'Apple develops AI systems in Zürich. The map shows its registered Swiss office, which may differ from the research lab.', 'apple']
   ]
   const planned = [club,house,...today]
-  const stages = [today,planned,[lab,startup,...planned]]
+  const outcomes = [lab,startup,studio]
+  const stages = [today,planned,[...outcomes,...planned]]
   // The anchors indicate related work in Zürich, not a formal partnership.
   const links = [
     ['SNAI',eth,'Swiss National AI Institute','ETH Zürich and EPFL jointly founded SNAI to connect AI researchers across Switzerland.'],
@@ -46,15 +48,24 @@
     ['CSCS',oat,'Swiss National Supercomputing Centre · Lugano','CSCS worked with ETH Zürich and EPFL on Apertus, providing the computing power to train open models.'],
     ['EUAIS',club,'European student network','In this scenario the ETH AI Club connects students at Open Frontier with AI societies across Europe through EUAIS.']
   ]
-  let connections, anchors
-  function measureLinks() {
-    const bounds=frame.getBoundingClientRect()
-    anchors=Array.from(network.children,b=>{
-      const rect=b.getBoundingClientRect()
-      const x=rect.left-bounds.left+rect.width/2
-      const y=rect.top-bounds.top
-      return [x,y<h/2?y+rect.height:y]
-    })
+  let connections
+  const hud=frame.querySelector('.landmark')
+  const label=hud.querySelector('button')
+  const leader=hud.querySelector('.leader')
+  let baseline, labelEnd
+  function measureLabel() {
+    baseline=label.offsetHeight
+    labelEnd=label.offsetLeft+label.offsetWidth
+  }
+  // Match the fixed phosphor readout and 45-degree elbow on the home page.
+  function trackRoof(index) {
+    const [x,groundY]=points[index]
+    const y=groundY-Math.max(8,Math.min(24,scale*130))
+    hud.style.opacity=fade
+    const limit=Math.max(0,Math.min(60,y-baseline-5))
+    const elbow=Math.max(x-limit,Math.min(x+limit,labelEnd))
+    const knee=baseline+Math.abs(x-elbow)
+    leader.setAttribute('d',`M3 ${baseline}H${Math.max(labelEnd,elbow)}M${elbow} ${baseline}L${x} ${knee}V${y}`)
   }
   const view = { angle: -.93, tilt: .63, zoom: 1 }
   let w, h, cx, cy, scale, cos, sin, stage, selected, buttons, points, drag
@@ -120,9 +131,9 @@
     if (!w) return
     cos = Math.cos(view.angle)
     sin = Math.sin(view.angle)
-    scale = Math.min(w*.475,(h-128)/2/view.tilt) / radius * view.zoom
+    scale = Math.min(w*.475,(h-148)/2/view.tilt) / radius * view.zoom
     cx = w/2
-    cy = h/2 - 10
+    cy = h/2 - 2
     if (view.zoom>1 && focus) {
       // Keep the chosen site visible when zooming or turning the disk.
       const [x,y]=project(focus[1],focus[2])
@@ -221,6 +232,8 @@
     } else if(site===club) {
       block(-6,-5,12,10,4)
       block(-4,-3,7,6,12)
+    } else if(site===studio) {
+      for(let j=0;j<3;j++) block(-6,-6+j*4,12,4,4,3)
     } else if(site===startup) {
       block(-7,-5,6,8,8)
       block(1,-2,6,8,6)
@@ -295,7 +308,8 @@
       const ctx=copy.getContext('2d')
       let previous
       thumbnails.set(name,angle=>{
-        if(angle!==previous) {
+        // Avoid GPU readbacks for subpixel changes in the small map thumbnails.
+        if(previous===undefined || Math.abs(angle-previous)>.035) {
           gpu.bindVertexArray(vao)
           gpu.clear(gpu.COLOR_BUFFER_BIT|gpu.DEPTH_BUFFER_BIT)
           gpu.uniform4f(camera,Math.cos(angle),Math.sin(angle),.97/size,height/2)
@@ -309,7 +323,6 @@
     }
     draw()
   }
-  const network=root.querySelector('.network-links')
   const directory=root.querySelector('.sites')
   const captions=root.querySelector('.place')
   let external=-1
@@ -330,60 +343,22 @@
   }
 
   function overlay(time) {
-    cancelAnimationFrame(clock)
     ink.clearRect(0,0,w,h)
     const sites=stages[stage]
     const location=site=>points[sites.indexOf(site)]
     if(stage===2) {
       for(const site of planned) arc(location(site),location(lab),time,sites[selected]===site)
-      for(const site of [lab,hub,sph]) arc(location(site),location(startup),time,true)
-    }
-    connections.forEach(([,site],i)=>{
-      const [x,y]=anchors[i]
-      const target=location(stage===2?lab:site)
-      if(stage===2) arc([x,y],target,time,i===external)
-      else {
-        ink.setLineDash([3,5])
-        path([[x,y],target],'#001507bd',3)
-        path([[x,y],target],i===external?'#dcff9d':'#62ef88',i===external?2:1.15)
-        ink.setLineDash([])
+      for(const site of [startup,studio]) {
+        arc(location(lab),location(site),time,sites[selected]===site || sites[selected]===lab)
       }
-    })
-    if(external>=0) {
-      const target=connections[external][1]
-      const [x,y]=anchors[external]
-      const [u,v]=location(target)
-      if(stage!==2) path([[x,y],[u,v]],'#84ff94',1.8)
     }
-    if(stage===2 && visible && !reduced.matches) clock=requestAnimationFrame(overlay)
-    sites.forEach((site,i)=>{
-      if(selected!==i) building(site,false,i)
-    })
-    if(selected>=0) building(sites[selected],true,selected)
-    if(selected>=0) {
-      const [x,y]=points[selected]
-      const name=sites[selected][0]
-      ink.save()
-      ink.font=(w<500?'12px':'15px')+' "IBM Plex Mono",monospace'
-      const pad=ink.measureText(name).width/2+4
-      const tx=Math.max(pad,Math.min(w-pad,x+(x>w/2?-1:1)*w*.15))
-      const ty=y<cy?Math.min(h-70,y+65):Math.max(68,y-65)
-      const end=ty+(y<cy?-12:12)
-      const line=[[x,y+(y<cy?9:-13)],[tx,end],[tx+(tx>x?1:-1)*(pad-4),end]]
-      ink.shadowColor='#45ff73'
-      ink.shadowBlur=3
-      path(line,'#001706',3)
-      path(line,'#82fa8c',1)
-      ink.textAlign='center'
-      ink.textBaseline='middle'
-      ink.strokeStyle='#09100b'
-      ink.lineJoin='round'
-      ink.lineWidth=4
-      ink.strokeText(name,tx,ty)
-      ink.fillStyle='#98ffa2'
-      ink.fillText(name,tx,ty)
-      ink.restore()
-    }
+    const active=external<0?selected:sites.indexOf(connections[external][1])
+    ink.globalAlpha=.6
+    sites.forEach((site,i)=>building(site,false,i))
+    ink.globalAlpha=fade
+    building(sites[active],true,active)
+    ink.globalAlpha=1
+    trackRoof(active)
   }
 
   function renderDetail(){
@@ -400,34 +375,65 @@
   const tours=[
     [...today,...links.filter(([,site])=>site!==club)],
     [club,house,links.find(([,site])=>site===club)],
-    [lab,hub,sph,startup]
+    outcomes
   ]
   const toggle=root.querySelector('.play')
   const counter=root.querySelector('.position')
   const pane=root.querySelector('.detail')
-  let timer, playing=!reduced.matches, cursor=0, hovering=false
+  const dwell=6500, fadeTime=500, turn=120000
+  let playing=!reduced.matches, cursor=0, hovering=false
+  let elapsed=fadeTime, fade=1, lastTime=null, resumeAt=0
+  function animate(time) {
+    clock=requestAnimationFrame(animate)
+    if(time<resumeAt) return
+    const dt=lastTime===null?0:time-lastTime
+    if(lastTime!==null && dt<32) return
+    lastTime=time
+    if(!reduced.matches) view.angle+=Math.PI*2*Math.min(dt,100)/turn
+    elapsed+=dt
+    if(elapsed>=dwell) {
+      elapsed%=dwell
+      fade=reduced.matches?1:0
+      step(1,false,true)
+    }
+    fade=reduced.matches?1:Math.min(1,elapsed/fadeTime,(dwell-elapsed)/fadeTime)
+    draw()
+  }
   function schedule() {
-    clearTimeout(timer)
+    cancelAnimationFrame(clock)
+    lastTime=null
     toggle.textContent=playing?'Ⅱ':'▶'
     toggle.setAttribute('aria-label',playing?'Pause tour':'Play tour')
     captions.setAttribute('aria-live',playing?'off':'polite')
     if(playing && visible && !document.hidden && !drag && !hovering)
-      timer=setTimeout(()=>step(1),6500)
+      clock=requestAnimationFrame(animate)
+    else if(fade!==1) {
+      fade=1
+      elapsed=fadeTime
+      if(points) overlay(performance.now())
+    }
+  }
+  function holdCamera() {
+    resumeAt=performance.now()+3000
+    elapsed=fadeTime
+    fade=1
+    lastTime=null
   }
   function pause() {
     playing=false
     schedule()
   }
-  function visit(index,manual=false,scroll=true) {
+  function visit(index,manual=false,scroll=true,automatic=false) {
     if(manual) pause()
     const tour=tours[stage]
     cursor=(index+tour.length)%tour.length
     const site=tour[cursor]
-    select(stages[stage].indexOf(site),connections.indexOf(site),true,scroll)
+    select(stages[stage].indexOf(site),connections.indexOf(site),true,scroll,automatic)
   }
-  function step(delta,manual=false) {
-    visit(cursor+delta,manual)
+  function step(delta,manual=false,automatic=false) {
+    visit(cursor+delta,manual,true,automatic)
   }
+  label.onclick=()=>step(1)
   toggle.onclick=()=>{
     playing=!playing
     if(playing && !buttons.some(b=>b.getAttribute('aria-pressed')==='true')) visit(cursor)
@@ -476,28 +482,36 @@
     touch=null
   }
 
-  function select(i,link=-1,recenter=false,scroll=true) {
+  function select(i,link=-1,recenter=false,scroll=true,automatic=false) {
     selected=i
     external=link
     const item=link<0?stages[stage][i]:connections[link]
     const index=tours[stage].indexOf(item)
     if(index>=0) {
       cursor=index
-      if(scroll) directory.scrollLeft=center(buttons[index])
+      if(scroll) directory.scrollTo({left:center(buttons[index]),behavior:automatic && !reduced.matches?'smooth':'instant'})
     }
     counter.textContent=index<0?'':(index+1)+' / '+buttons.length
     buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===index))
-    schedule()
-    Array.from(network.children).forEach((b,j)=>b.setAttribute('aria-pressed',j===link))
+    if(!automatic) {
+      fade=1
+      elapsed=fadeTime
+      schedule()
+    }
     const name=item[0]
     const [title,text]=item.slice(link<0?3:2)
+    hud.hidden=false
+    label.querySelector('span').textContent=name
+    label.querySelector('small').textContent=link<0?title.split(' · ')[0]:'Outside connection'
+    label.setAttribute('aria-label',name+'. Show next stop')
+    measureLabel()
     const heading=document.createElement('b')
     heading.textContent=name+' · '+title
     captions.replaceChildren(heading,text)
     if(recenter && view.zoom>1) {
       focus=i>=0?item:item[1]
-      draw()
-    } else if(points) {
+      if(!automatic) draw()
+    } else if(points && !automatic) {
       renderDetail()
       overlay(performance.now())
     }
@@ -515,21 +529,13 @@
     })
     directory.replaceChildren(...buttons)
 
-    connections=links.filter(([,site])=>stages[index].includes(site))
-    network.replaceChildren(...connections.map(([name],i)=>{
-      const b=document.createElement('button')
-      b.textContent=name
-      b.onpointerenter=()=>{hovering=true;select(-1,i)}
-      b.onpointerleave=()=>{hovering=false;schedule()}
-      b.onclick=()=>{pause();select(-1,i,true)}
-      return b
-    }))
+    connections=links.filter(link=>tours[index].includes(link))
     root.querySelector('.story').textContent=[
       'From student robots to automated labs, Zürich’s researchers and founders build on one another’s work.',
       'The ETH AI Club at Hönggerberg and Umwelt House in Seefeld connect local projects with students across Europe through EUAIS.',
-      'A CERN for AI could build on the collaboration behind Apertus. Founders from J Floor, Bluelion Hub and SPH could turn its open research into startups.'
+      'What if the people behind a CERN for AI shared their automated research as openly as the teams behind Apertus? One study could spark a startup and a film that changes how a city votes.'
     ][index]
-    measureLinks()
+    resumeAt=0
     visit(0)
     reset()
   }
@@ -539,20 +545,22 @@
     draw()
   }
   function zoom(step) {
-    focus=stages[stage][selected] || null
+    holdCamera()
+    focus=external>=0?connections[external][1]:stages[stage][selected]
     view.zoom=Math.max(1,Math.min(4,view.zoom+step))
     draw()
   }
   tabs.forEach((b,i)=>b.onclick=()=>show(i))
   frame.querySelectorAll('.zoom button').forEach((b,i)=>b.onclick=[()=>zoom(-.5),()=>zoom(.5),reset][i])
   city.onkeydown=e=>{
+    if(e.key===' ') {e.preventDefault();toggle.click();return}
     const action={
       ArrowLeft:()=>view.angle-=.12, ArrowRight:()=>view.angle+=.12,
       ArrowUp:()=>view.tilt=Math.min(.91,view.tilt+.05),
       ArrowDown:()=>view.tilt=Math.max(.36,view.tilt-.05),
       Home:reset,'+':()=>zoom(.5),'=':()=>zoom(.5),'-':()=>zoom(-.5)
     }[e.key]
-    if(action){e.preventDefault();action();draw()}
+    if(action){e.preventDefault();holdCamera();action();draw()}
   }
   function hit(e) {
     if(!points) return -1
@@ -581,14 +589,14 @@
     }
   }
   city.onpointerleave=()=>{hovering=false;schedule()}
-  city.onlostpointercapture=()=>{drag=null;city.style.cursor="";schedule()}
+  city.onlostpointercapture=()=>{drag=null;city.style.cursor="";holdCamera();schedule()}
   show(1)
-  document.fonts.ready.then(()=>{measureLinks();draw()})
+  document.fonts.ready.then(()=>{measureLabel();draw()})
   new ResizeObserver(()=>{
     w=frame.clientWidth
     h=frame.clientHeight
     directory.scrollLeft=center(buttons[cursor])
-    measureLinks()
+    measureLabel()
     const dpr=Math.min(2,Math.max(1.5,devicePixelRatio))
     for(const canvas of [city,ground.canvas,ink.canvas]) {
       canvas.width=w*dpr
