@@ -14,9 +14,9 @@
   // Locations are east / south of LV95 2684000 E, 1247000 N. Those of the club's space, Umwelt House and everything in 2034 are placeholders.
   const hub = ['J Floor + Bluelion Hub', -2304, -2060, 'Hardbrücke · Josefstrasse', 'Bluelion’s converted laundry is a home for founders. We group J Floor with Bluelion here to show the connection between student projects and new companies.', 'hub']
   const sph = ['SPH', -259, -1040, 'Student Project House', 'The former ETH heating plant houses Student Project House (SPH). Students prototype ideas here and find collaborators in its workshops.', 'sph']
-  const club = ['ETH AI Club', -3400, -4360, 'Location TBD · Open Frontier', 'Students and staff build tools to automate research and design, and test them on any question they like. Some may come from Umwelt House.']
+  const club = ['ETH AI Club', -3400, -4360, 'Location TBD · Open Frontier', 'Students and staff build tools to automate research and design, and test them on any question they like. Some may come from Umwelt.']
   const house = ['Umwelt House', 295, 1140, 'Location TBD', 'Imagine twelve people living together. They bring questions from art, science and public life to the students building tools for research and design at the club.']
-  const lab = ['Invention Factory', 4220, -4170, 'Location TBD', 'An ETH AI Club engineer and an urban planner from Umwelt House work side by side. They ask which streets could stay cool in a heatwave, run thousands of simulations and publish the results.']
+  const lab = ['Invention Factory', 4220, -4170, 'Location TBD', 'An ETH AI Club engineer and an urban planner from Umwelt work side by side. They ask which streets could stay cool in a heatwave, run thousands of simulations and publish the results.']
   const startup = ['Research spinouts', -3200, -1840, 'Imagined example', 'Founders from J Floor, Bluelion Hub and SPH build a company around the centre’s heat simulations. Their tool lets cities compare trees, shade and paving before rebuilding a street.']
   const studio = ['Creative work', -4280, -390, 'Imagined example · Artists’ studio', 'Filmmakers and sound artists turn the same simulations into a film projected onto Zürich’s façades. Neighbours watch their own street live through two different summers, then vote on a redesign.']
   const oat = ['ETH AI Center', -338, -4953, 'Andreasturm · Oerlikon', 'Researchers here connect ETH to a wider network. Together, ETH Zürich, EPFL and the Swiss National Supercomputing Centre developed Apertus, a family of open AI models.', 'oat']
@@ -542,7 +542,7 @@
     connections=links.filter(link=>tours[index].includes(link))
     root.querySelector('.story').textContent=[
       'From student robots to automated labs, Zürich’s researchers and founders build on one another’s work.',
-      'The ETH AI Club’s space and Umwelt House connect local projects with students across Europe through EUAIS, a planned network of student AI societies.',
+      'The ETH AI Club’s space and Umwelt connect local projects with students across Europe through EUAIS, a planned network of student AI societies.',
       'What if the people behind an Invention Factory for research, engineering and design shared their work as openly as the teams behind Apertus? One study could spark a startup and a film that changes how a city votes.'
     ][index]
     resumeAt=0
