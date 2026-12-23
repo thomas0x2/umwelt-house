@@ -109,7 +109,8 @@ a{color:inherit}a:focus-visible{outline:2px solid #4fd46a;outline-offset:3px}
 .ask{background:#edf2fc;border-left:3px solid #1b50ae;padding:22px 20px;align-self:start}
 .contact{padding-block:34px 44px}.time{margin-top:26px}.time>div{display:inline-flex;margin-top:10px;border:1px solid #ffffff80}.time button{all:unset;box-sizing:border-box;min-width:88px;min-height:48px;padding:10px 18px;text-align:center;cursor:pointer;font:400 15px/1.4 'Martian Mono',monospace}.time button+button{border-left:1px solid #ffffff80}.time button:hover{background:#ffffff1f}.time button[aria-pressed=true]{background:#a63ff0;color:#fff;font-weight:700}.time button:focus-visible{outline:2px solid #fff;outline-offset:3px;position:relative}
 html[data-t="30"] [data-in]:not([data-in~="30"]),html[data-t="2"] [data-in]:not([data-in~="2"]),html[data-t="10"] [data-in]:not([data-in~="10"]){display:none!important}
-.turntable{position:relative;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.turntable:active{cursor:grabbing}.turntable:focus-visible{outline:2px solid #fff;outline-offset:3px}.turntable img,.turntable canvas{display:block;width:100%;height:auto}.turntable canvas{position:absolute;inset:0;opacity:0}.turntable.on .flat,.turntable.real .solid{opacity:1}.turntable canvas.solid{height:100%;transition:opacity .4s}.turntable:not(.real) :is(.solid,.zoom){pointer-events:none}.turntable .zoom{left:auto;right:0;bottom:0;background:#0d1119cc;transform:none;opacity:0;transition:opacity .4s}.turntable.real .zoom{opacity:1}.turntable .zoom button{all:unset;box-sizing:border-box;width:42px;height:42px;text-align:center;font:400 22px/42px 'IBM Plex Mono','Martian Mono',monospace;cursor:pointer;text-shadow:0 0 6px #000}.turntable .zoom button:focus-visible{outline:2px solid #fff}.turntable span{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:5px 12px;background:#000b;font:400 12px/1.4 'Martian Mono',monospace;white-space:nowrap;pointer-events:none;transition:opacity .4s}.turntable.used span{opacity:0}
+.turntable img{clip-path:polygon(2.1% 44.2%,31.7% 7.8%,94.3% 31.4%,91.8% 43%,75.7% 94.2%,5.4% 55.8%)}
+.turntable{background:#000;position:relative;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.turntable:active{cursor:grabbing}.turntable:focus-visible{outline:2px solid #fff;outline-offset:3px}.turntable img,.turntable canvas{display:block;width:100%;height:auto}.turntable canvas{position:absolute;inset:0;opacity:0}.turntable.on .flat,.turntable.real .solid{opacity:1}.turntable canvas.solid{height:100%;transition:opacity .4s}.turntable:not(.real) :is(.solid,.zoom){pointer-events:none}.turntable .zoom{left:auto;right:0;bottom:0;background:#000c;transform:none;opacity:0;transition:opacity .4s}.turntable.real .zoom{opacity:1}.turntable .zoom button{all:unset;box-sizing:border-box;width:42px;height:42px;text-align:center;font:400 22px/42px 'IBM Plex Mono','Martian Mono',monospace;cursor:pointer;text-shadow:0 0 6px #000}.turntable .zoom button:focus-visible{outline:2px solid #fff}.turntable span{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:5px 12px;background:#000b;font:400 12px/1.4 'Martian Mono',monospace;white-space:nowrap;pointer-events:none;transition:opacity .4s}.turntable.used span{opacity:0}
 .marks{display:grid;grid-template-columns:1fr 1.22fr;gap:0 4.5%;align-items:center;max-width:410px;padding-block:12px;margin-top:8px;transition:opacity .2s}.marks img{display:block;width:100%;height:auto}.marks:hover,.mark:hover{opacity:.72}.mark{display:block;width:max-content;transition:opacity .2s}.plan.umw .mark{flex:none}.club h2{margin:16px 0 0}.club .label+p{margin-top:14px}
 .whole{display:block;width:100%;height:auto}.scene .by{display:block;width:170px;height:auto;margin-top:18px}
 .parts .talk{padding-block:34px 44px;align-content:center}.talk h2{font-size:26px;line-height:1.1}.talk h2 .thin{font-size:2.9em;letter-spacing:0;display:block;color:#4fd46a;margin-top:4px}.talk p{margin-top:16px}
@@ -462,13 +463,37 @@ near.observe(box)})()
 c.width=W;c.height=W*.75
 const still=matchMedia('(prefers-reduced-motion:reduce)'),pics=[],mod=i=>(i%N+N)%N
 let at=0,shown=null,speed=0,from=null,last=0,raf=0,used=false,model=null
+// The fallback frames include a grid. Project the slab and the two far walls
+// with the same 30° camera as the model, clipping away the surrounding plane.
+function drawFrame(image){
+  const angle=Math.atan2(14.89,30.01)-pics.indexOf(image)*2*Math.PI/N
+  const sin=Math.sin(angle),cos=Math.cos(angle)
+  const horizontal=Math.hypot(14.89,30.01),distance=Math.hypot(horizontal,33.4)
+  const tilt=33.4/distance,flat=horizontal/distance
+  function corner(x,z,y){
+    const depth=x*sin+z*cos,h=y+.4
+    const scale=c.height/2/Math.tan(Math.PI/12)/(distance-depth*flat-h*tilt)
+    xctx.lineTo(W/2+(x*cos-z*sin)*scale,c.height/2+(depth*tilt-h*flat)*scale)
+  }
+  const xctx=x,dx=12*Math.sign(sin),dz=8.5*Math.sign(cos)
+  x.fillStyle='#000'
+  x.fillRect(0,0,W,c.height)
+  x.save()
+  x.beginPath()
+  corner(-dx,-dz,3.8);corner(dx,-dz,3.8);corner(dx,-dz,-.16)
+  corner(dx,dz,-.16);corner(-dx,dz,-.16);corner(-dx,dz,3.8)
+  x.closePath()
+  x.clip()
+  x.drawImage(image,0,0,W,c.height)
+  x.restore()
+}
 function draw(){if(model)return
   const want=mod(Math.round(at));box.setAttribute('aria-valuenow',want*4)
   // while they load, the closest picture that is there
   let best=null;for(let d=0;d<=N/2&&!best;d++)best=[want+d,want-d].map(mod).map(i=>pics[i]).find(p=>p)
-  if(best&&best!==shown){x.drawImage(best,0,0,W,W*.75);shown=best;box.classList.add('on')}}
+  if(best&&best!==shown){drawFrame(best);shown=best;box.classList.add('on')}}
 async function start(){const n=navigator,weak=n.connection?.saveData||n.deviceMemory<3
-  if(!weak)try{let late;const ready=import(new URL(box.dataset.model+'space.js',document.baseURI)).then(m=>m.start(box,solid,new URL(box.dataset.model+'space.glb',document.baseURI).href,still.matches)),limit=new Promise((_,no)=>late=setTimeout(no,25000,Error('slow')))
+  if(!weak)try{let late;const ready=import(new URL(box.dataset.model+'space.js?v=black',document.baseURI)).then(m=>m.start(box,solid,new URL(box.dataset.model+'space.glb',document.baseURI).href,still.matches)),limit=new Promise((_,no)=>late=setTimeout(no,25000,Error('slow')))
     const m=await Promise.race([ready,limit]);clearTimeout(late);model=m;box.classList.add('real');box.setAttribute('role','group');for(const a of['aria-valuenow','aria-valuemin','aria-valuemax'])box.removeAttribute(a)
     box.querySelectorAll('.zoom button').forEach((b,i)=>b.onclick=()=>{touched();[()=>m.orbit(0,0,1.25),()=>m.orbit(0,0,.8),m.home][i]()})
     return}catch(e){console.warn(e)}
