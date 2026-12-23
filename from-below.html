@@ -175,26 +175,93 @@ circle.zero{fill:#4fd46a}.zero{animation:zero 9s infinite both}@keyframes zero{0
 /* The model */
 #model{padding-block:34px 44px;border-top:1px solid #4a4d4c}
 #model h2{font-size:clamp(42px,12.4vw,76px);line-height:1;margin-bottom:18px;text-wrap:balance}
-.stages{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #6b706e;border-bottom:0}
-.stages button{all:unset;box-sizing:border-box;cursor:pointer;padding:11px 10px;font:400 14px/1.3 var(--mono);min-height:58px;display:flex;align-items:center}
-.stages button+button{border-left:1px solid #6b706e}
-.stages button[aria-pressed=true]{background:#4fd46a;color:#08110a}
-#model button:focus-visible,#model canvas:focus-visible{outline:2px solid #fff;outline-offset:-3px}
-.frame{position:relative;aspect-ratio:8/9;background:#0d1119 url(assets/from-below/model/still.webp) center/cover;overflow:hidden;border:1px solid #6b706e}
-#model.live .frame{background-image:none}
-.frame canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}.frame canvas:active{cursor:grabbing}
-.frame .name,.frame i{position:absolute;left:0;top:0}
-.frame .name{all:unset;position:absolute;left:0;top:0;cursor:pointer;background:#0c0c0ce0;padding:4px 7px;font:400 12.5px/1.25 var(--mono);white-space:nowrap}
-.frame .name::before{content:"";position:absolute;inset:-7px -2px}
-.frame .name.on,.frame .name:hover{background:#fff;color:#0c0c0c}
-.frame i{width:1px;background:#ffffffa0;pointer-events:none}
-#model:not(.live) :is(.name,.zoom,.frame i){display:none}
-.zoom{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
-.zoom button{all:unset;cursor:pointer;width:44px;height:44px;text-align:center;font:400 22px/44px var(--mono);background:#0c0c0cd0;border:1px solid #6b706e;box-sizing:border-box;line-height:42px}
-#model .text{margin-top:18px;max-width:44em}#model .text p+p{margin-top:12px}
-#model .place{margin-top:12px;min-height:4.7em;color:#d7dbd9;max-width:44em}#model .place b{color:#4fd46a;font-weight:500}
-#model .note{margin-top:12px;font-size:14px;color:#b8bcbb}
-@media(min-width:800px){#model{padding-block:64px}.frame{aspect-ratio:16/9}.stages button{font-size:16px;padding-inline:20px}.frame .name{font-size:14px}#model .text p{font-size:18px}}
+#model button{cursor:pointer;font:inherit;color:inherit;background:none;border:0;padding:0}
+#model button:focus-visible,#model canvas:focus-visible{outline:2px solid white;outline-offset:2px}
+.stages{display:flex;border-block:1px solid #626663}
+#model .stages button{flex:1;padding:13px 0;color:#b8bcbb}
+#model .stages button[aria-pressed=true]{color:#4fd46a;box-shadow:inset 0 -2px #4fd46a}
+.frame{position:relative;isolation:isolate;overflow:hidden;height:clamp(390px,62vw,650px)}
+.frame canvas,.frame .disk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.frame .disk{inset:auto;transform:translate(-50%,-50%);border-radius:50%;background:#272727;box-shadow:0 1px #999,0 5px #313131,0 6px #888,0 11px #333,0 12px #777,0 17px #252525,0 18px #666}
+.frame canvas[tabindex]{cursor:grab;touch-action:pan-y;pointer-events:auto}
+.frame canvas[tabindex]:active{cursor:grabbing}
+.landmark {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: #88ff48;
+  /* The display grid stays fixed as the line moves across the city. */
+  mask: radial-gradient(circle, #000 42%, #0009 72%) 0 0 / 2px 2px;
+}
+.landmark svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 1px #002505) drop-shadow(0 0 2px #1cff00) drop-shadow(0 0 5px #25ff0066);
+}
+#model .landmark-name {
+  position: absolute;
+  top: 0;
+  left: 3px;
+  height: 44px;
+  padding: 0 20px 5px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: none;
+  color: inherit;
+  border: none;
+  font: inherit;
+  font-size: clamp(16px, 1.25vw, 18px);
+  font-weight: 500;
+  line-height: 1.25;
+  text-shadow: 0 0 2px #5fff21, 0 0 7px #34ff00a8;
+  text-align: left;
+  pointer-events: auto;
+  cursor: pointer;
+}
+#model .landmark-name::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  bottom: .7em;
+  width: 2px;
+  height: 2px;
+  background: currentColor;
+  box-shadow: -2px -2px, -4px -4px, -2px 2px, -4px 4px;
+  filter: drop-shadow(0 0 2px #38ff00);
+}
+#model .landmark-name small { font-size: 12px; font-weight: 500 }
+#model .landmark-name:hover { color: #caff99 }
+.zoom{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);display:flex}
+#model .zoom button,#model .browse>button{font-size:22px;width:42px;height:42px}
+#model .story{max-width:74ch;margin:18px auto 0;text-align:center;text-wrap:pretty;color:#e3e7e5}
+#model .browse{display:flex;align-items:center;border-top:1px solid #626663}
+#model .browse>button{flex:none}
+#model .browse .play{font-size:16px;color:#75ea8b}
+#model .position{font-size:12px;white-space:nowrap;min-width:55px;text-align:center}
+#model .sites{position:relative;display:flex;gap:22px;align-items:center;flex:1;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#58615b transparent;overscroll-behavior-x:contain}
+#model .sites::before,#model .sites::after{content:"";flex:0 0 50%}
+#model .sites button{width:auto;height:auto;flex:none;scroll-snap-align:center;font-size:14px;min-height:48px;max-width:100%;padding:5px;color:#ccc}
+#model .sites button[aria-pressed=true],#model .sites button:hover,#model .browse>button:hover{color:#74ef8a;text-decoration:underline;text-underline-offset:6px}
+#model .detail{display:flex;align-items:center;gap:18px;border-top:1px solid #626663;padding-block:12px;min-height:170px}
+#model .mini{width:190px;flex-shrink:0}
+#model .place{flex:1;text-wrap:pretty;color:#e3e7e5}
+#model .place b{display:block;color:#62e27b;font-weight:500;margin-bottom:6px}
+#model .note{font-size:13px;color:#b8bcbb;margin:6px 0 0}
+@media(min-width:800px){#model{padding-block:40px}#model .place{font-size:17px}}
+@media(max-width:410px){#model .zoom button{width:32px}#model .zoom{left:44%}}
+@media(max-width:700px){
+ #model .detail{display:block;min-height:0}
+ #model .mini{width:140px;float:right;margin-left:10px}
+ #model .detail::after{content:"";display:block;clear:both}
+ #model .browse>button{width:32px}
+ #model .position{min-width:42px;font-size:11px}
+ #model .sites button{font-size:12px;line-height:1.3}
+ #model .story{font-size:14px;text-align:left}
+}
 @media(prefers-reduced-motion:reduce){.rings,.rings circle,.glow,.asked,.opened,.asked-by,.curve,.zero,.try,.lab,.go-home,.fade1,.fade2{animation:none}.glow{fill:#3ddc68}.boat{display:none}}
 </style>
 </head>
@@ -388,16 +455,31 @@ new IntersectionObserver(e=>{const v=e[e.length-1].isIntersecting;if(v&&!on){on=
 </div>
 <section class="wrap" id="model">
 <h2 class="thin">From Zürich to a CERN for AI</h2>
-<div class="stages"><button type="button" data-stage="0">What there is</button><button type="button" data-stage="1">What comes next</button><button type="button" data-stage="2">What it leads to</button></div>
-<div class="frame"><canvas tabindex="0" aria-label="A model you can turn, with the places named below"></canvas><button class="name" type="button" data-place="eth" data-name="ETH Zürich" data-about="The university most of this grew out of. The ETH AI Center, the hangar and the Student Project House all belong to it.">ETH Zürich</button><button class="name" type="button" data-place="google" data-name="Google" data-about="Google has its largest engineering site outside the United States in Zürich. Teams here also build AI models.">Google</button><button class="name" type="button" data-place="anthropic" data-name="Anthropic" data-about="The company behind the AI Claude has a research team in Zürich.">Anthropic</button><button class="name" type="button" data-place="hangar" data-name="ETH Hangar" data-about="Student teams build rockets, race cars and robots here, in Dübendorf. The ETH Robotics Club is one of them. It belongs to ESRA, a federation of student robotics clubs across Europe.">ETH Hangar</button><button class="name" type="button" data-place="jfloor" data-name="J Floor" data-about="A community and workspace for people who are about to found something, rooted at the Student Project House.">J Floor</button><button class="name" type="button" data-place="pluto" data-name="Pluto House" data-about="More about it soon.">Pluto House</button><button class="name" type="button" data-place="oat" data-name="OAT: ETH AI Center, Apertus" data-short="ETH AI Center, Apertus" data-about="The ETH AI Center has its home in this building in Oerlikon. The core on the roof stands for Apertus, the open language model by EPFL, ETH Zürich and the supercomputing centre CSCS.">OAT: ETH AI Center, Apertus</button><button class="name" type="button" data-place="sph" data-name="Student Project House" data-short="Student Project House" data-about="Students work on their own projects here, in ETH’s old heating plant.">Student Project House</button><button class="name" type="button" data-place="club" data-name="The club space" data-about="Open Frontier by the ETH AI Club: desks, a robot lab and a workshop. Students learn to automate research and design here.">The club space</button><button class="name" type="button" data-place="umwelt" data-name="Umwelt House" data-about="People from every field sit at one table and practise asking the better question.">Umwelt House</button><button class="name" type="button" data-place="euais" data-name="EUAIS" data-about="Connects the club with AI students all over Europe.">EUAIS</button><button class="name" type="button" data-place="campus" data-name="AI research centres" data-short="AI centres" data-about="Run by universities, national or international research organisations, maybe also private companies. Engineers from the club design the systems, and people from Umwelt House steer the agents.">AI research centres</button><button class="name" type="button" data-place="company" data-name="Companies" data-about="Somebody has to decide what the AI should work on, and what not.">Companies</button><button class="name" type="button" data-place="film" data-name="Film and game studios" data-short="Film, games" data-about="Anyone can make a film or a game. Here people make the ones that surprise you.">Film and game studios</button><button class="name" type="button" data-place="art" data-name="Art collectives" data-short="Art" data-about="Artists use AI as a material and ask what nobody ordered.">Art collectives</button><button class="name" type="button" data-place="stage" data-name="Books and theatre" data-short="Books, theatre" data-about="Writers turn it into novels and plays, so that everybody can think along.">Books and theatre</button><button class="name" type="button" data-place="policy" data-name="Policy and governance" data-short="Policy" data-about="People who know how AI is steered help to write its rules.">Policy and governance</button><div class="zoom"><button type="button" data-out aria-label="Zoom out">−</button><button type="button" data-in aria-label="Zoom in">+</button></div></div>
-<div class="text">
-<div data-text><p>Zürich already has ETH, big AI companies and places where students build and research. Each of them does one part, and they’re spread all over the city.</p></div>
-<div data-text><p>Two places are missing. The club space is where students and staff learn to automate research and design. Umwelt House is where people from every field learn to steer it. EUAIS is the network: it connects AI students from all over Europe.</p></div>
-<div data-text><p>Research and design will be manufactured in big AI centres. Those will belong to universities, to national and international research organisations, and maybe to private companies.</p>
-<p>But somebody has to design their systems, and somebody has to steer the agents. We want those engineers and those people to come out of the club and Umwelt House. Others will steer AI at companies, in studios and art collectives, in books and on stage, and in politics.</p></div>
+<div class="stages" role="group" aria-label="Zürich timeline">
+<button aria-pressed="false">Today</button><button aria-pressed="true">2028</button><button aria-pressed="false">2034</button>
 </div>
-<p class="place" aria-live="polite"></p>
-<p class="note">Drag to turn it. The buildings are simple stand-ins, not to scale and not in their real position. The second stage is a plan, the third is what we expect.</p>
+<p class="story"></p>
+<div class="frame">
+<div class="disk"></div><canvas class="ground" aria-hidden="true"></canvas>
+<canvas class="city" tabindex="0" aria-label="Zürich from above. Drag or use arrow keys to turn, plus or minus to zoom, Home to reset, Space to pause."></canvas>
+<canvas class="routes" aria-hidden="true"></canvas>
+<div class="landmark" hidden>
+<button type="button" class="landmark-name" title="Next stop"><span></span><small></small></button>
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path class="leader" stroke-linejoin="round"/></svg>
+</div>
+<div class="zoom"><button aria-label="Zoom out">−</button><button aria-label="Zoom in">+</button><button aria-label="Reset map">↺</button></div>
+</div>
+<div class="browse">
+<button class="previous" aria-label="Previous mention">←</button>
+<div class="sites" role="group" aria-label="Places in this stage"></div>
+<button class="next" aria-label="Next mention">→</button>
+<span class="position"></span><button class="play" aria-label="Pause tour">Ⅱ</button>
+</div>
+<div class="detail">
+<canvas class="mini" width="400" height="320" aria-hidden="true" hidden></canvas>
+<p class="place" aria-live="polite"><b>Hönggerberg and Seefeld · 2028</b>We imagine an ETH AI Club workshop on campus and a villa near the lake where people from different fields live and work together.</p>
+</div>
+<p class="note">Drag the map to rotate. Scroll through the names or swipe the description to explore. Future locations and connections are illustrative.</p>
 <script src="assets/from-below/model/model.js" defer></script>
 </section>
 <div class="parts">
