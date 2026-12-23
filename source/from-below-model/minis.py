@@ -10,7 +10,7 @@ v[:,1]=-v[:,1]-90
 ids=np.frombuffer(buf,dtype='<i2',offset=8+6*n,count=m).cumsum()
 # Draw ranges match the Zürich centre's indexed triangles in js/zurich.js.
 meshes={}
-for name,(start,size) in dict(openai=(1455831,210),eth=(1846866,12351),uzh=(1865826,14205),sph=(4107,1692),google=(759717,3309),anthropic=(739020,1710),apple=(1276617,189)).items():
+for name,(start,size) in dict(openai=(1455831,210),eth=(1846866,12351),uzh=(1865826,14205),sph=(4107,1692),google=(759717,3309),anthropic=(739020,1710),apple=(1276617,189),cab=(1677621,1422)).items():
  p=v[ids[start:start+size]].copy()
  p[:,:2]-=(p.max(0)+p.min(0))[:2]/2
  p[:,2]-=p[:,2].min()

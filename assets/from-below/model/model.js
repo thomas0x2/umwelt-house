@@ -12,7 +12,7 @@
   // Locations are east / south of LV95 2684000 E, 1247000 N.
   const hub = ['J Floor + Bluelion Hub', -2304, -2060, 'Hardbrücke · Josefstrasse', 'Bluelion’s converted laundry is a home for founders. We group J Floor with Bluelion here to show the connection between student projects and new companies.', 'hub']
   const sph = ['SPH', -259, -1040, 'Student Project House', 'The former ETH heating plant houses Student Project House (SPH). Students prototype ideas here and find collaborators in its workshops.', 'sph']
-  const club = ['ETH AI Club', -3400, -4360, 'Hönggerberg · Open Frontier', 'At Hönggerberg, students and staff build tools to automate research and design. In the Open Frontier workshop, they test those tools on questions from Umwelt House.']
+  const club = ['ETH AI Club', -162, -1094, 'CAB · Open Frontier', 'In ETH Zürich’s CAB building, students and staff build tools to automate research and design. In the Open Frontier workshop, they test those tools on questions from Umwelt House.', 'cab']
   const house = ['Umwelt House', 295, 1140, 'Seefeld · A villa near the lake', 'Imagine twelve people living together in Seefeld. They bring questions from art, science and public life to the students building research tools at the club. The villa is fictional.']
   const lab = ['People at CERN for AI', 4220, -4170, 'Dübendorf', 'An ETH AI Club engineer and an urban planner from Umwelt House work side by side. They ask which streets could stay cool in a heatwave, run thousands of simulations and publish the results.']
   const startup = ['Research spinouts', -3200, -1840, 'Zürich West', 'Founders from J Floor, Bluelion Hub and SPH build a company around the centre’s heat simulations. Their tool lets cities compare trees, shade and paving before rebuilding a street.']
@@ -230,8 +230,9 @@
       block(-6,-4,4,8,7)
       block(2,-4,4,8,7)
     } else if(site===club) {
-      block(-6,-5,12,10,4)
-      block(-4,-3,7,6,12)
+      block(-6,-6,12,3,5)
+      block(-2,-3,4,6,6)
+      block(-6,3,12,3,5)
     } else if(site===studio) {
       for(let j=0;j<3;j++) block(-6,-6+j*4,12,4,4,3)
     } else if(site===startup) {
@@ -245,7 +246,7 @@
   const thumbnails = new Map()
   const detail = root.querySelector('.mini').getContext('2d')
   async function loadLandmarks() {
-    const models = await (await fetch(new URL('landmarks.json',base))).json()
+    const models = await (await fetch(new URL('landmarks.json?v=2',base))).json()
     const canvas = document.createElement('canvas')
     canvas.width=400
     canvas.height=320
@@ -532,7 +533,7 @@
     connections=links.filter(link=>tours[index].includes(link))
     root.querySelector('.story').textContent=[
       'From student robots to automated labs, Zürich’s researchers and founders build on one another’s work.',
-      'The ETH AI Club at Hönggerberg and Umwelt House in Seefeld connect local projects with students across Europe through EUAIS.',
+      'The ETH AI Club in CAB and Umwelt House in Seefeld connect local projects with students across Europe through EUAIS.',
       'What if the people behind a CERN for AI shared their automated research as openly as the teams behind Apertus? One study could spark a startup and a film that changes how a city votes.'
     ][index]
     resumeAt=0
