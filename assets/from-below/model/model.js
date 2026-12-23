@@ -43,7 +43,7 @@
   const links = [
     ['SNAI',eth,'Swiss National AI Institute','ETH Zürich and EPFL jointly founded SNAI to connect AI researchers across Switzerland.'],
     ['Robotics startups',gallery,'Across the Zürich region','ANYbotics builds four-legged inspection robots, Flexion software for humanoids, Gravis Robotics excavators that work on their own, Forgis software that connects factory machines, Dream Machines robot arms that learn by being shown, Enact robots with a sense of touch, and Black Forest Labs Robotics, formerly mimic, robot hands.'],
-    ['AI startups',eth,'Across the Zürich region','LatticeFlow AI tests whether AI systems are safe and follow the rules, and Seldon makes training data and tests for AI labs. Invariant Labs, now part of Snyk, and Lakera, bought by Check Point, protect AI agents from attacks.'],
+    ['AI startups',eth,'Across the Zürich region','LatticeFlow AI tests whether AI systems are safe and follow the rules. Seldon makes training data and tests for AI labs. DeepJudge builds AI search for law firms, Jua weather models, EthonAI software that finds faults in factories, Unique agents for banks. Invariant Labs, now part of Snyk, and Lakera, bought by Check Point, protect AI agents from attacks.'],
     ['ELLIS',oat,'European research network','The ETH AI Center hosts the Zürich unit of the European Laboratory for Learning and Intelligent Systems.'],
     ['Tecan',eth,'Laboratory automation · Männedorf','Tecan builds robots that handle liquids and automate lab work. They let researchers run the same experiment across hundreds of samples.'],
     ['CSCS',oat,'Swiss National Supercomputing Centre · Lugano','CSCS worked with ETH Zürich and EPFL on Apertus, providing the computing power to train open models.'],
