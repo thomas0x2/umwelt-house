@@ -6,6 +6,8 @@
   const ground = frame.querySelector('.ground').getContext('2d')
   const ink = frame.querySelector('.routes').getContext('2d')
   const disk = frame.querySelector('.disk')
+  // The 2 minute story shows the map without stops and names, ready to turn.
+  const plain = () => document.documentElement.dataset.t==='2'
   const tabs = [...root.querySelectorAll('.stages button')]
   const base = document.currentScript.src
   const radius = 6900
@@ -14,7 +16,7 @@
   const sph = ['SPH', -259, -1040, 'Student Project House', 'The former ETH heating plant houses Student Project House (SPH). Students prototype ideas here and find collaborators in its workshops.', 'sph']
   const club = ['ETH AI Club', -3400, -4360, 'Hönggerberg · Open Frontier', 'At Hönggerberg, students and staff build tools to automate research and design. In the Open Frontier workshop, they test those tools on questions from Umwelt House.']
   const house = ['Umwelt House', 295, 1140, 'Seefeld · A villa near the lake', 'Imagine twelve people living together in Seefeld. They bring questions from art, science and public life to the students building research tools at the club. The villa is fictional.']
-  const lab = ['People at CERN for AI', 4220, -4170, 'Dübendorf', 'An ETH AI Club engineer and an urban planner from Umwelt House work side by side. They ask which streets could stay cool in a heatwave, run thousands of simulations and publish the results.']
+  const lab = ['People at the R&D Factory', 4220, -4170, 'Dübendorf', 'An ETH AI Club engineer and an urban planner from Umwelt House work side by side. They ask which streets could stay cool in a heatwave, run thousands of simulations and publish the results.']
   const startup = ['Research spinouts', -3200, -1840, 'Zürich West', 'Founders from J Floor, Bluelion Hub and SPH build a company around the centre’s heat simulations. Their tool lets cities compare trees, shade and paving before rebuilding a street.']
   const studio = ['Creative work', -4280, -390, 'Altstetten · Artists’ studio', 'Filmmakers and sound artists turn the same simulations into a film projected onto Zürich’s façades. Neighbours watch their own street live through two different summers, then vote on a redesign.']
   const oat = ['ETH AI Center', -338, -4953, 'Andreasturm · Oerlikon', 'Researchers here connect ETH to a wider network. Together, ETH Zürich, EPFL and the Swiss National Supercomputing Centre developed Apertus, a family of open AI models.', 'oat']
@@ -132,7 +134,7 @@
     if (!w) return
     cos = Math.cos(view.angle)
     sin = Math.sin(view.angle)
-    scale = Math.min(w*.475,(h-148)/2/view.tilt) / radius * view.zoom
+    scale = Math.min(w*.475,(h-(plain()?64:148))/2/view.tilt) / radius * view.zoom
     cx = w/2
     cy = h/2 - 2
     if (view.zoom>1 && focus) {
@@ -345,13 +347,17 @@
 
   function overlay(time) {
     ink.clearRect(0,0,w,h)
-    const sites=stages[stage]
+    const sites=stages[stage], chosen=plain()?null:sites[selected]
     const location=site=>points[sites.indexOf(site)]
     if(stage===2) {
-      for(const site of planned) arc(location(site),location(lab),time,sites[selected]===site)
+      for(const site of planned) arc(location(site),location(lab),time,chosen===site)
       for(const site of [startup,studio]) {
-        arc(location(lab),location(site),time,sites[selected]===site || sites[selected]===lab)
+        arc(location(lab),location(site),time,chosen===site || chosen===lab)
       }
+    }
+    if(plain()) {
+      sites.forEach((site,i)=>building(site,false,i))
+      return
     }
     const active=external<0?selected:sites.indexOf(connections[external][1])
     ink.globalAlpha=.6
@@ -391,6 +397,7 @@
     if(lastTime!==null && dt<32) return
     lastTime=time
     if(!reduced.matches) view.angle+=Math.PI*2*Math.min(dt,100)/turn
+    if(plain()) return draw()
     elapsed+=dt
     if(elapsed>=dwell) {
       elapsed%=dwell
@@ -534,7 +541,7 @@
     root.querySelector('.story').textContent=[
       'From student robots to automated labs, Zürich’s researchers and founders build on one another’s work.',
       'The ETH AI Club at Hönggerberg and Umwelt House in Seefeld connect local projects with students across Europe through EUAIS, a planned network of student AI societies.',
-      'What if the people behind a CERN for AI shared their automated research as openly as the teams behind Apertus? One study could spark a startup and a film that changes how a city votes.'
+      'What if the people behind an R&D Factory shared their automated research as openly as the teams behind Apertus? One study could spark a startup and a film that changes how a city votes.'
     ][index]
     resumeAt=0
     visit(0)
@@ -547,7 +554,7 @@
   }
   function zoom(step) {
     holdCamera()
-    focus=external>=0?connections[external][1]:stages[stage][selected]
+    focus=plain()?null:external>=0?connections[external][1]:stages[stage][selected]
     view.zoom=Math.max(1,Math.min(4,view.zoom+step))
     draw()
   }
@@ -564,7 +571,7 @@
     if(action){e.preventDefault();holdCamera();action();draw()}
   }
   function hit(e) {
-    if(!points) return -1
+    if(!points || plain()) return -1
     const d=points.map(([x,y])=>Math.hypot(e.offsetX-x,e.offsetY-y+5))
     return Math.min(...d)<Math.max(18,scale*200)?d.indexOf(Math.min(...d)):-1
   }
@@ -591,7 +598,9 @@
   }
   city.onpointerleave=()=>{hovering=false;schedule()}
   city.onlostpointercapture=()=>{drag=null;city.style.cursor="";holdCamera();schedule()}
-  show(1)
+  const first=()=>show(plain()?2:1)
+  first()
+  new MutationObserver(first).observe(document.documentElement,{attributeFilter:['data-t']})
   document.fonts.ready.then(()=>{measureLabel();draw()})
   new ResizeObserver(()=>{
     w=frame.clientWidth
