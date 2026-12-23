@@ -6,22 +6,24 @@
   const ground = frame.querySelector('.ground').getContext('2d')
   const ink = frame.querySelector('.routes').getContext('2d')
   const disk = frame.querySelector('.disk')
+  // The 2 minute story shows the map without stops and names, ready to turn.
+  const plain = () => document.documentElement.dataset.t==='2'
   const tabs = [...root.querySelectorAll('.stages button')]
   const base = document.currentScript.src
   const radius = 6900
-  // Locations are east / south of LV95 2684000 E, 1247000 N.
+  // Locations are east / south of LV95 2684000 E, 1247000 N. Those of the club's space, Umwelt House and everything in 2034 are placeholders.
   const hub = ['J Floor + Bluelion Hub', -2304, -2060, 'Hardbrücke · Josefstrasse', 'Bluelion’s converted laundry is a home for founders. We group J Floor with Bluelion here to show the connection between student projects and new companies.', 'hub']
   const sph = ['SPH', -259, -1040, 'Student Project House', 'The former ETH heating plant houses Student Project House (SPH). Students prototype ideas here and find collaborators in its workshops.', 'sph']
   const club = ['ETH AI Club', -162, -1094, 'CAB · Open Frontier', 'In ETH Zürich’s CAB building, students and staff build tools to automate research and design. In the Open Frontier workshop, they test those tools on questions from Umwelt House.', 'cab']
   const house = ['Umwelt House', 295, 1140, 'Seefeld · A villa near the lake', 'Imagine twelve people living together in Seefeld. They bring questions from art, science and public life to the students building research tools at the club. The villa is fictional.']
-  const lab = ['People at CERN for AI', 4220, -4170, 'Dübendorf', 'An ETH AI Club engineer and an urban planner from Umwelt House work side by side. They ask which streets could stay cool in a heatwave, run thousands of simulations and publish the results.']
-  const startup = ['Research spinouts', -3200, -1840, 'Zürich West', 'Founders from J Floor, Bluelion Hub and SPH build a company around the centre’s heat simulations. Their tool lets cities compare trees, shade and paving before rebuilding a street.']
-  const studio = ['Creative work', -4280, -390, 'Altstetten · Artists’ studio', 'Filmmakers and sound artists turn the same simulations into a film projected onto Zürich’s façades. Neighbours watch their own street live through two different summers, then vote on a redesign.']
+  const lab = ['People at the R&D Factory', 4220, -4170, 'Location TBD', 'An ETH AI Club engineer and an urban planner from Umwelt House work side by side. They ask which streets could stay cool in a heatwave, run thousands of simulations and publish the results.']
+  const startup = ['Research spinouts', -3200, -1840, 'Imagined example', 'Founders from J Floor, Bluelion Hub and SPH build a company around the centre’s heat simulations. Their tool lets cities compare trees, shade and paving before rebuilding a street.']
+  const studio = ['Creative work', -4280, -390, 'Imagined example · Artists’ studio', 'Filmmakers and sound artists turn the same simulations into a film projected onto Zürich’s façades. Neighbours watch their own street live through two different summers, then vote on a redesign.']
   const oat = ['ETH AI Center', -338, -4953, 'Andreasturm · Oerlikon', 'Researchers here connect ETH to a wider network. Together, ETH Zürich, EPFL and the Swiss National Supercomputing Centre developed Apertus, a family of open AI models.', 'oat']
-  const eth = ['ETH Zürich', -234, -879, 'Hauptgebäude · Rämistrasse', 'The main building overlooks the old town. A short walk connects its lecture halls to UZH and the student workshops at SPH.', 'eth']
-  const gallery = ['The Gallery', 529, -6261, 'Glattpark · Opfikon', 'Robotics founders and engineering teams share a building between Oerlikon and the airport, with space to prototype and test hardware.', 'gallery']
+  const eth = ['ETH Zürich', -234, -879, 'Hauptgebäude · Rämistrasse', 'ETH Zürich ranks 8th in the world and first in continental Europe (QS 2027). 22 Nobel Prizes have gone to people connected with it, and companies created here raised CHF 540 million in 2025.', 'eth']
+  const gallery = ['The Gallery', 529, -6261, 'Glattpark · Opfikon', 'Gravis Robotics, whose excavators work on their own, and other robotics teams share a building between Oerlikon and the airport, with space to prototype and test hardware.', 'gallery']
   const airport = ['The Circle', 976, -9082, 'Kloten · Zürich Airport', 'Novo Nordisk, Microsoft and Oracle have offices in the same airport complex. Microsoft’s Spatial AI Lab is a separate site on the lakeshore in Wollishofen.', 'circle']
-  const ipz = ['IPZ · ETH Robotics Club', 6058, -4246, 'ETH Hangar · Dübendorf', 'The ETH Robotics Club builds robots and drones in Hangar 3 at Innovation Park Zürich (IPZ). The airfield gives student teams space to build and test full-sized machines.', 'ipz']
+  const ipz = ['ETH Hangar at IPZ', 6058, -4246, 'Dübendorf', 'The ETH Hangar at Innovation Park Zürich (IPZ) is home to ARIS, AMZ Racing, CRATER, the ETH Robotics Club, IVY Robotics, Project Daedalus and others. The airfield gives these student teams space to build and test full-sized machines.', 'ipz']
   const today = [
     eth,
     ['University of Zürich', -191, -698, 'Kollegiengebäude · Rämistrasse', 'Across from ETH, the University of Zürich brings researchers from medicine, the sciences and the humanities into the city’s AI community.', 'uzh'],
@@ -33,7 +35,7 @@
     ['Anthropic', -709, -24, 'Fraumünsterpost · Planned move', 'Anthropic plans to move its Zürich team into the former post office beside the Limmat. The building shown is its future office.', 'anthropic'],
     ['Google', -1156, -978, 'Sihlpost · Zürich HB', 'Google engineers work in the former postal building beside Zürich’s main station.', 'google'],
     ['Meta', -2214, 1183, 'Giesshübelstrasse · Sihlcity', 'Meta’s Zürich teams work on computer vision and augmented and virtual reality.', 'meta'],
-    ['Microsoft · Spatial AI Lab', -1297, 2583, 'Spatial AI Lab · Wollishofen', 'The lab on Seestrasse explores how computers can understand physical spaces.', 'microsoft'],
+    ['Microsoft AI', -1297, 2583, 'Wollishofen and The Circle', 'The Spatial AI Lab on Seestrasse works with ETH on AI that understands physical spaces. Microsoft AI’s Superintelligence team has people in Zürich too, and Microsoft’s Swiss headquarters are at The Circle, by the airport.', 'microsoft'],
     ['Apple', -1139, -684, 'Löwenstrasse · Apple Switzerland', 'Apple develops AI systems in Zürich. The map shows its registered Swiss office, which may differ from the research lab.', 'apple']
   ]
   const planned = [club,house,...today]
@@ -42,7 +44,8 @@
   // The anchors indicate related work in Zürich, not a formal partnership.
   const links = [
     ['SNAI',eth,'Swiss National AI Institute','ETH Zürich and EPFL jointly founded SNAI to connect AI researchers across Switzerland.'],
-    ['Robotics startups',gallery,'Across the Zürich region','Flexion works on robot autonomy, ANYbotics builds four-legged inspection robots, and Black Forest Labs Robotics builds on the work of mimic robotics. They are part of a wider community of robotics companies across Zürich.'],
+    ['Robotics startups',gallery,'Across the Zürich region','ANYbotics builds four-legged inspection robots, Flexion software for humanoids, Gravis Robotics excavators that work on their own, Forgis software that connects factory machines, Dream Machines robot arms that learn by being shown, Enact robots with a sense of touch, and Black Forest Labs Robotics, formerly mimic, robot hands.'],
+    ['AI startups',eth,'Across the Zürich region','LatticeFlow AI tests whether AI systems are safe and follow the rules. Seldon makes training data and tests for AI labs. DeepJudge builds AI search for law firms, Jua weather models, EthonAI software that finds faults in factories, Unique agents for banks. Invariant Labs, now part of Snyk, and Lakera, bought by Check Point, protect AI agents from attacks.'],
     ['ELLIS',oat,'European research network','The ETH AI Center hosts the Zürich unit of the European Laboratory for Learning and Intelligent Systems.'],
     ['Tecan',eth,'Laboratory automation · Männedorf','Tecan builds robots that handle liquids and automate lab work. They let researchers run the same experiment across hundreds of samples.'],
     ['CSCS',oat,'Swiss National Supercomputing Centre · Lugano','CSCS worked with ETH Zürich and EPFL on Apertus, providing the computing power to train open models.'],
@@ -131,7 +134,7 @@
     if (!w) return
     cos = Math.cos(view.angle)
     sin = Math.sin(view.angle)
-    scale = Math.min(w*.475,(h-148)/2/view.tilt) / radius * view.zoom
+    scale = Math.min(w*.475,(h-(plain()?64:148))/2/view.tilt) / radius * view.zoom
     cx = w/2
     cy = h/2 - 2
     if (view.zoom>1 && focus) {
@@ -345,13 +348,17 @@
 
   function overlay(time) {
     ink.clearRect(0,0,w,h)
-    const sites=stages[stage]
+    const sites=stages[stage], chosen=plain()?null:sites[selected]
     const location=site=>points[sites.indexOf(site)]
     if(stage===2) {
-      for(const site of planned) arc(location(site),location(lab),time,sites[selected]===site)
+      for(const site of planned) arc(location(site),location(lab),time,chosen===site)
       for(const site of [startup,studio]) {
-        arc(location(lab),location(site),time,sites[selected]===site || sites[selected]===lab)
+        arc(location(lab),location(site),time,chosen===site || chosen===lab)
       }
+    }
+    if(plain()) {
+      sites.forEach((site,i)=>building(site,false,i))
+      return
     }
     const active=external<0?selected:sites.indexOf(connections[external][1])
     ink.globalAlpha=.6
@@ -391,6 +398,7 @@
     if(lastTime!==null && dt<32) return
     lastTime=time
     if(!reduced.matches) view.angle+=Math.PI*2*Math.min(dt,100)/turn
+    if(plain()) return draw()
     elapsed+=dt
     if(elapsed>=dwell) {
       elapsed%=dwell
@@ -534,7 +542,7 @@
     root.querySelector('.story').textContent=[
       'From student robots to automated labs, Zürich’s researchers and founders build on one another’s work.',
       'The ETH AI Club in CAB and Umwelt House in Seefeld connect local projects with students across Europe through EUAIS.',
-      'What if the people behind a CERN for AI shared their automated research as openly as the teams behind Apertus? One study could spark a startup and a film that changes how a city votes.'
+      'What if the people behind an R&D Factory shared their automated research as openly as the teams behind Apertus? One study could spark a startup and a film that changes how a city votes.'
     ][index]
     resumeAt=0
     visit(0)
@@ -547,7 +555,7 @@
   }
   function zoom(step) {
     holdCamera()
-    focus=external>=0?connections[external][1]:stages[stage][selected]
+    focus=plain()?null:external>=0?connections[external][1]:stages[stage][selected]
     view.zoom=Math.max(1,Math.min(4,view.zoom+step))
     draw()
   }
@@ -564,7 +572,7 @@
     if(action){e.preventDefault();holdCamera();action();draw()}
   }
   function hit(e) {
-    if(!points) return -1
+    if(!points || plain()) return -1
     const d=points.map(([x,y])=>Math.hypot(e.offsetX-x,e.offsetY-y+5))
     return Math.min(...d)<Math.max(18,scale*200)?d.indexOf(Math.min(...d)):-1
   }
@@ -591,7 +599,9 @@
   }
   city.onpointerleave=()=>{hovering=false;schedule()}
   city.onlostpointercapture=()=>{drag=null;city.style.cursor="";holdCamera();schedule()}
-  show(1)
+  const first=()=>show(plain()?2:1)
+  first()
+  new MutationObserver(first).observe(document.documentElement,{attributeFilter:['data-t']})
   document.fonts.ready.then(()=>{measureLabel();draw()})
   new ResizeObserver(()=>{
     w=frame.clientWidth
