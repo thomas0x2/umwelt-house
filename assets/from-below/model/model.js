@@ -19,7 +19,7 @@
   const studio = ['Creative work', -4280, -390, 'Altstetten · Artists’ studio', 'Filmmakers and sound artists turn the same simulations into a film projected onto Zürich’s façades. Neighbours watch their own street live through two different summers, then vote on a redesign.']
   const oat = ['ETH AI Center', -338, -4953, 'Andreasturm · Oerlikon', 'Researchers here connect ETH to a wider network. Together, ETH Zürich, EPFL and the Swiss National Supercomputing Centre developed Apertus, a family of open AI models.', 'oat']
   const eth = ['ETH Zürich', -234, -879, 'Hauptgebäude · Rämistrasse', 'The main building overlooks the old town. A short walk connects its lecture halls to UZH and the student workshops at SPH.', 'eth']
-  const gallery = ['The Gallery', 529, -6261, 'Glattpark · Opfikon', 'Robotics founders and engineering teams share a building between Oerlikon and the airport, with space to prototype and test hardware.', 'gallery']
+  const gallery = ['The Gallery', 529, -6261, 'Glattpark · Opfikon', 'Gravis Robotics, whose excavators work on their own, and other robotics teams share a building between Oerlikon and the airport, with space to prototype and test hardware.', 'gallery']
   const airport = ['The Circle', 976, -9082, 'Kloten · Zürich Airport', 'Novo Nordisk, Microsoft and Oracle have offices in the same airport complex. Microsoft’s Spatial AI Lab is a separate site on the lakeshore in Wollishofen.', 'circle']
   const ipz = ['IPZ · ETH Robotics Club', 6058, -4246, 'ETH Hangar · Dübendorf', 'The ETH Robotics Club, ARIS, AMZ Racing, CRATER, IVY Robotics, Project Daedalus and others work at Innovation Park Zürich (IPZ). The airfield gives these student teams space to build and test full-sized machines.', 'ipz']
   const today = [
