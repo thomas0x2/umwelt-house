@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Umwelt 2034</title>
+<meta name="description" content="A video game about steering what comes next. Coming soon.">
+<link rel="icon" type="image/png" href="assets/logo.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Umwelt">
+<meta property="og:title" content="Umwelt 2034">
+<meta property="og:description" content="A video game about steering what comes next. Coming soon.">
+<meta property="og:url" content="https://thomas0x2.github.io/umwelt-house/2034">
+<meta property="og:image" content="https://thomas0x2.github.io/umwelt-house/assets/preview-2034.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A ship’s wheel whose handles branch into a tree of knowledge, with the title Umwelt 2034 in its hub">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,500;1,300&amp;family=Noto+Serif+Display:wdth,wght@62.5,200&amp;display=swap">
+<link rel="stylesheet" href="css/style.css?v=22">
+<link rel="stylesheet" href="css/home.css?v=9">
+</head>
+<body class="black">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <filter id="letterpress" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".44" numOctaves="3" seed="12" result="paper"/>
+      <feDisplacementMap in="SourceGraphic" in2="paper" scale="1.15" xChannelSelector="R" yChannelSelector="G" result="edge"/>
+      <feColorMatrix in="paper" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.65 0.03" result="grain"/>
+      <feComposite in="edge" in2="grain" operator="in"/>
+    </filter>
+  </defs>
+</svg>
+
+<header class="bar">
+<a class="home" href="./" aria-label="Umwelt, homepage"><img src="assets/logo.png" alt="" width="54" height="54"></a>
+<nav aria-label="Main"><a class="rule-bottom rule-link" href="pitch.html">The vision</a></nav>
+</header>
+
+<main>
+<section class="pair game">
+<img class="wheel" src="assets/umwelt-2034.webp" width="1400" height="1400" alt="A ship’s wheel whose handles branch into a tree of knowledge. Green lines connect its arms. The hub says Umwelt 2034">
+<div class="copy">
+<h1>Coming soon</h1>
+<p>Umwelt 2034 is a video game about steering what comes next.</p>
+<p>Leave your email for our newsletter, and you will hear when it is out.</p>
+<div id="letter">
+<form class="ask" method="post">
+<label for="email">Your email</label>
+<input id="email" type="email" required maxlength="120" autocomplete="email">
+<div class="trap" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" tabindex="-1" autocomplete="off"></div>
+<p class="error" role="alert" hidden></p>
+<button class="rule-bottom rule-link cta">Keep me posted<svg class="arw" width="30" height="14" viewBox="0 0 30 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M0 7h29M23 1l6 6-6 6"/></svg></button>
+</form>
+<p class="thanks" role="status"></p>
+</div>
+</div>
+</section>
+</main>
+
+<footer class="rule-top">
+<span class="name">Umwelt, Zürich</span>
+<nav aria-label="More"><a class="rule-bottom rule-link" href="./">Homepage</a></nav>
+</footer>
+<script src="js/letter.js?v=1"></script>
+</body>
+</html>

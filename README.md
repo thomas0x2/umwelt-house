@@ -17,6 +17,7 @@ Then go to http://localhost:8000.
 ## Files
 
 - `index.html`: the homepage and most of its text, with `css/home.css` and `js/home.js`. The sentence typed there is handed to the form of the question board, and the newest checked questions are listed.
+- `2034.html`: the "coming soon" page of the video game Umwelt 2034, with the newsletter form. It uses `css/home.css` too, so raise its `?v=` number in both. The drawing is `assets/umwelt-2034.webp`, the preview `assets/preview-2034.jpg`; both come from the game's cover.
 - `house.html`: the earlier homepage, about living together in Umwelt House (no page links to it)
 - `css/style.css`: background, hover states and the phone and tablet layouts
 - `js/main.js`: the train section with its twelve texts, and the floating logo
@@ -26,7 +27,7 @@ Then go to http://localhost:8000.
 - `js/zurich.js` renders the central Zürich model using WebGL 2. It rotates once every two minutes while visible and starts paused if reduced motion is enabled. Drag horizontally to rotate, drag vertically to tilt, or focus the model and use the arrow keys. Use + and − to zoom, Home to reset and Space to pause or resume. Automatic rotation resumes three seconds after manual adjustments unless paused.
 - `assets/` contains the images, the ink texture for dividers and the compressed city model.
 
-Every page has `og:` tags in its head for the preview in chats and on social media. They repeat the page's title and description, so change both together. The picture is `assets/preview-dark.jpg`. Apps keep old previews, so give a changed picture a new file name.
+Every page has `og:` tags in its head for the preview in chats and on social media. They repeat the page's title and description, so change both together. The picture is `assets/preview-dark.jpg`, except on `2034.html`. Apps keep old previews, so give a changed picture a new file name.
 
 ## Figure 1
 

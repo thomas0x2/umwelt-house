@@ -21,6 +21,8 @@ section:not(.hero), .hero > header, .hero-copy {
 .arw { display: block; flex: none }
 nav { display: flex; flex-wrap: wrap; gap: 0 32px }
 nav a { padding: 10px 0 }
+/* One below the other at the edge, so that the names stay clear of the figure's head. */
+.hero nav { flex-direction: column; align-items: flex-end; align-self: flex-start }
 
 .hero {
   position: relative;
@@ -70,8 +72,8 @@ nav a { padding: 10px 0 }
 
 .pair { display: flex; flex-wrap: wrap; align-items: center; gap: 32px 72px }
 .pair > * { flex: 1 1 400px; min-width: 0 }
-/* Side by side, the twelve stand to the left; stacked, the words come first. */
-@media (min-width: 950px) { #join .count { order: -1 } }
+/* Side by side, the twelve and the game stand to the left; stacked, the words come first. */
+@media (min-width: 950px) { #join .count, #game .wheel { order: -1 } }
 .copy { display: flex; flex-direction: column; align-items: flex-start; gap: 24px }
 .copy p { max-width: 560px; color: #c3c7c6 }
 
@@ -82,6 +84,21 @@ nav a { padding: 10px 0 }
 /* At most half of the file's 870 pixels, so it stays sharp on fine screens. */
 .globe { height: auto; max-height: 435px; object-fit: contain }
 
+.wheel { display: block }
+.wheel img, img.wheel { width: 100%; height: auto; max-width: 700px; justify-self: center }
+
+/* The page of the game, 2034.html */
+.bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 40px;
+  padding: 28px max(clamp(20px, 4vw, 56px), calc((100% - 1480px) / 2));
+}
+.game { padding-top: 8px !important }
+.game h1 { font-size: clamp(52px, 6vw, 92px) }
+#letter { width: 100% }
+
 #latest ul { list-style: none; margin: 32px 0; padding: 0 }
 #latest li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 40px; padding: 20px 0; overflow-wrap: anywhere }
 #latest li a { flex: 1 1 400px; min-width: 0; text-decoration: none }
@@ -91,6 +108,9 @@ nav a { padding: 10px 0 }
 footer .name { display: flex; align-items: center; gap: 14px }
 @media (max-width: 640px) {
   .pair > * { flex-basis: 100% }
+  .hero nav { font-size: 17px }
+  .hero nav a { padding: 6px 0 }
+  .hero nav .rule-link::after { bottom: 5px }
   footer { grid-template-columns: 1fr !important; gap: 24px !important }
   footer .people { grid-column: 1 !important }
 }
